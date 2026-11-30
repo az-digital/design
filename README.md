@@ -218,16 +218,18 @@ When adding a component or implementation package, follow [Components → Contri
 ### Issues and pull requests
 
 When creating an issue or pull request, consult the [draft release and
-compatibility policy](RELEASES.md). Record the expected release impact, whether
-no release is needed, or what remains undecided. Consider compatibility,
-visual changes, and migration needs where relevant.
+compatibility policy](RELEASES.md). Record the expected release impact or what
+remains undecided. Consider compatibility, visual changes, and migration needs
+where relevant.
 
-When the impact is known, apply one of `patch release`, `minor release`, or
-`major release`, choosing the highest applicable impact. An issue's label is
-an initial assessment; reassess and apply the appropriate label to its pull
-request. If no release is needed or the impact is undecided, record that
-instead. Pull request labels group release notes but do not automatically
-choose the version.
+When the impact is known, apply one of `no version bump`, `patch release`,
+`minor release`, or `major release`. Use `no version bump` for changes that can
+ship with any release but do not require a version bump on their own.
+Otherwise, choose the highest applicable impact. An issue's label is an initial
+assessment; reassess and apply the appropriate label to its pull request.
+If the impact is undecided, record that and the open questions instead of
+guessing a label. Pull request labels group release notes but do not
+automatically choose the version.
 
 ## Token Collaboration Docs
 

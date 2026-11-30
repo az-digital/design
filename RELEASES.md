@@ -45,7 +45,7 @@ Choose the version for the most significant change in the shared release.
 
 | Release impact | Quick guide | Examples | Policy |
 |---|---|---|---|
-| No release | Internal-only changes that do not affect published packages or consumer-facing guidance and documentation; may accompany any release without requiring a version bump on their own | CI, tests, or development tooling | [Internal-only changes and dependencies](#internal-only-changes-and-dependencies) |
+| No version bump | Internal-only changes that do not affect published packages or consumer-facing guidance and documentation; may accompany any release without requiring a version bump on their own | CI, tests, or development tooling | [Internal-only changes and dependencies](#internal-only-changes-and-dependencies) |
 | Patch | Backward-compatible fixes and documentation; the color-token correction exception | Fixing a compatible bug or a documentation error; correcting an existing color token | [Patch releases](#patch-releases); [Color-token corrections](#color-token-corrections) |
 | Minor | Backward-compatible additions, deprecations, and non-disruptive visual refreshes that preserve compatibility | Adding a token, component, or optional capability; announcing a deprecation | [Minor releases](#minor-releases); [Visual and other token-value changes](#visual-and-other-token-value-changes); [Deprecation and migration](#deprecation-and-migration) |
 | Major | Breaking a public compatibility promise or substantially disrupting existing designs | Removing or renaming a public token; changing an existing font family; incompatible API changes; a layout-breaking redesign | [Major releases](#major-releases); [Font-family changes](#font-family-changes); [Token compatibility](#token-compatibility); [Component compatibility](#component-compatibility) |
@@ -260,17 +260,23 @@ These updates do not require a new package version and must not imply that the
 released source or assets have changed. Adding a commit to the released source
 or fixing an issue in the released source or assets requires a new version.
 
-For a pull request with a release impact, apply one label: `patch release`,
-`minor release`, or `major release`. If more than one applies, use the
-highest-impact label. These labels group generated release notes and help the
-maintainer choose the version; they do not determine it automatically.
+When the assessment is known, apply one release label: `no version bump`,
+`patch release`, `minor release`, or `major release`. Use `no version bump` for
+changes that can ship with any release but do not require a version bump on
+their own. It is not a substitute for an unknown assessment. If a change
+requires a patch, minor, or major release, use the highest-impact applicable
+label instead of `no version bump`. Record `undecided` and the open questions
+when the impact is not yet known; `undecided` is not a label.
+
+These labels group generated release notes and help the maintainer choose the
+version; they do not determine it automatically.
 
 The [release-note configuration](.github/release.yml) prioritizes Breaking changes
 (`major release`) and Additions and improvements (`minor release`), then groups
 Documentation (`documentation` or `guidance`), Fixes and corrections
 (`patch release` or `bug`), and Maintenance and dependencies (`dependencies`,
-`ci`, or `developer experience`). Unmatched pull requests appear under Other
-changes. A documentation-only patch can appear under Documentation without
+`ci`, `developer experience`, or `no version bump`). Unmatched pull requests
+appear under Other changes. A documentation-only patch can appear under Documentation without
 changing its release impact.
 
 Issues may use the same labels for an initial assessment; reassess and apply

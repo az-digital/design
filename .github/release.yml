@@ -20,6 +20,7 @@ changelog:
         - dependencies
         - ci
         - developer experience
+        - no version bump
     - title: Other changes
       labels:
         - "*"
