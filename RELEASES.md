@@ -219,11 +219,16 @@ every published package is not required. When applicable, describe breaking
 changes, deprecations, migrations, and visual or alias impacts. A maintainer
 reviews these highlights before publishing; automation may prepare the draft.
 
-After publication, release titles and notes may be updated to add context about
-a security issue or another major issue affecting the release; otherwise, keep
-them fixed. These annotations do not require a new package version and must
-not imply that the released source or assets have changed. Fixing the underlying
-issue in the released source or assets requires a new version.
+After publication, release titles and notes may be updated to:
+
+- Correct spelling.
+- Add omitted commit references or release notes for changes already included
+  in the tagged release.
+- Add context about a security issue or another major issue affecting the release.
+
+These updates do not require a new package version and must not imply that the
+released source or assets have changed. Adding a commit to the released source
+or fixing an issue in the released source or assets requires a new version.
 
 For a pull request with a release impact, apply one label: `patch release`,
 `minor release`, or `major release`. If more than one applies, use the
