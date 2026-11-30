@@ -9,6 +9,8 @@
 
 ## What is released
 
+### Normal releases
+
 The design system uses one shared version for its published packages and
 Storybook. The Release workflow publishes non-private workspaces to GitHub
 Packages; these currently include `@az-digital/tokens` and
@@ -19,16 +21,22 @@ GitHub releases use
 [release immutability](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases):
 their tags are locked, and attached assets cannot be added, replaced, or
 deleted after publication. Never move, replace, or delete a published release
-tag.
+tag. The released source and assets stay fixed.
 
-The released source and assets stay fixed. A release's Storybook documentation
-may be rebuilt and republished separately from its original tagged source,
-without republishing packages or changing the release. Hosted output need not
-be byte-for-byte identical after rebuilding.
 The `latest` and `next` documentation aliases and npm dist-tags are movable
 pointers, not immutable versions. See
 [Published Storybook](README.md#published-storybook) for the release workflow,
 package publishing, and documentation URLs.
+
+### If a release or deployment fails
+
+A release's Storybook documentation may be rebuilt and republished separately
+from its original tagged source, without republishing packages or changing the
+release. Hosted output need not be byte-for-byte identical after rebuilding.
+
+Do not rerun package publishing to recover documentation. For partial package
+publication or failed documentation builds and deployments, follow
+[Recovering a release](#recovering-a-release).
 
 ## Release impact at a glance
 
