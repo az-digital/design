@@ -118,7 +118,23 @@ export const az = {
   "lineHeight": {
     "base": "var(--az-line-height-base)",
     "sm": "var(--az-line-height-sm)",
-    "medium": "var(--az-line-height-medium)"
+    "medium": "var(--az-line-height-medium)",
+    "h6": "var(--az-line-height-h6)",
+    "h5": "var(--az-line-height-h5)",
+    "h4": "var(--az-line-height-h4)",
+    "h3": "var(--az-line-height-h3)",
+    "h2": "var(--az-line-height-h2)",
+    "h1": "var(--az-line-height-h1)",
+    "heading": {
+      "garamond": {
+        "h6": "var(--az-line-height-heading-garamond-h6)",
+        "h5": "var(--az-line-height-heading-garamond-h5)",
+        "h4": "var(--az-line-height-heading-garamond-h4)",
+        "h3": "var(--az-line-height-heading-garamond-h3)",
+        "h2": "var(--az-line-height-heading-garamond-h2)",
+        "h1": "var(--az-line-height-heading-garamond-h1)"
+      }
+    }
   },
   "fontSize": {
     "root": "var(--az-font-size-root)",
@@ -130,6 +146,16 @@ export const az = {
     "h3": "var(--az-font-size-h3)",
     "h2": "var(--az-font-size-h2)",
     "h1": "var(--az-font-size-h1)",
+    "heading": {
+      "garamond": {
+        "h6": "var(--az-font-size-heading-garamond-h6)",
+        "h5": "var(--az-font-size-heading-garamond-h5)",
+        "h4": "var(--az-font-size-heading-garamond-h4)",
+        "h3": "var(--az-font-size-heading-garamond-h3)",
+        "h2": "var(--az-font-size-heading-garamond-h2)",
+        "h1": "var(--az-font-size-heading-garamond-h1)"
+      }
+    },
     "button": "var(--az-font-size-button)"
   },
   "border": {

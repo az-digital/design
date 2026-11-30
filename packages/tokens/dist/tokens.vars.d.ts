@@ -118,7 +118,23 @@ export const az: {
   "lineHeight": {
     "base": string,
     "sm": string,
-    "medium": string
+    "medium": string,
+    "h6": string,
+    "h5": string,
+    "h4": string,
+    "h3": string,
+    "h2": string,
+    "h1": string,
+    "heading": {
+      "garamond": {
+        "h6": string,
+        "h5": string,
+        "h4": string,
+        "h3": string,
+        "h2": string,
+        "h1": string
+      }
+    }
   },
   "fontSize": {
     "root": string,
@@ -130,6 +146,16 @@ export const az: {
     "h3": string,
     "h2": string,
     "h1": string,
+    "heading": {
+      "garamond": {
+        "h6": string,
+        "h5": string,
+        "h4": string,
+        "h3": string,
+        "h2": string,
+        "h1": string
+      }
+    },
     "button": string
   },
   "border": {
