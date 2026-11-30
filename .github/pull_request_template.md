@@ -59,7 +59,7 @@ before the release impact can be agreed.
 ## Release notes
 
 <!--
-Write a short, user-facing summary suitable for publication: what changed,
-who benefits or is affected, and any action users need to take.
+Write short, user-facing Markdown bullet points ready to paste into release notes:
+what changed, who benefits or is affected, and any action users need to take.
 For internal-only changes, write "Not applicable."
 -->
