@@ -31,19 +31,21 @@ Remove sections that do not apply.
 Consult the release and compatibility policy:
 https://github.com/az-digital/design/blob/main/RELEASES.md
 Until #199 is merged, use its draft:
-https://github.com/az-digital/design/blob/43f9551e52522f5e603731058bfac81c90b70203/RELEASES.md
+https://github.com/az-digital/design/blob/9adf1b27653ab22719009777fc38ee3a69d6d01b/RELEASES.md
 
 Reassess any linked issue's initial assessment and choose exactly one option.
 When impact is known, apply the highest applicable existing release label:
 patch release, minor release, or major release.
-No release and undecided are assessments, not labels. Selecting a checkbox does
-not apply a label or choose a release version.
+Use no version bump when the change can ship with any release but does not
+require a version bump on its own. Do not combine it with a version-bump label.
+Undecided is an assessment, not a label. Selecting a checkbox does not apply
+a label or choose a release version.
 -->
 
 - [ ] `patch release`
 - [ ] `minor release`
 - [ ] `major release`
-- [ ] `no release`
+- [ ] `no version bump`
 - [ ] `undecided`
 
 Rationale:
@@ -51,7 +53,7 @@ Rationale:
 <!--
 Explain the assessment based on the changes in this PR, including compatibility,
 visual impact, and migration needs where relevant. Describe any consumer action
-needed for a breaking change. For no release, explain why published packages and
+needed for a breaking change. For no version bump, explain why published packages and
 consumer-facing guidance are unaffected. For undecided, state what needs resolving
 before the release impact can be agreed.
 -->
