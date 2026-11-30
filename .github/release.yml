@@ -1,14 +1,25 @@
 changelog:
   categories:
-    - title: Major release changes
+    # Keep major and minor release impact ahead of topic-based categories.
+    - title: Breaking changes
       labels:
         - major release
-    - title: Minor release changes
+    - title: Additions and improvements
       labels:
         - minor release
-    - title: Patch release changes
+    - title: Documentation
+      labels:
+        - documentation
+        - guidance
+    - title: Fixes and corrections
       labels:
         - patch release
+        - bug
+    - title: Maintenance and dependencies
+      labels:
+        - dependencies
+        - ci
+        - developer experience
     - title: Other changes
       labels:
         - "*"

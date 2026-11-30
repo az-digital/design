@@ -233,8 +233,15 @@ or fixing an issue in the released source or assets requires a new version.
 For a pull request with a release impact, apply one label: `patch release`,
 `minor release`, or `major release`. If more than one applies, use the
 highest-impact label. These labels group generated release notes and help the
-maintainer choose the version; they do not determine it automatically. Pull
-requests without a release label appear under Other changes.
+maintainer choose the version; they do not determine it automatically.
+
+The [release-note configuration](.github/release.yml) prioritizes Breaking changes
+(`major release`) and Additions and improvements (`minor release`), then groups
+Documentation (`documentation` or `guidance`), Fixes and corrections
+(`patch release` or `bug`), and Maintenance and dependencies (`dependencies`,
+`ci`, or `developer experience`). Unmatched pull requests appear under Other
+changes. A documentation-only patch can appear under Documentation without
+changing its release impact.
 
 Issues may use the same labels for an initial assessment; reassess and apply
 the appropriate label to the pull request.
