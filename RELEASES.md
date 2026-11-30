@@ -137,34 +137,56 @@ Components](https://uxdictionary.io/article/semantic-versioning-for-design-syste
 
 ### Token compatibility
 
-The following token names and published import paths are part of the public API:
+Token compatibility covers both source tokens and their generated
+representations: the CSS custom properties, Sass variables, and JavaScript
+object properties that consumers use. These generated representations are part
+of the public API, not internal build details. This does not mean every design
+value stays unchanged.
 
-- CSS custom properties such as `--az-color-brand-blue` in
+**Generated representations and import paths.** The following are protected:
+
+- CSS custom property names such as `--az-color-brand-blue` in
   `@az-digital/tokens/dist/tokens.css`.
-- Sass variables such as `$az-color-brand-blue` in
+- Sass variable names such as `$az-color-brand-blue` in
   `@az-digital/tokens/dist/tokens.scss`.
-- JavaScript token names such as `az.color.brand.blue` in
+- JavaScript object properties such as `az.color.brand.blue` in
   `@az-digital/tokens/dist/tokens.vars.js`, and their TypeScript declarations in
   `@az-digital/tokens/dist/tokens.vars.d.ts`.
-- DTCG-format source token names in `@az-digital/tokens/tokens.json`.
 
-Removing or renaming one of these token names or paths is a breaking change.
-Token values follow the [versioning rules](#choosing-a-version).
+Removing or renaming one of these generated names or properties, or a published
+import path listed above, requires a major release, even if the source token
+stays unchanged.
 
-The documented source-token structure and a supported way to use source tokens
-in Figma are also covered. An incompatible change to either requires a major
-release, even if token names and import paths stay the same. No particular
-Figma sync plugin is guaranteed.
+**Source tokens.** Source token names and paths, the documented JSON structure,
+and the published import path `@az-digital/tokens/tokens.json` are also part of
+the public API. Removing or renaming a source token or that import path, or
+changing the JSON structure incompatibly, requires a major release.
 
-Documented formats and behavior of generated CSS, Sass, JavaScript, and
-TypeScript outputs are also protected. For example, JavaScript token values are
-CSS `var(...)` references, not raw values. Incompatible changes require a major
-release, subject to the [color-token correction exception](#color-token-corrections).
+**Generated formats and behavior.** The documented formats and behavior of
+generated CSS, Sass, JavaScript, and TypeScript outputs must remain compatible.
+Incompatible changes require a major release, even if the generated names,
+properties, and import paths stay the same.
 
-Except for [color-token corrections](#color-token-corrections), existing alias
-relationships are also part of the public API, both in the source and in outputs
-that preserve them. Repointing an existing alias or replacing it with a literal
-value is a breaking change, even if its resolved value stays the same.
+For example, the JavaScript module exposes token values as CSS `var(...)`
+references. Changing that API to return raw values instead would stop those
+values following CSS overrides and requires a major release, even when the
+tokens being changed are colors.
+
+**Figma use.** Designers must still be able to import or sync the published
+source tokens using our documented Figma workflow. Changes we make that break
+that workflow require a major release. This does not guarantee compatibility
+with any particular third-party Figma sync plugin.
+
+**Values and aliases.** Changes to design values follow the
+[versioning rules](#choosing-a-version). Existing alias relationships are also
+part of the public API, both in the source and in outputs that preserve them.
+Repointing an existing alias or replacing it with a literal value requires a
+major release, even if its resolved value stays the same.
+
+The [color-token correction exception](#color-token-corrections) allows correcting
+an existing color value or its alias in a patch release. It does not allow
+incompatible changes to source token names, generated names or properties,
+published import paths, or data formats.
 
 Token value and alias changes can affect sites using the generated CSS or Sass,
 and Figma designs after importing or syncing source tokens. Arizona Bootstrap
