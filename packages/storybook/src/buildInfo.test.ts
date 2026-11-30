@@ -38,12 +38,17 @@ describe('Storybook build metadata', () => {
     expect(() => resolveBuildInfo(releaseEnv, { commit: 'b'.repeat(40) }, [])).toThrow(/checked-out source/);
   });
 
-  it('links PR previews to the checked-out merge commit instead of the head branch', () => {
+  it('refuses release builds when Git metadata is unavailable', () => {
+    expect(() => resolveBuildInfo(releaseEnv, {}, [])).toThrow(/Git metadata is unavailable/);
+  });
+
+  it('links PR previews to the head SHA while retaining the checked-out merge commit', () => {
     const build = resolveBuildInfo({
       GITHUB_ACTIONS: 'true',
       GITHUB_REPOSITORY: 'az-digital/design',
       GITHUB_HEAD_REF: 'feature/button',
       GITHUB_SHA: 'b'.repeat(40),
+      STORYBOOK_SOURCE_SHA: 'c'.repeat(40),
       STORYBOOK_PR_NUMBER: '166',
     }, { commit: sha }, []);
     expect(build).toMatchObject({
@@ -51,9 +56,17 @@ describe('Storybook build metadata', () => {
       branch: 'feature/button',
       pullRequest: 166,
       commit: sha,
-      sourceRef: sha,
+      sourceRef: 'c'.repeat(40),
     });
     expect(build.version).toBeUndefined();
+  });
+
+  it('falls back to the built commit and rejects invalid source SHAs', () => {
+    const env = { GITHUB_ACTIONS: 'true' };
+    expect(resolveBuildInfo(env, { commit: sha }, []).sourceRef).toBe(sha);
+    expect(() => resolveBuildInfo(
+      { ...env, STORYBOOK_SOURCE_SHA: 'feature/button' }, { commit: sha }, [],
+    )).toThrow(/STORYBOOK_SOURCE_SHA/);
   });
 
   it('does not fabricate a source revision when CI metadata is unavailable', () => {
@@ -80,10 +93,13 @@ describe('publishable workspace discovery', () => {
     for (const directory of directories.splice(0)) rmSync(directory, { recursive: true, force: true });
   });
 
-  it('includes only non-private workspaces and rejects invalid publishable names', () => {
+  it.each([
+    ['array', ['packages/*']],
+    ['object', { packages: ['packages/*'] }],
+  ])('includes only non-private %s workspaces and rejects invalid publishable names', (_format, workspaces) => {
     const root = mkdtempSync(join(tmpdir(), 'storybook-build-info-'));
     directories.push(root);
-    writeFileSync(join(root, 'package.json'), JSON.stringify({ workspaces: ['packages/*'] }));
+    writeFileSync(join(root, 'package.json'), JSON.stringify({ workspaces }));
     for (const [directory, manifest] of [
       ['tokens', { name: '@az-digital/tokens' }],
       ['preview', { name: '@az-digital/preview', private: true }],
