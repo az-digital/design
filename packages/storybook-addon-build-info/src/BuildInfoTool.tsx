@@ -58,9 +58,10 @@ type SourceContext = {
   importPath?: string;
   storiesImports?: readonly string[];
   tags?: readonly string[];
+  onOpenInEditor?: (file: string) => void;
 };
 
-function BuildDetails({ build, importPath, storiesImports = [], tags = [] }: SourceContext & { build: BuildInfo }) {
+function BuildDetails({ build, importPath, storiesImports = [], tags = [], onOpenInEditor }: SourceContext & { build: BuildInfo }) {
   const pageUrl = storySourceUrl(build, importPath);
   const stories = [...new Set(storiesImports)]
     .map((path) => ({ path, url: storySourceUrl(build, path) }))
@@ -72,6 +73,10 @@ function BuildDetails({ build, importPath, storiesImports = [], tags = [] }: Sou
   const commit = build.commit && (build.commitOnGitHub
     ? <a href={`${build.repositoryUrl}/commit/${build.commit}`} target="_blank" rel="noreferrer">{build.commit.slice(0, 7)}</a>
     : build.commit.slice(0, 7));
+  const openLocally = build.kind === 'local' && onOpenInEditor;
+  const sourceLink = (path: string, url: string, label: string) => openLocally
+    ? <Button variant="ghost" padding="small" onClick={() => openLocally(path)}>{label} (open in editor)</Button>
+    : <a href={url} target="_blank" rel="noreferrer">{label}</a>;
 
   return (
     <Panel>
@@ -80,7 +85,7 @@ function BuildDetails({ build, importPath, storiesImports = [], tags = [] }: Sou
         {build.kind === 'release' && 'Stable release.'}
         {build.kind === 'prerelease' && 'Prerelease.'}
         {build.kind === 'preview' && 'Unreleased review build.'}
-        {build.kind === 'local' && 'Local development build; it may contain unpublished changes.'}
+        {build.kind === 'local' && 'Local development build; it may contain unpublished changes. Git details reflect when Storybook started.'}
       </p>
       <dl>
         <dt>Version</dt><dd>{build.version ?? 'Not released'}</dd>
@@ -91,22 +96,27 @@ function BuildDetails({ build, importPath, storiesImports = [], tags = [] }: Sou
         {build.pullRequest && (
           <><dt>Pull request</dt><dd><a href={`${build.repositoryUrl}/pull/${build.pullRequest}`} target="_blank" rel="noreferrer">#{build.pullRequest}</a></dd></>
         )}
-        <dt>Commit</dt><dd>{commit ?? 'Unknown'}{build.uncommittedChanges && ' (uncommitted changes)'}</dd>
+        <dt>Built from</dt><dd>{commit ?? 'Unknown'}{build.uncommittedChanges && ' (uncommitted changes)'}</dd>
       </dl>
+      {build.kind === 'preview' && build.pullRequest && build.sourceRef && build.sourceRef !== build.commit && (
+        <p>Built as a test merge into main; source links show the pull request's head commit, which may differ from this preview.</p>
+      )}
       {build.kind === 'local' && (
-        <p>Source links point to {build.sourceRef}, which may differ from this local build.</p>
+        <p>{openLocally
+          ? 'Source actions open files from this local checkout in your editor.'
+          : `Source links point to ${build.sourceRef}, which may differ from this local build.`}</p>
       )}
       {!build.sourceRef && <p>The source revision is unavailable for this build.</p>}
       {(pageUrl || stories.length > 0 || libraries.length > 0) && (
         <>
           <h3>Source for this page</h3>
           <ul>
-            {pageUrl && <li><a href={pageUrl} target="_blank" rel="noreferrer">Page source</a></li>}
+            {pageUrl && importPath && <li>{sourceLink(`packages/storybook/${importPath.slice(2)}`, pageUrl, 'Page source')}</li>}
             {stories.map((story) => (
-              <li key={story.path}><a href={story.url} target="_blank" rel="noreferrer">Story source: {story.path.split('/').pop()}</a></li>
+              <li key={story.path}>{sourceLink(`packages/storybook/${story.path.slice(2)}`, story.url, `Story source: ${story.path.split('/').pop()}`)}</li>
             ))}
             {libraries.map((library) => (
-              <li key={library.key}><a href={library.url} target="_blank" rel="noreferrer">{library.title} adapter</a></li>
+              <li key={library.key}>{sourceLink(library.path, library.url, `${library.title} adapter`)}</li>
             ))}
           </ul>
         </>

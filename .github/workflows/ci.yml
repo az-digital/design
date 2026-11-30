@@ -55,7 +55,8 @@ jobs:
 
       - name: Build Storybook
         env:
-          # The checked-out commit is used for source links; these label the preview.
+          # Keep the built merge commit separate from the PR's source revision.
+          STORYBOOK_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           STORYBOOK_GIT_REF: ${{ github.head_ref || github.ref_name }}
           STORYBOOK_PR_NUMBER: ${{ github.event.pull_request.number || '' }}
         run: npm run build:storybook

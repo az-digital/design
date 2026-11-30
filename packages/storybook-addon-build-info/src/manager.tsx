@@ -8,11 +8,15 @@ function BuildInfoManager() {
   const api = useStorybookApi();
   const { storyId, refId } = useStorybookState();
   const entry = storyId && !refId ? api.getData(storyId) : undefined;
+  const editorAvailable = 'CONFIG_TYPE' in globalThis && globalThis.CONFIG_TYPE === 'DEVELOPMENT';
   return React.createElement(BuildInfoTool, {
     build: globalThis.AZ_DESIGN_BUILD,
     importPath: entry?.importPath,
     storiesImports: entry?.storiesImports,
     tags: entry?.tags,
+    onOpenInEditor: editorAvailable ? (file: string) => {
+      void api.openInEditor({ file: `../../${file}` });
+    } : undefined,
   });
 }
 

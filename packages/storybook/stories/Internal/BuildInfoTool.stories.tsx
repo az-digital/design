@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { convert, ThemeProvider, themes } from 'storybook/theming';
 import { BuildInfoTool } from '@az-digital/storybook-addon-build-info';
 import type { BuildInfo } from '@az-digital/storybook-addon-build-info/node';
@@ -37,6 +37,7 @@ const meta = {
     importPath: './stories/Primary/Components/Buttons/Button.mdx',
     storiesImports: ['./stories/Primary/Components/Buttons/Button.stories.tsx'],
     tags: ['lib:html'],
+    onOpenInEditor: fn(),
   },
 } satisfies Meta<typeof BuildInfoTool>;
 
@@ -64,7 +65,7 @@ export const Release: Story = {
     );
     await userEvent.keyboard('{Escape}');
     await expect(page.queryByRole('dialog', { name: 'Design system build' })).not.toBeInTheDocument();
-    await expect(trigger).toHaveFocus();
+    await waitFor(() => expect(trigger).toHaveFocus());
   },
 };
 
@@ -74,14 +75,23 @@ export const Prerelease: Story = {
 
 export const PullRequest: Story = {
   args: {
-    build: { ...release, kind: 'preview', version: undefined, tag: undefined, branch: 'feature/button', pullRequest: 166, sourceRef: sha },
+    build: { ...release, kind: 'preview', version: undefined, tag: undefined, branch: 'feature/button', pullRequest: 166, sourceRef: 'b'.repeat(40) },
   },
   play: async ({ canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'Design system build: Preview PR #166' }));
     await expect(page.getByText('Unreleased review build.')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Page source' })).toHaveAttribute(
-      'href', `${repositoryUrl}/blob/${sha}/packages/storybook/stories/Primary/Components/Buttons/Button.mdx`,
+      'href', `${repositoryUrl}/blob/${'b'.repeat(40)}/packages/storybook/stories/Primary/Components/Buttons/Button.mdx`,
+    );
+    await expect(page.getByText('Built from')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'aaaaaaa' })).toHaveAttribute('href', `${repositoryUrl}/commit/${sha}`);
+    await expect(page.getByText("Built as a test merge into main; source links show the pull request's head commit, which may differ from this preview.")).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Story source: Button.stories.tsx' })).toHaveAttribute(
+      'href', `${repositoryUrl}/blob/${'b'.repeat(40)}/packages/storybook/stories/Primary/Components/Buttons/Button.stories.tsx`,
+    );
+    await expect(page.getByRole('link', { name: 'Arizona Bootstrap adapter' })).toHaveAttribute(
+      'href', `${repositoryUrl}/blob/${'b'.repeat(40)}/packages/components-html/storybook/adapter.ts`,
     );
     await expect(page.queryByRole('link', { name: '@az-digital/contracts' })).not.toBeInTheDocument();
     await expect(page.queryByRole('link', { name: '@az-digital/tokens' })).not.toBeInTheDocument();
@@ -92,10 +102,34 @@ export const Local: Story = {
   args: {
     build: { ...release, kind: 'local', version: undefined, tag: undefined, branch: 'feature', commitOnGitHub: false, uncommittedChanges: true, sourceRef: 'main' },
   },
+  play: async ({ canvasElement, args }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Design system build: Local Development' }));
+    await expect(page.getByText('Source actions open files from this local checkout in your editor.')).toBeVisible();
+    await expect(page.getByText(/Git details reflect when Storybook started\./)).toBeVisible();
+    for (const [label, path] of [
+      ['Page source', 'packages/storybook/stories/Primary/Components/Buttons/Button.mdx'],
+      ['Story source: Button.stories.tsx', 'packages/storybook/stories/Primary/Components/Buttons/Button.stories.tsx'],
+      ['Arizona Bootstrap adapter', 'packages/components-html/storybook/adapter.ts'],
+    ]) {
+      await userEvent.click(page.getByRole('button', { name: `${label} (open in editor)` }));
+      await expect(args.onOpenInEditor).toHaveBeenLastCalledWith(path);
+    }
+    await expect(page.queryByRole('link', { name: 'Page source' })).not.toBeInTheDocument();
+    await expect(page.getByText('aaaaaaa (uncommitted changes)')).toBeVisible();
+  },
+};
+
+export const LocalStatic: Story = {
+  args: { ...Local.args, onOpenInEditor: undefined },
   play: async ({ canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'Design system build: Local Development' }));
     await expect(page.getByText('Source links point to main, which may differ from this local build.')).toBeVisible();
+    await expect(page.getByText(/Git details reflect when Storybook started\./)).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Page source' })).toHaveAttribute(
+      'href', `${repositoryUrl}/blob/main/packages/storybook/stories/Primary/Components/Buttons/Button.mdx`,
+    );
     await expect(page.getByText('aaaaaaa (uncommitted changes)')).toBeVisible();
   },
 };

@@ -59,7 +59,10 @@ export function resolveBuildInfo(
         env.STORYBOOK_GIT_REF !== tag || !commit || !commitSha.test(commit)) {
       throw new Error('Storybook release metadata is incomplete or inconsistent with the release tag.');
     }
-    if (git.commit && git.commit.toLowerCase() !== commit.toLowerCase()) {
+    if (!git.commit) {
+      throw new Error('Storybook release builds must read the checked-out commit; Git metadata is unavailable.');
+    }
+    if (git.commit.toLowerCase() !== commit.toLowerCase()) {
       throw new Error('Storybook release commit does not match the checked-out source.');
     }
     return {
@@ -80,6 +83,10 @@ export function resolveBuildInfo(
     if (commit && !commitSha.test(commit)) {
       throw new Error('Storybook preview commit must be a full Git SHA.');
     }
+    const sourceRef = env.STORYBOOK_SOURCE_SHA || commit;
+    if (sourceRef && !commitSha.test(sourceRef)) {
+      throw new Error('STORYBOOK_SOURCE_SHA must be a full Git SHA.');
+    }
     const prNumber = env.STORYBOOK_PR_NUMBER;
     if (prNumber && (!/^[1-9]\d*$/.test(prNumber) || !Number.isSafeInteger(Number(prNumber)))) {
       throw new Error('STORYBOOK_PR_NUMBER must be a positive integer.');
@@ -91,7 +98,7 @@ export function resolveBuildInfo(
       pullRequest: prNumber ? Number(prNumber) : undefined,
       commit,
       commitOnGitHub: Boolean(commit),
-      sourceRef: commit,
+      sourceRef,
     };
   }
 
@@ -125,11 +132,12 @@ function readGitState(cwd: string): GitState {
 }
 
 function workspaceDirectories(repoRoot: string): string[] {
-  const root: { workspaces?: string[] } = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8'));
-  if (!Array.isArray(root.workspaces)) {
+  const root: { workspaces?: string[] | { packages?: string[] } } = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8'));
+  const patterns = Array.isArray(root.workspaces) ? root.workspaces : root.workspaces?.packages;
+  if (!Array.isArray(patterns)) {
     throw new Error('The repository package.json must declare workspace patterns.');
   }
-  return globSync(root.workspaces, { cwd: repoRoot }).map((directory) => join(repoRoot, directory));
+  return globSync(patterns, { cwd: repoRoot }).map((directory) => join(repoRoot, directory));
 }
 
 // Use the same workspace selection as scripts/check-package-artifacts.mjs.

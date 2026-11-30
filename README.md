@@ -171,11 +171,16 @@ or local build is open. Published builds use the release workflow's validated
 `AZ_DESIGN_VERSION`, `AZ_DESIGN_TAG`, and `AZ_DESIGN_SHA`; therefore `latest`
 and `next` show the version actually built, not the alias. Releases show `main`
 as their branch because the release workflow only publishes from `main`; their
-tag and commit identify the exact source. Review builds link to the checked-out
-commit and identify the pull request when available. The page, story, and
-component-adapter links use that release tag or commit.
-Local source links use `STORYBOOK_GIT_REF` when set, or `main` otherwise, and
-may differ from local files. Package links point to the GitHub Packages pages
+tag and commit identify the exact source. Review builds identify the checked-out
+commit as **Built from** and identify the pull request when available. For pull
+requests, page, story, token, and component-adapter links use the PR-head SHA
+passed as `STORYBOOK_SOURCE_SHA`, not the temporary test-merge commit. The panel
+explains that these source files may differ from the merged preview. Other
+review builds use the checked-out commit when no source SHA is supplied.
+Local page, story, and adapter source actions use Storybook's **Open in editor**
+API while the development server is running. Token source links and static local
+builds use `STORYBOOK_GIT_REF` when set, or `main` otherwise, and may differ from
+local files. Package links point to the GitHub Packages pages
 for non-private workspaces, not directly to individual package versions.
 
 To check the labels and links, run `npm run test:storybook` and inspect the

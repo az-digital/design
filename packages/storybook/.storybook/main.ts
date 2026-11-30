@@ -12,7 +12,10 @@ const config: StorybookConfig = {
   addons: [
     getAbsolutePath("@storybook/addon-docs"),
     getAbsolutePath("@storybook/addon-mcp"),
-    getAbsolutePath("@az-digital/storybook-addon-build-info"),
+    {
+      name: getAbsolutePath("@az-digital/storybook-addon-build-info"),
+      options: { buildInfo },
+    },
     {
       // Token doc blocks and the Tokens tab, driven by our Style Dictionary config.
       name: getAbsolutePath("@az-digital/storybook-addon-tokens"),
