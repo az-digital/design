@@ -36,7 +36,22 @@ Configure fixtures and mappings from contract parts to rendered elements on each
 
 When a component story runs as a test, it also checks the implementations allowed by its `lib:*` tags in a real browser, including hover, pressed and keyboard-focus states and contract breakpoints. The result is attached to that story; the sidebar status indicator and **Design contracts** panel show its status and findings. Run `npm run test:design-contracts` to test these component stories from the command line, or run the component tests in Storybook's testing widget. Drift and missing coverage do not block CI, but a broken test setup fails. `npm run test:storybook` runs the component stories and their contract checks alongside the other tests.
 
-Select a component story to see the selected library's results in the **Design contracts** panel; use the Library switch to inspect another implementation. For every individual result entry across the tagged implementations, use `npm run --silent test:design-contracts -- --json` from a source checkout.
+#### Reading design contract results
+
+Results come from one of two places. In a pull request's review site, they are the published CI results for that build, labelled **Published test results**; nothing is rerun in the browser. In a local `npm run dev:storybook`, run the component tests in Storybook's testing widget first. Until then the panel reports that the story has no results.
+
+1. **Choose an implementation.** The **Library** switch in the toolbar, such as **Arizona Bootstrap**, selects the implementation for the canvas, the **Code** panel and the results. The panel, its badge and the sidebar status indicators show only the selected library. Switch the library to review another implementation; each one is tested and reported separately. The switch marks libraries that don't implement the current component as **Not available for this component** and labels **Preview** libraries.
+2. **Open the results.** Select a component story and open the **Design contracts** panel in the addon panel area. Its badge counts what needs attention for the selected library. In the sidebar, a story's status indicator shows a warning when there is drift or missing coverage, and an error when the test could not run. Docs pages have no addon panel. When a component's stories are hidden from the sidebar, as the Cards' are, use **Design contracts** in the docs page's toolbar to open its story with the panel. If the page has more than one tested story, choose the story from the list.
+3. **Read a full-matrix story.** A story without a `variant`, such as a component's **Default**, tests every combination of the contract's variants. Its cases are grouped in three tabs:
+   - **Findings**: cases where a check failed. Each row shows the variant, state, part and property, expected value and the value the browser drew. Expand **Details and suggested fix** for the full finding and what to change.
+   - **Conforming**: cases where every check passed.
+   - **Incomplete**: cases with checks that could not be made, such as unmapped parts, unsupported properties or unreachable states. These are missing coverage, not passes.
+
+   A case with both failed and incomplete checks appears in both tabs, and the counts are cases rather than individual checks.
+4. **Read a variant story.** A story with `parameters.designContracts.variant`, such as a single Button variant, lists that variant's contract rows by part, state, property and value. Each row shows its result: **Passed**, **Failed**, **Not checked**, **Blocked** or **Skipped**. Rows that need attention are highlighted, with the finding and a suggested fix. Token values use token pills; select a pill to see the token's details. **Open the full contract** returns to the component's docs page.
+5. **Understand "not tested" messages.** The panel says when the selected implementation has no design contract test configured, when the component has no design contract, or when the implementation is in its own Storybook. Components a library doesn't implement aren't listed.
+
+For every individual result entry across the tagged implementations, use `npm run --silent test:design-contracts -- --json` from a source checkout; `-- --verbose` prints all findings.
 
 List the agreed implementations and cases in the component issue and review the untested results. Components a library doesn't implement are not included in the test report.
 
