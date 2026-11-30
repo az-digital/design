@@ -1,6 +1,4 @@
 import { Meta } from '@storybook/addon-docs/blocks';
-import docsToolbarScreenshot from './assets/design-contract-docs-toolbar.png';
-import variantResultsScreenshot from './assets/design-contract-variant-results.png';
 
 <Meta title="Primary/Components/Contributing" />
 
@@ -44,9 +42,6 @@ Results come from one of two places. In a pull request's review site, they are t
 
 1. **Choose an implementation.** The **Library** switch in the toolbar, such as **Arizona Bootstrap**, selects the implementation for the canvas, the **Code** panel and the results. The panel, its badge and the sidebar status indicators show only the selected library. Switch the library to review another implementation; each one is tested and reported separately. The switch marks libraries that don't implement the current component as **Not available for this component** and labels **Preview** libraries.
 2. **Open the results.** Select a component story and open the **Design contracts** panel in the addon panel area. Its badge counts what needs attention for the selected library. In the sidebar, a story's status indicator shows a warning when there is drift or missing coverage, and an error when the test could not run. Docs pages have no addon panel. When a component's stories are hidden from the sidebar, as the Cards' are, use **Design contracts** in the docs page's toolbar to open its story with the panel. If the page has more than one tested story, choose the story from the list.
-
-   <img src={docsToolbarScreenshot} alt="The Icon Card docs page. Callout 1 points to the Library switch in the toolbar, set to Arizona Bootstrap; callout 2 points to the Design contracts button beside it, which opens the component's test results." style={{ maxWidth: '100%', marginBottom: 16 }} />
-
 3. **Read a full-matrix story.** A story without a `variant`, such as a component's **Default**, tests every combination of the contract's variants. Its cases are grouped in three tabs:
    - **Findings**: cases where a check failed. Each row shows the variant, state, part and property, expected value and the value the browser drew. Expand **Details and suggested fix** for the full finding and what to change.
    - **Conforming**: cases where every check passed.
@@ -54,9 +49,6 @@ Results come from one of two places. In a pull request's review site, they are t
 
    A case with both failed and incomplete checks appears in both tabs, and the counts are cases rather than individual checks.
 4. **Read a variant story.** A story with `parameters.designContracts.variant`, such as a single Button variant, lists that variant's contract rows by part, state, property and value. Each row shows its result: **Passed**, **Failed**, **Not checked**, **Blocked** or **Skipped**. Rows that need attention are highlighted, with the finding and a suggested fix. Token values use token pills; select a pill to see the token's details. **Open the full contract** returns to the component's docs page.
-
-   <img src={variantResultsScreenshot} alt="The Outline Red Button story with Arizona Bootstrap selected. Callouts point to 1, the selected library in the toolbar; 2, the sidebar status indicators showing a warning or a pass for each story; 3, the Design contracts panel tab, whose badge counts the rows that need attention; and 4, the Result column, showing Passed or Skipped for each contract row." style={{ maxWidth: '100%', marginBottom: 16 }} />
-
 5. **Understand "not tested" messages.** The panel says when the selected implementation has no design contract test configured, when the component has no design contract, or when the implementation is in its own Storybook. Components a library doesn't implement aren't listed.
 
 For every individual result entry across the tagged implementations, use `npm run --silent test:design-contracts -- --json` from a source checkout; `-- --verbose` prints all findings.
