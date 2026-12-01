@@ -60,13 +60,74 @@ const withSetName = (node, set) => {
   return node;
 };
 
+/** Type sizes are written in px in tokens.json, matching Figma, and output in rem for code. */
+const REM_CATEGORIES = new Set(['font-size', 'line-height']);
+const BASE_FONT_SIZE = 16;
+const PX = /^(-?\d*\.?\d+)px$/;
+const round = (number) => Number(number.toFixed(4));
+const pxToRem = (px) => `${round(px / BASE_FONT_SIZE)}rem`;
+
+/**
+ * The fluid type scale. Every `*-min` token under `font-size.fluid` and
+ * `line-height.fluid` is a heading's smallest (mobile) value; the token with the
+ * same path outside `fluid` and without `-min` is its largest (desktop) value. For
+ * each pair this adds a token without `-min`, such as `font-size.fluid.h1`, that
+ * grows from the smallest value at the `sm` breakpoint to the largest at `xl`:
+ * `clamp(min, rem + vw, max)`. The bounds stay references to the two tokens.
+ * When both values are the same, the token is an alias of the largest value.
+ */
+const addFluidType = (dictionary) => {
+  const set = dictionary.az;
+  const px = (token) => Number(PX.exec(token?.$value ?? '')?.[1]);
+  const fromWidth = px(set.breakpoint?.sm);
+  const toWidth = px(set.breakpoint?.xl);
+  const walk = (group, path, category) => {
+    Object.entries({ ...group }).forEach(([key, node]) => {
+      if (!node || typeof node !== 'object' || key.startsWith('$')) return;
+      if (!('$value' in node)) return walk(node, [...path, key], category);
+      if (!key.endsWith('-min')) return;
+      const name = key.slice(0, -'-min'.length);
+      const maxPath = [category, ...path, name];
+      const max = maxPath.reduce((node, part) => node?.[part], set);
+      const min = px(node);
+      const largest = px(max);
+      if (Number.isNaN(min) || Number.isNaN(largest)) throw new Error(`Fluid type: ${[category, 'fluid', ...path, key].join('.')} needs a px value and a px token at ${maxPath.join('.')}`);
+      const minRef = `{${[category, 'fluid', ...path, key].join('.')}}`;
+      const maxRef = `{${maxPath.join('.')}}`;
+      const range = `${node.$value} at ${fromWidth}px wide to ${max.$value} at ${toWidth}px`;
+      if (min === largest) {
+        group[name] = { $value: maxRef, $description: `Fluid type scale: the same at every width (${max.$value}).` };
+        return;
+      }
+      const slope = (largest - min) / (toWidth - fromWidth);
+      const intercept = min - slope * fromWidth;
+      group[name] = {
+        $value: `clamp(${minRef}, ${pxToRem(intercept)} + ${round(slope * 100)}vw, ${maxRef})`,
+        $description: `Fluid type scale: ${range}.`,
+      };
+    });
+  };
+  REM_CATEGORIES.forEach((category) => {
+    if (set[category]?.fluid) walk(set[category].fluid, [], category);
+  });
+  return dictionary;
+};
+
 export default {
   source: ['tokens.json'],
-  preprocessors: ['tokens-studio-set-references'],
+  preprocessors: ['fluid-type', 'tokens-studio-set-references'],
   hooks: {
     preprocessors: {
+      'fluid-type': addFluidType,
       'tokens-studio-set-references': (dictionary) =>
         Object.fromEntries(Object.entries(dictionary).map(([key, value]) => [key, key.startsWith('$') ? value : withSetName(value, key)])),
+    },
+    transforms: {
+      'size/type-px-to-rem': {
+        type: 'value',
+        filter: (token) => REM_CATEGORIES.has(token.path[1]) && PX.test(String(token.$value ?? token.value)),
+        transform: (token) => pxToRem(Number(PX.exec(String(token.$value ?? token.value))[1])),
+      },
     },
     formats: {
       'javascript/variables': ({ dictionary }) => `export const az = ${JSON.stringify(buildCssVariableTree(dictionary), null, 2)};\n`,
@@ -76,6 +137,7 @@ export default {
   platforms: {
     css: {
       transformGroup: 'css',
+      transforms: ['size/type-px-to-rem'],
       buildPath: 'dist/',
       files: [
         {
@@ -93,6 +155,7 @@ export default {
     },
     scss: {
       transformGroup: 'scss',
+      transforms: ['size/type-px-to-rem'],
       buildPath: 'dist/',
       files: [
         {
