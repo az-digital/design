@@ -1,12 +1,5 @@
 # Releases
 
-> **Draft:** This policy applies to releases from `1.0.0` onward. Other
-> compatibility and release-process details are still being decided in
-> [issue #50](https://github.com/az-digital/design/issues/50). The Release
-> workflow does not yet enforce the CI gate or support pre-publication
-> release-note review. Token deprecation metadata and its Storybook display are
-> tracked separately in [issue #198](https://github.com/az-digital/design/issues/198).
-
 ## What is released
 
 ### Normal releases
