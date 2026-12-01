@@ -46,11 +46,11 @@ Choose the version for the most significant change in the shared release.
 | Release impact | Quick guide | Examples | Policy |
 |---|---|---|---|
 | No version bump | Internal-only changes that do not affect published packages or consumer-facing guidance and documentation; may accompany any release without requiring a version bump on their own | CI, tests, or development tooling | [Internal-only changes and dependencies](#internal-only-changes-and-dependencies) |
-| Patch | Backward-compatible fixes and documentation; the color-token correction exception | Fixing a compatible bug or a documentation error; correcting an existing color token | [Patch releases](#patch-releases); [Color-token corrections](#color-token-corrections) |
-| Minor | Backward-compatible additions, deprecations, and non-disruptive visual refreshes that preserve compatibility | Adding a token, component, or optional capability; announcing a deprecation | [Minor releases](#minor-releases); [Visual and other token-value changes](#visual-and-other-token-value-changes); [Deprecation and migration](#deprecation-and-migration) |
-| Major | Breaking a public compatibility promise or substantially disrupting existing designs | Removing or renaming a public token; changing an existing font family; incompatible API changes; a layout-breaking redesign | [Major releases](#major-releases); [Font-family changes](#font-family-changes); [Token compatibility](#token-compatibility); [Component compatibility](#component-compatibility) |
+| Patch | Backward-compatible fixes and corrections to existing behavior, appearance, or documentation | Fixing a bug; restoring an approved design without breaking supported use; correcting documentation | [Patch releases](#patch-releases) |
+| Minor | Backward-compatible additions, deprecations, and non-disruptive visual refreshes that preserve compatibility | Adding a token, component, or optional capability; refreshing default appearance; announcing a deprecation | [Minor releases](#minor-releases); [Deprecation and migration](#deprecation-and-migration) |
+| Major | Breaking a public compatibility promise or substantially disrupting existing designs | Removing or renaming a public token; incompatible API changes; breaking supported customization; a layout-breaking redesign | [Major releases](#major-releases); [Token compatibility](#token-compatibility); [Component compatibility](#component-compatibility) |
 
-This table is a quick guide; the detailed rules and exceptions below determine
+This table is a quick guide; the detailed rules below determine
 the release impact. The [compatibility policies](#compatibility-policies) define
 the public promises and exclusions, including [contract formats](#contract-format-compatibility).
 
@@ -67,61 +67,33 @@ system consumers, not by the dependency's own version bump.
 
 ### Patch releases
 
-**Patch** (`1.2.3` to `1.2.4`): backward-compatible fixes, and
-documentation-only fixes and additions that do not introduce a new
-design-system feature or change a public compatibility promise. See also the
-[color-token correction exception](#color-token-corrections).
+**Patch** (`1.2.3` to `1.2.4`): backward-compatible fixes and corrections to
+existing behavior or appearance, including restoring a previously approved
+design without breaking supported use. Documentation-only fixes and additions
+are also patches when they do not introduce a new design-system feature or
+change a public compatibility promise.
 
 ### Minor releases
 
 **Minor** (`1.2.3` to `1.3.0`): backward-compatible new features and other
 additions, such as new components, tokens, or optional component
-capabilities, and deprecations. See also
-[visual and other token-value changes](#visual-and-other-token-value-changes).
+capabilities, and deprecations. An intentional, non-disruptive refresh of an
+existing design value or a component's default appearance is also minor when
+it preserves the other compatibility promises.
+
+A visible difference alone does not make a change breaking.
 
 ### Major releases
 
-**Major** (`1.2.3` to `2.0.0`): breaking changes, such as a new feature that
-changes an existing API incompatibly, removing or renaming a token,
-changing an existing font family, or a token-value change or redesign that
-substantially disrupts existing designs.
+**Major** (`1.2.3` to `2.0.0`): changes that break a public compatibility
+promise or substantially disrupt existing designs. These include incompatible
+API changes, removing or renaming a public token, breaking supported
+customization or integrations, and design changes that break existing layouts
+or require migration to preserve supported use.
+
+A fix or correction with these impacts still requires a major release.
+Keeping the same names or API does not make a disruptive change compatible.
 Describe the impact and migration in the release notes.
-
-### Color-token corrections
-
-Here, a correction fixes a mismatch with the previously approved design; it
-does not introduce a newly approved design change. An intentional change to
-that design is a refresh and follows the
-[visual and other token-value rules](#visual-and-other-token-value-changes).
-
-Correcting an existing color token's value without renaming it is a patch, even
-if the change is visible on sites using the token or changes that token's alias.
-An alias change can affect consumer overrides. Describe the visual change and
-any alias change and its impact in the release notes.
-
-### Font-family changes
-
-Changing the font family specified by an existing public token or a component's
-default font family requires a major release, whether it is a correction or an
-intentional refresh. Keeping the same token name or API does not make the change
-compatible. Describe any required font loading and layout migration in the
-release notes.
-
-Adding a new font-family token or an optional typeface choice is minor when
-existing font families, defaults, and supported behavior remain compatible.
-
-### Visual and other token-value changes
-
-A non-disruptive refresh of an existing token value or a component's default
-appearance is a minor change if it preserves the other compatibility promises.
-Font-family changes follow the [separate rule](#font-family-changes).
-
-Corrections to non-color tokens other than font families are patches only when
-backward compatible.
-An incompatible correction requires a major release even if its impact is
-limited rather than substantially disruptive. A substantially disruptive
-correction, such as one that breaks existing layouts, also requires a major
-release. A visible difference alone does not make a change incompatible.
 
 ### Prereleases
 
@@ -177,8 +149,7 @@ properties, and import paths stay the same.
 
 For example, the JavaScript module exposes token values as CSS `var(...)`
 references. Changing that API to return raw values instead would stop those
-values following CSS overrides and requires a major release, even when the
-tokens being changed are colors.
+values following CSS overrides and requires a major release.
 
 **Figma use.** Designers must still be able to import or sync the published
 source tokens using our documented Figma workflow. Changes we make that break
@@ -190,11 +161,6 @@ with any particular third-party Figma sync plugin.
 part of the public API, both in the source and in outputs that preserve them.
 Repointing an existing alias or replacing it with a literal value requires a
 major release, even if its resolved value stays the same.
-
-The [color-token correction exception](#color-token-corrections) allows correcting
-an existing color value or its alias in a patch release. It does not allow
-incompatible changes to source token names, generated names or properties,
-published import paths, or data formats.
 
 Token value and alias changes can affect sites using the generated CSS or Sass,
 and Figma designs after importing or syncing source tokens. Arizona Bootstrap
