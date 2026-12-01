@@ -31,7 +31,7 @@ Remove sections that do not apply.
 Consult the release and compatibility policy:
 https://github.com/az-digital/design/blob/main/RELEASES.md
 Until #199 is merged, use its draft:
-https://github.com/az-digital/design/blob/9adf1b27653ab22719009777fc38ee3a69d6d01b/RELEASES.md
+https://github.com/az-digital/design/blob/agents/issue-50-release-policy/RELEASES.md
 
 Reassess any linked issue's initial assessment and choose exactly one option.
 When impact is known, apply the highest applicable existing release label:
