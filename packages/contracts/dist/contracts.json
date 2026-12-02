@@ -2883,6 +2883,99 @@
     "token": "az.spacing.0"
   },
   {
+    "contract": "pagination",
+    "variant": null,
+    "part": "item",
+    "kind": "default",
+    "condition": null,
+    "property": "padding.x",
+    "token": "az.spacing.150"
+  },
+  {
+    "contract": "pagination",
+    "variant": null,
+    "part": "item",
+    "kind": "default",
+    "condition": null,
+    "property": "padding.y",
+    "token": "az.spacing.075"
+  },
+  {
+    "contract": "pagination",
+    "variant": null,
+    "part": "item",
+    "kind": "default",
+    "condition": null,
+    "property": "font.size",
+    "token": null,
+    "type": "dimension",
+    "value": "18px",
+    "description": "Page link text size, so with its padding and border an item is 42px tall."
+  },
+  {
+    "contract": "pagination",
+    "variant": null,
+    "part": "item",
+    "kind": "default",
+    "condition": null,
+    "property": "border.width",
+    "token": "az.border.width.sm"
+  },
+  {
+    "contract": "pagination",
+    "variant": null,
+    "part": "item",
+    "kind": "default",
+    "condition": null,
+    "property": "border.radius",
+    "token": "az.radius.2"
+  },
+  {
+    "contract": "pagination",
+    "variant": null,
+    "part": "item",
+    "kind": "state",
+    "condition": "focus-visible",
+    "property": "ring.width",
+    "token": "az.focus-ring.width.lg"
+  },
+  {
+    "contract": "pagination",
+    "variant": null,
+    "part": "item.label",
+    "kind": "state",
+    "condition": "hover",
+    "property": "color",
+    "token": "az.color.fg.tinta"
+  },
+  {
+    "contract": "pagination",
+    "variant": null,
+    "part": "current-item",
+    "kind": "default",
+    "condition": null,
+    "property": "fill",
+    "token": "az.color.bg.button.blue"
+  },
+  {
+    "contract": "pagination",
+    "variant": null,
+    "part": "current-item.label",
+    "kind": "default",
+    "condition": null,
+    "property": "color",
+    "token": "az.color.fg.white"
+  },
+  {
+    "contract": "pagination",
+    "variant": null,
+    "part": "caption",
+    "kind": "default",
+    "condition": null,
+    "property": "margin.top",
+    "token": "az.spacing.300"
+  },
+  {
     "contract": "quick-links-card",
     "variant": null,
     "part": "root",

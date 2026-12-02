@@ -5,8 +5,8 @@ import { createElement } from 'react';
 import type { ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { ComponentAdapter, LibraryAdapter } from '@az-digital/storybook-addon-libraries';
-import { Accordion, ArizonaHeader, Button, CallToActionCard, Card, IconCard, ImageCard, LinkCard, Nav, QuickLinksCard, Tabs, TitleOnImageCard } from '../src';
-import type { AccordionProps, ArizonaHeaderProps, ButtonProps, CallToActionCardProps, CardProps, IconCardProps, ImageCardProps, LinkCardProps, NavProps, QuickLinksCardProps, TabsProps, TitleOnImageCardProps } from '../src';
+import { Accordion, ArizonaHeader, Button, CallToActionCard, Card, IconCard, ImageCard, LinkCard, Nav, Pagination, QuickLinksCard, Tabs, TitleOnImageCard } from '../src';
+import type { AccordionProps, ArizonaHeaderProps, ButtonProps, CallToActionCardProps, CardProps, IconCardProps, ImageCardProps, LinkCardProps, NavProps, PaginationProps, QuickLinksCardProps, TabsProps, TitleOnImageCardProps } from '../src';
 
 /** Mounts `component` into the container and unmounts it when the addon clears the container. */
 const mount =
@@ -108,6 +108,20 @@ const nav: ComponentAdapter<NavProps> = {
     ),
 };
 
+const pagination: ComponentAdapter<PaginationProps> = {
+  render: mount(Pagination),
+  source: (props) => {
+    const attributes = [
+      `currentPage={${props.currentPage}}`,
+      `totalPages={${props.totalPages}}`,
+      props.label !== undefined && props.label !== 'Pagination' && `label=${JSON.stringify(props.label)}`,
+      props.showCaption === false && 'showCaption={false}',
+      props.hrefTemplate !== undefined && `hrefTemplate=${JSON.stringify(props.hrefTemplate)}`,
+    ].filter(Boolean);
+    return `<Pagination ${attributes.join(' ')} />`;
+  },
+};
+
 const tabs: ComponentAdapter<TabsProps> = {
   render: mount(Tabs),
   source: (props) =>
@@ -138,6 +152,7 @@ export default {
     'quick-links-card': { render: mount(QuickLinksCard), source: (props: QuickLinksCardProps) => cardSource('QuickLinksCard', props) },
     'call-to-action-card': { render: mount(CallToActionCard), source: (props: CallToActionCardProps) => cardSource('CallToActionCard', props) },
     nav,
+    pagination,
     tabs,
   },
 } satisfies LibraryAdapter;

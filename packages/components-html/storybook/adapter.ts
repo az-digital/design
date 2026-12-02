@@ -11,6 +11,7 @@ import {
   renderImageCard,
   renderLinkCard,
   renderNav,
+  renderPagination,
   renderQuickLinksCard,
   renderTabs,
   renderTitleOnImageCard,
@@ -25,6 +26,7 @@ import type {
   ImageCardProps,
   LinkCardProps,
   NavProps,
+  PaginationProps,
   QuickLinksCardProps,
   TabsProps,
   TitleOnImageCardProps,
@@ -67,6 +69,10 @@ export default {
     nav: {
       render: (props: NavProps) => renderNav(props),
       source: (props: NavProps) => renderNav(props),
+    },
+    pagination: {
+      render: (props: PaginationProps) => renderPagination(props),
+      source: (props: PaginationProps) => renderPagination(props),
     },
     'quick-links-card': {
       render: (props: QuickLinksCardProps) => renderQuickLinksCard(props),
