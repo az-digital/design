@@ -19,6 +19,7 @@ export default defineConfig({
     Accordion: 'src/components/Accordion/index.ts',
     Tabs: 'src/components/Tabs/index.ts',
     Nav: 'src/components/Nav/index.ts',
+    Pagination: 'src/components/Pagination/index.ts',
     Cards: 'src/components/Cards/index.ts',
     Card: 'src/components/Cards/Card.ts',
     LinkCard: 'src/components/Cards/LinkCard.ts',
@@ -29,7 +30,8 @@ export default defineConfig({
     CallToActionCard: 'src/components/Cards/CallToActionCard.ts',
   },
   format: ['esm', 'cjs'],
-  dts: true,
+  // TypeScript 6 deprecates the `baseUrl` tsup passes to its declaration build.
+  dts: { compilerOptions: { ignoreDeprecations: '6.0' } },
   sourcemap: true,
   clean: true,
   external: ['react', 'react-dom'],
