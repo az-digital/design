@@ -114,9 +114,10 @@ const pagination: ComponentAdapter<PaginationProps> = {
     const attributes = [
       `currentPage={${props.currentPage}}`,
       `totalPages={${props.totalPages}}`,
-      props.label !== undefined && props.label !== 'Pagination' && `label=${JSON.stringify(props.label)}`,
+      // In braces, as JSX attribute text can't escape a quote.
+      props.label !== undefined && props.label !== 'Pagination' && `label={${JSON.stringify(props.label)}}`,
       props.showCaption === false && 'showCaption={false}',
-      props.hrefTemplate !== undefined && `hrefTemplate=${JSON.stringify(props.hrefTemplate)}`,
+      props.hrefTemplate !== undefined && `hrefTemplate={${JSON.stringify(props.hrefTemplate)}}`,
     ].filter(Boolean);
     return `<Pagination ${attributes.join(' ')} />`;
   },
