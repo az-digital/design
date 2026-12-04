@@ -25,7 +25,6 @@ const preview: Preview = {
     },
     options: {
       storySort: {
-        // Keep entries on separate lines so additions to different groups can merge cleanly.
         order: [
           'Primary',
           [
@@ -94,6 +93,7 @@ const preview: Preview = {
                 'Arizona Header',
                 'Breadcrumbs',
                 'Link',
+                'Nav',
                 'Pagination',
                 'Side Nav',
                 'Slide Panel',
