@@ -25,6 +25,7 @@ const preview: Preview = {
     },
     options: {
       storySort: {
+        // Keep entries on separate lines so additions to different groups can merge cleanly.
         order: [
           'Primary',
           [
@@ -33,7 +34,7 @@ const preview: Preview = {
             [
               'Overview',
               'Color',
-              '*'
+              '*',
             ],
             'Foundations',
             [
@@ -46,24 +47,24 @@ const preview: Preview = {
                 'Breakpoints',
                 'Grid',
                 'Spacing',
-                '*'
+                '*',
               ],
               'Terminology',
               'Accessibility',
               [
-                '*'
+                '*',
               ],
               'Content Design',
               [
-                '*'
+                '*',
               ],
               'Interaction',
               [
-                '*'
+                '*',
               ],
               'Usability',
               [
-                '*'
+                '*',
               ],
               '*',
             ],
@@ -75,8 +76,10 @@ const preview: Preview = {
                 'Docs',
                 'Button',
                 'Icon buttons',
-                'Segmented Control'
-              ], 'Containers', [
+                'Segmented Control',
+              ],
+              'Containers',
+              [
                 'Docs',
                 'Accordions',
                 'Cards',
@@ -88,21 +91,18 @@ const preview: Preview = {
                   'Image Card',
                   'Title on Image Card',
                   'Quick Links Card',
-                  'Call to Action Card'
+                  'Call to Action Card',
                 ],
                 'Table',
                 'Tabs',
                 'Inputs',
                 [
-                  '*'
+                  '*',
                 ],
-
                 'Indicators',
                 [
-                  '*'
+                  '*',
                 ],
-
-
               ],
               'Navigation',
               [
@@ -113,11 +113,11 @@ const preview: Preview = {
                 'Pagination',
                 'Side Nav',
                 'Slide Panel',
-                'Top nav'
+                'Top nav',
               ],
               'Popups',
               [
-                '*'
+                '*',
               ],
               'Tokens',
               [
@@ -126,7 +126,7 @@ const preview: Preview = {
                 'Using in Code',
                 'Naming',
                 'Contributing',
-                '*'
+                '*',
               ],
               '*',
             ],
