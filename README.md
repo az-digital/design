@@ -219,6 +219,12 @@ When updating tokens or Storybook behavior:
 
 This repo is intended to support both token authoring and visual review in one place, with Storybook acting as the primary design review surface.
 
+When adding Storybook guidance, choose its section by topic:
+
+- **Brand** covers the university's identity and how it is expressed in digital products. The official brand guidelines remain the source of truth for brand strategy.
+- **Foundations** covers shared design principles and product guidance, such as accessibility, content, and layout. These decisions are shared across implementations; document platform-specific ways to apply them in the relevant implementation guidance.
+- **Tokens** covers named design values and how to use them in design tools and code. Token formats and usage can vary by implementation, while the underlying design decisions remain shared.
+
 When adding a component or implementation package, follow [Components → Contributing](packages/storybook/stories/Primary/Components/Contributing.mdx). Libraries register themselves with the [library addon](packages/storybook-addon-libraries/README.md), and the [Components Overview](packages/storybook/stories/Primary/Components/Overview.mdx) renders each registered library's README directly, so keep the relevant [HTML](packages/components-html/README.md), [React Bootstrap](packages/components-react-bootstrap/README.md) or [Web Components](packages/components-web/README.md) guide current. Agent-specific workflow is in [design-system-component/SKILL.md](.claude/skills/design-system-component/SKILL.md).
 
 ## Token Collaboration Docs

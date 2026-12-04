@@ -27,6 +27,7 @@ When referring to a token in docs, follow the convention in `Primary/Tokens/Cont
 
 ### Storybook navigation
 
+- When adding Storybook guidance, choose its section by topic as described in the README's Contributing section.
 - When adding or moving a docs page, update `storySort.order` in `packages/storybook/.storybook/preview.ts` to match its intended position in the relevant overview. Unlisted pages use Storybook's default sort and may appear in an unintended position.
 - Keep each entry in `storySort.order` on its own line so additions to different groups can merge cleanly.
 - Verify the rendered sidebar order in Storybook.
