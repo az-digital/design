@@ -23,6 +23,12 @@ const preview: Preview = {
     viewport: {
       options: breakpointViewports,
     },
+    // The Actions and Interactions panels are opt-in, so stories don't show
+    // empty panels. A story that logs actions or has a play function turns its
+    // panel back on with `actions: { disable: false }` or
+    // `interactions: { disable: false }`.
+    actions: { disable: true },
+    interactions: { disable: true },
     options: {
       storySort: {
         // Keep entries on separate lines so additions to different groups can merge cleanly.
@@ -33,6 +39,7 @@ const preview: Preview = {
             'Brand',
             [
               'Overview',
+              'Typography',
               '*',
             ],
             'Foundations',
