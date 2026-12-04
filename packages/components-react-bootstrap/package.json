@@ -39,6 +39,11 @@
       "import": "./dist/Nav.js",
       "require": "./dist/Nav.cjs"
     },
+    "./Pagination": {
+      "types": "./dist/Pagination.d.ts",
+      "import": "./dist/Pagination.js",
+      "require": "./dist/Pagination.cjs"
+    },
     "./Cards": {
       "types": "./dist/Cards.d.ts",
       "import": "./dist/Cards.js",

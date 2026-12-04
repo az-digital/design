@@ -14,6 +14,9 @@ import {
   Nav
 } from "./chunk-3J77EX43.js";
 import "./chunk-CLLYUIL6.js";
+import {
+  Pagination
+} from "./chunk-KS4VFBU2.js";
 import "./chunk-P5L3WORL.js";
 import {
   CallToActionCard,
@@ -34,6 +37,7 @@ export {
   ImageCard,
   LinkCard,
   Nav,
+  Pagination,
   QuickLinksCard,
   Tabs,
   TitleOnImageCard
