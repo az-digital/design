@@ -33,6 +33,7 @@ const preview: Preview = {
             'Brand',
             [
               'Overview',
+              'Background patterns',
               '*',
             ],
             'Foundations',
