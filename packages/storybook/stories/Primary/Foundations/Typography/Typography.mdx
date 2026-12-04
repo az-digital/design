@@ -1,0 +1,85 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { TypeScale } from './TypeScale';
+
+<Meta title="Primary/Foundations/Typography" />
+
+# Typography
+
+The typefaces, font stacks and heading scales the system uses. For the brand's rules on choosing and pairing typefaces, see the university's <a href="https://marcom.arizona.edu/brand-guidelines/typography" target="_top">typography guidelines</a>.
+
+## Typefaces
+
+Each font family token is a font stack: the brand typeface first, then the brand's alternative and common system fonts, for when the brand typeface hasn't loaded.
+
+<table>
+  <tbody>
+    <tr><th>Typeface</th><th>Use it for</th><th>Token</th><th>Stack</th></tr>
+    <tr><td>Proxima Nova</td><td>Body copy, digital experiences and headings</td><td><code>az.font-family.sans-serif</code></td><td>Proxima Nova, then Calibri (the brand's alternative), then system sans-serif fonts</td></tr>
+    <tr><td>Proxima Nova Condensed</td><td>Headlines, subheads, callouts, navigation and buttons, where space is limited</td><td><code>az.font-family.sans-serif-condensed</code></td><td>Proxima Nova Condensed, then Arial Narrow, then sans-serif</td></tr>
+    <tr><td>Garamond Premier Pro</td><td>Feature headlines, pull quotes and long-form storytelling</td><td><code>az.font-family.serif</code></td><td>Garamond Premier Pro, then Times New Roman (the brand's alternative), Georgia and other serifs</td></tr>
+    <tr><td>System monospace</td><td>Code</td><td><code>az.font-family.monospace</code></td><td>The brand has no monospace typeface, so this uses each platform's own</td></tr>
+  </tbody>
+</table>
+
+Fenway Banner Variable and Hepta Slab are complementary brand typefaces for campaigns and editorial layouts. They have no tokens yet.
+
+## Heading scales
+
+Headings are Semibold, in Proxima Nova or Garamond Premier Pro. Each level has a mobile size and a desktop size, and a fluid size that grows from one to the other as the screen widens. Resize the window to see the samples change.
+
+### Proxima Nova
+
+<TypeScale family="sans" />
+
+### Garamond Premier Pro
+
+<TypeScale family="serif" />
+
+## Using the scales in code
+
+Font sizes and line heights are output in rem, so they follow the reader's browser text size. Use the fluid tokens for headings:
+
+```css
+h1 {
+  font-family: var(--az-font-family-sans-serif);
+  font-weight: var(--az-font-weight-semibold);
+  font-size: var(--az-font-size-fluid-h1);
+  line-height: var(--az-line-height-fluid-h1);
+}
+```
+
+Each fluid token is a `clamp()`: it holds the mobile value up to the `sm` breakpoint (576px), grows steadily to the desktop value at the `xl` breakpoint (1200px), and holds it from there. Levels whose mobile and desktop values are the same, such as H5 and H6, don't change.
+
+Where a heading should switch sizes at a breakpoint instead of growing, use the mobile and desktop tokens directly:
+
+```css
+h1 {
+  font-size: var(--az-font-size-fluid-h1-min);
+  line-height: var(--az-line-height-fluid-h1-min);
+}
+
+@media (min-width: 1200px) {
+  h1 {
+    font-size: var(--az-font-size-h1);
+    line-height: var(--az-line-height-h1);
+  }
+}
+```
+
+## In Figma
+
+Each heading level is a text style, grouped by typeface and screen size: `Headers/Proxima Nova/Desktop/H1`, `Headers/Garamond/Mobile/H3`. Each style's font size and line height are bound to the variables these tokens come from.
+
+<table>
+  <tbody>
+    <tr><th>Figma text style</th><th>Variables</th><th>Tokens</th></tr>
+    <tr><td><code>Headers/Proxima Nova/Desktop/H1</code></td><td><code>font-size/h1</code>, <code>line-height/h1</code></td><td><code>az.font-size.h1</code>, <code>az.line-height.h1</code></td></tr>
+    <tr><td><code>Headers/Proxima Nova/Mobile/H1</code></td><td><code>font-size/fluid/h1-min</code>, <code>line-height/fluid/h1-min</code></td><td><code>az.font-size.fluid.h1-min</code>, <code>az.line-height.fluid.h1-min</code></td></tr>
+    <tr><td><code>Headers/Garamond/Desktop/H1</code></td><td><code>font-size/serif/h1</code>, <code>line-height/serif/h1</code></td><td><code>az.font-size.serif.h1</code>, <code>az.line-height.serif.h1</code></td></tr>
+    <tr><td><code>Headers/Garamond/Mobile/H1</code></td><td><code>font-size/fluid/serif/h1-min</code>, <code>line-height/fluid/serif/h1-min</code></td><td><code>az.font-size.fluid.serif.h1-min</code>, <code>az.line-height.fluid.serif.h1-min</code></td></tr>
+  </tbody>
+</table>
+
+The other levels follow the same pattern. Figma and `tokens.json` hold these sizes in pixels; the build converts them to rem. The fluid tokens without `-min` exist only in code: the build makes them from each mobile and desktop pair.
+
+For how these tokens are named, see <a href="./?path=/docs/primary-foundations-tokens-naming--docs" target="_top">Naming</a>.
