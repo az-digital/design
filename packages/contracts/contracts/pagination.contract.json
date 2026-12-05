@@ -57,7 +57,7 @@
         "caption": {
           "description": "The optional \"Page 1 of 2\" text below the items.",
           "tokens": {
-            "margin.top": "{az.spacing.300}"
+            "margin-top": "{az.spacing.300}"
           }
         }
       }

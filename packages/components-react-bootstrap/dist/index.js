@@ -16,7 +16,7 @@ import {
 import "./chunk-CLLYUIL6.js";
 import {
   Pagination
-} from "./chunk-KS4VFBU2.js";
+} from "./chunk-SHX2YNF6.js";
 import "./chunk-P5L3WORL.js";
 import {
   CallToActionCard,

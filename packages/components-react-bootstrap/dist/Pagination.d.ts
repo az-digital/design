@@ -9,7 +9,7 @@ import * as react from 'react';
 type PaginationProps = {
     /** The current page, 1-based. Clamped into `1..totalPages`. */
     currentPage: number;
-    /** How many pages there are. Nothing renders when this is 1 or less. */
+    /** How many pages there are, truncated to a whole number. Nothing renders when this is 1 or less. */
     totalPages: number;
     /** The `<nav>`'s `aria-label`. Defaults to `Pagination`. */
     label?: string;

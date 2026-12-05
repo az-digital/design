@@ -9,7 +9,7 @@ import { escapeHtml } from './escapeHtml';
 export type PaginationProps = {
   /** The current page, 1-based. Clamped into `1..totalPages`. */
   currentPage: number;
-  /** How many pages there are. Nothing renders when this is 1 or less. */
+  /** How many pages there are, truncated to a whole number. Nothing renders when this is 1 or less. */
   totalPages: number;
   /** The `<nav>`'s `aria-label`. Defaults to `Pagination`. */
   label?: string;
@@ -27,6 +27,11 @@ type PageWindowEntry = number | 'ellipsis-start' | 'ellipsis-end';
 
 /** How many numbered items to show at most, as in Drupal's pager. */
 const WINDOW_SIZE = 9;
+
+/** A page count as a whole number, so 2.5 pages is 2; NaN is 0. */
+function wholePages(totalPages: number): number {
+  return Math.trunc(totalPages) || 0;
+}
 
 function clampPage(page: number, totalPages: number): number {
   return Math.min(Math.max(1, Math.trunc(page) || 1), Math.max(1, totalPages));
@@ -52,7 +57,8 @@ function pageWindow(current: number, totalPages: number): PageWindowEntry[] {
  * string when `totalPages` is 1 or less.
  */
 export function renderPagination(props: PaginationProps): string {
-  const { totalPages, label = 'Pagination', showCaption = true, hrefTemplate = '?page={page}' } = props;
+  const { label = 'Pagination', showCaption = true, hrefTemplate = '?page={page}' } = props;
+  const totalPages = wholePages(props.totalPages);
 
   if (totalPages <= 1) {
     return '';

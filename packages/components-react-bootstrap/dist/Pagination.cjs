@@ -27,6 +27,9 @@ module.exports = __toCommonJS(Pagination_exports);
 // src/components/Pagination/Pagination.tsx
 var import_jsx_runtime = require("react/jsx-runtime");
 var WINDOW_SIZE = 9;
+function wholePages(totalPages) {
+  return Math.trunc(totalPages) || 0;
+}
 function clampPage(page, totalPages) {
   return Math.min(Math.max(1, Math.trunc(page) || 1), Math.max(1, totalPages));
 }
@@ -41,7 +44,8 @@ function pageWindow(current, totalPages) {
   return entries;
 }
 function Pagination(props) {
-  const { totalPages, label = "Pagination", showCaption = true, hrefTemplate, onPageChange } = props;
+  const { label = "Pagination", showCaption = true, hrefTemplate, onPageChange } = props;
+  const totalPages = wholePages(props.totalPages);
   if (totalPages <= 1) {
     return null;
   }

@@ -27,5 +27,5 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Page 1 of 2, as in the Figma "Pager (Bootstrap)" component. */
-export const Default: Story = {};
+/** Page 1 of 2, as in the Figma "Pager (Bootstrap)" component. Shown on the docs page, not as its own page in the sidebar. */
+export const Default: Story = { tags: ['!dev'] };

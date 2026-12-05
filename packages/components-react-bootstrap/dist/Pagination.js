@@ -1,6 +1,6 @@
 import {
   Pagination
-} from "./chunk-KS4VFBU2.js";
+} from "./chunk-SHX2YNF6.js";
 export {
   Pagination
 };

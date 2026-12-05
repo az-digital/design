@@ -2972,7 +2972,7 @@
     "part": "caption",
     "kind": "default",
     "condition": null,
-    "property": "margin.top",
+    "property": "margin-top",
     "token": "az.spacing.300"
   },
   {

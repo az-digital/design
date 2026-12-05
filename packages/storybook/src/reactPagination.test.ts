@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { Pagination, type PaginationProps } from '../../components-react-bootstrap/src';
 import adapter from '../../components-react-bootstrap/storybook/adapter';
+import { renderPagination } from '../../components-html/src/Pagination';
 
 type ItemProps = { 'aria-label'?: string; onClick?: () => void; href?: string };
 
@@ -51,6 +52,23 @@ describe('React Pagination', () => {
     expect(markup).not.toContain('<button');
     expect(markup).toContain('aria-current="page" href="?page=5&amp;sort=5"');
     expect(onPageChange).not.toHaveBeenCalled();
+  });
+
+  it('truncates a fractional page count, in both libraries', () => {
+    const props = { currentPage: 3, totalPages: 2.5, hrefTemplate: '?page={page}' };
+    const markup = renderToStaticMarkup(createElement(Pagination, props));
+    expect(markup).toContain('aria-label="Page 2" aria-current="page" href="?page=2"');
+    expect(markup).toContain('aria-label="Previous page" href="?page=1"');
+    expect(markup).toContain('Page 2 of 2');
+    expect(markup).not.toContain('2.5');
+
+    const html = renderPagination(props);
+    expect(html).toContain('href="?page=2" aria-label="Page 2" aria-current="page"');
+    expect(html).toContain('Page 2 of 2');
+    expect(html).not.toContain('2.5');
+
+    expect(renderPagination({ currentPage: 1, totalPages: 1.9 })).toBe('');
+    expect(renderToStaticMarkup(createElement(Pagination, { currentPage: 1, totalPages: Number.NaN }))).toBe('');
   });
 
   it('renders nothing for a single page', () => {
