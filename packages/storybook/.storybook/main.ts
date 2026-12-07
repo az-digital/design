@@ -18,6 +18,10 @@ const config: StorybookConfig = {
   addons: [
     getAbsolutePath("@storybook/addon-docs"),
     getAbsolutePath("@storybook/addon-mcp"),
+    // Accessibility panel and axe checks. Register it before the Library addon:
+    // Storybook runs `afterEach` hooks in reverse order, so the Library addon's
+    // check that the component has finished drawing then runs before axe does.
+    getAbsolutePath("@storybook/addon-a11y"),
     {
       // Token doc blocks and the Tokens tab, driven by our Style Dictionary config.
       name: getAbsolutePath("@az-digital/storybook-addon-tokens"),

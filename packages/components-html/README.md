@@ -85,5 +85,6 @@ The markup is plain HTML, so a site owns loading Arizona Bootstrap's CSS and Jav
 
 - [ ] Check renderer output and HTML escaping for text and attributes.
 - [ ] Review each in-scope component in Storybook with the Library toolbar set to Arizona Bootstrap, including its **Code** panel.
+- [ ] Check the **Accessibility** panel for each story, and make sure `npm run test:storybook` passes its automated accessibility checks. Review keyboard operation, focus and screen reader behavior by hand: automated checks don't replace that.
 - [ ] Verify the copied markup on a page that loads Arizona Bootstrap's CSS and JavaScript, including keyboard behavior for interactive patterns.
 - [ ] Follow the shared [component contribution and definition-of-done checklist](../storybook/stories/Primary/Components/Contributing.mdx).

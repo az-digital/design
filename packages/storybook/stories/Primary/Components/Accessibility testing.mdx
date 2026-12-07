@@ -1,0 +1,217 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Primary/Components/Accessibility testing" />
+
+# Accessibility testing
+
+Every story is checked with [axe-core](https://github.com/dequelabs/axe-core) through Storybook's Accessibility addon (`@storybook/addon-a11y`). You see the results in the **Accessibility** panel while you review a component, and `npm run test:storybook` fails, locally and in CI, when a story has a violation that nobody has excepted.
+
+These checks catch regressions early. **They are not proof of WCAG conformance.** Automated checks find only the problems a rule can detect from the page's markup and styles, so they stay alongside, and never replace, the [manual review](#manual-review-still-required) and the keyboard interaction tests.
+
+## Inspect the results
+
+1. Open a story and choose the **Accessibility** panel (below the canvas, beside Controls and Interactions).
+2. The panel has three tabs:
+   - **Violations**: broken rules. Each lists the rule, its impact, how many elements are affected and a link to Deque's guidance. Select a rule to see each affected element's HTML and what to fix, and use the highlight toggle to show where it is on the canvas.
+   - **Passes**: rules that ran and found nothing.
+   - **Inconclusive**: axe could not decide, such as text over an image or a gradient where it can't measure contrast. Each needs a person to check it. An inconclusive result never fails a test, so review the tab.
+3. Results are for the **library selected in the toolbar**, because the panel scans what is on the canvas. A "No component library…" or "doesn't have this component yet" box is a placeholder with nothing to scan, so a clean panel there means nothing was checked. The automated tests never accept a placeholder; see [Coverage](#coverage).
+4. The same panel works in the published Storybook and in the review site, since the scan runs in the browser.
+
+## Run the checks
+
+From the repo root:
+
+```bash
+npm run test:storybook
+```
+
+That runs every story in Chromium, with each story's interaction and contract checks. The accessibility check runs after a story renders and its `play` function finishes, so it sees the final state.
+
+To run one story file while you work (run it from `packages/storybook`, after `npx playwright install chromium` the first time):
+
+```bash
+npx vitest run stories/Primary/Components/Buttons/Button.stories.tsx
+```
+
+CI runs the same command in the **Code quality checks** job.
+
+## Investigate a failure
+
+A failing story prints its file and name, then each violation with the rule id (such as `color-contrast`), a link to its guidance, the HTML of the affected element and what to change:
+
+```text
+FAIL  |storybook (chromium)| stories/Primary/Components/Buttons/Button.stories.tsx > All Colors And Sizes
+Expected the HTML found at $('az-button[color="outline-rain"]...') to have no violations:
+Received: "Elements must meet minimum color contrast ratio thresholds (color-contrast)"
+```
+
+1. Open the story in Storybook (`npm run dev:storybook`; the output links to it while it runs) and read the rule in the **Accessibility** panel; select the affected element to see where it is.
+2. Decide whether it is a component defect, a problem with how the story sets the component up (a missing label, a background the component isn't meant for), or a false positive.
+3. Fix the component or the story. Component defects that need design or Arizona Bootstrap changes belong in their own issue, linked from an exception (below).
+
+## Rules that run
+
+The checks use axe-core's rules for these tags, set in `.storybook/preview.ts`:
+
+<table>
+  <thead>
+    <tr>
+      <th>Tag</th>
+      <th>What it covers</th>
+      <th>Rules</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>wcag2a</code></td>
+      <td>WCAG 2.0 level A criteria that axe can test: text alternatives, names and labels, valid ARIA, list and table structure, keyboard access to scrollable regions, and so on</td>
+      <td>56</td>
+    </tr>
+    <tr>
+      <td><code>wcag2aa</code></td>
+      <td>WCAG 2.0 level AA: color contrast, valid language, viewport zoom</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <td><code>wcag21a</code></td>
+      <td>WCAG 2.1 level A: label in name</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <td><code>wcag21aa</code></td>
+      <td>WCAG 2.1 level AA: valid autocomplete, text spacing set inline</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <td><code>wcag22aa</code></td>
+      <td>WCAG 2.2 level AA: target size (minimum), the only WCAG 2.2 criterion axe can test automatically</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <td><code>best-practice</code></td>
+      <td>Deque's recommendations beyond WCAG: heading order, landmark structure, empty headings, redundant alt text, tabindex values, and more</td>
+      <td>26</td>
+    </tr>
+  </tbody>
+</table>
+
+That is 89 rules with axe-core 4.14, in the version the lockfile pins. A rule belongs to the first tag in the table that it has. Not run: WCAG AAA rules, and axe's experimental and deprecated rules. A newer axe-core can add rules, so a dependency update can reveal a violation nobody introduced: handle it like any other failure.
+
+The rules, by tag:
+
+- **wcag2a:** area-alt, aria-allowed-attr, aria-braille-equivalent, aria-command-name, aria-conditional-attr, aria-deprecated-role, aria-hidden-body, aria-hidden-focus, aria-input-field-name, aria-meter-name, aria-progressbar-name, aria-prohibited-attr, aria-required-attr, aria-required-children, aria-required-parent, aria-roles, aria-tab-name, aria-toggle-field-name, aria-tooltip-name, aria-valid-attr-value, aria-valid-attr, blink, button-name, definition-list, dlitem, document-title, duplicate-id-aria, form-field-multiple-labels, frame-focusable-content, frame-title-unique, frame-title, html-has-lang, html-lang-valid, html-xml-lang-mismatch, image-alt, input-button-name, input-image-alt, label, link-in-text-block, link-name, list, listitem, marquee, meta-refresh, nested-interactive, no-autoplay-audio, object-alt, role-img-alt, scrollable-region-focusable, select-name, server-side-image-map, summary-name, svg-img-alt, td-headers-attr, th-has-data-cells, video-caption
+- **wcag2aa:** color-contrast, meta-viewport, valid-lang
+- **wcag21a:** label-content-name-mismatch
+- **wcag21aa:** autocomplete-valid, avoid-inline-spacing
+- **wcag22aa:** target-size
+- **best-practice:** accesskeys, aria-allowed-role, aria-dialog-name, aria-text, aria-treeitem-name, empty-heading, empty-table-header, frame-tested, heading-order, image-redundant-alt, label-title-only, landmark-banner-is-top-level, landmark-contentinfo-is-top-level, landmark-main-is-top-level, landmark-no-duplicate-banner, landmark-no-duplicate-contentinfo, landmark-no-duplicate-main, landmark-one-main, landmark-unique, meta-viewport-large, page-has-heading-one, presentation-role-conflict, scope-attr-valid, skip-link, tabindex, table-duplicate-name
+
+Two things limit what these rules can find in Storybook:
+
+- **`region` is off.** The Accessibility addon turns off axe's "all content should be in a landmark" rule for every story, because a component drawn alone on a canvas is never inside the page's landmarks. Landmarks and a skip link belong to a page, so check them where the component is used.
+- **Whole-page rules do nothing here.** axe scans the canvas, not a whole page, so `document-title`, `html-has-lang`, `landmark-one-main`, `page-has-heading-one`, `skip-link` and similar report "inapplicable". The rules for how landmarks nest do run if a component draws them, such as the Arizona Header.
+
+## Coverage
+
+What the checks look at, and what they don't:
+
+- **Rendered markup.** axe scans the story as rendered in Chromium, after the story's `play` function: the component's real markup and styles, not its source. Contrast is measured from computed colors, so the story has to put the component on the surface it is designed for. The Button stories draw each color on its own surface for that reason.
+- **Shadow DOM.** axe scans inside open shadow roots, so the `<button>` in `<az-button>` is checked as part of the page, and its violations point at it. A closed shadow root would not be scanned.
+- **Every library.** A story is drawn with the library selected in the toolbar, and a test run uses the default (Arizona Bootstrap), so the other libraries would never be checked on their own. A story that sets `globals: { library: 'web' }` pins that library, so give every component a story for each library it has, besides the default one. The check `src/componentLibraries.test.ts` fails when a `lib:*` tag has no story pinned to it:
+
+  ```tsx
+  // Draws <az-button> with the Web Components library and checks it.
+  export const WebComponents: Story = { tags: ['!dev', '!autodocs'], globals: { library: 'web' } };
+  ```
+
+- **After the component has drawn.** The Library addon waits for every custom element on the canvas, including inside shadow roots, to be defined and to finish its first render before axe runs, because an element that hasn't drawn yet has nothing to fail.
+- **A placeholder never passes.** In a test run, and in a story that pins a library, a story whose library didn't draw its component (no adapter, no `lib:*` tag, or a library that renders in its own Storybook) **fails**, rather than passing on a box of text.
+- **Libraries that render elsewhere.** A library with a `ref`, such as React Bootstrap, renders in its own Storybook, so its stories are not scanned here; check them there.
+- **One state at a time.** axe checks what is on screen when it runs. Hover, open menus, error messages and any other state need a story that gets the component into it, usually with a `play` function.
+- **Docs pages.** The text and layout of MDX pages are not scanned, only the stories they show.
+
+## Exceptions
+
+A story fails on any violation, and the default in `.storybook/preview.ts` is `test: 'error'`. Don't lower it there, don't disable contrast or any other rule to get a green build, and don't mute a rule in `config.rules` for a story that isn't about that rule. Where a violation is real, say so and track it:
+
+<table>
+  <thead>
+    <tr>
+      <th>Setting</th>
+      <th>Use it for</th>
+      <th>In Storybook</th>
+      <th>In <code>npm run test:storybook</code> and CI</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>test: 'error'</code> (the default)</td>
+      <td>Every story</td>
+      <td>Violations show in the panel and mark the story failed</td>
+      <td>The story fails and prints the violations</td>
+    </tr>
+    <tr>
+      <td><code>test: 'todo'</code></td>
+      <td>A known component defect that has a linked issue and will be fixed</td>
+      <td>Violations show in the panel, reported as a warning rather than a failure</td>
+      <td><strong>The story passes, and nothing is printed</strong>: nobody reading the CI log sees the violation, so each exception needs a linked issue</td>
+    </tr>
+    <tr>
+      <td><code>test: 'off'</code></td>
+      <td>A story that isn't an audit of the component (such as a contract check page), or a story that shows an antipattern on purpose</td>
+      <td>The panel doesn't scan</td>
+      <td>Not checked</td>
+    </tr>
+  </tbody>
+</table>
+
+Set an exception on the story, never on the whole file or the preview, and keep it as narrow as it can be. Every exception needs a comment beside it that says:
+
+- **Why:** the rule and the element, and what makes it a defect or not applicable.
+- **Owner:** who will fix it, a person or team.
+- **Issue:** a link to the issue that tracks the fix (for `todo`).
+- **Removal criteria:** what has to be true before the exception can be deleted.
+
+```tsx
+export const Default: Story = {
+  parameters: {
+    // TODO(a11y): color-contrast on the title link.
+    // Owner: Cards team. Issue: https://github.com/az-digital/design/issues/NNN
+    // Remove once the link color meets 4.5:1 and the story passes with `test: 'error'`.
+    a11y: { test: 'todo' },
+  },
+};
+```
+
+To skip one rule on one story, use `parameters.a11y.config.rules` (`[{ id: 'rule-id', enabled: false }]`) with the same comment, and only when the rule truly doesn't apply to what the story shows, or the story is an antipattern on purpose.
+
+Current exceptions:
+
+<table>
+  <thead>
+    <tr>
+      <th>Story</th>
+      <th>Setting</th>
+      <th>Why, and when to remove it</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Buttons / Web Components contract check</td>
+      <td><code>test: 'off'</code></td>
+      <td>It draws every button color on one white page to compare each with the contract, so the white and Rain buttons have no surface to measure contrast on. Button's "All colors and sizes" stories draw the same markup, in both libraries, on each color's own surface and are checked. Remove it if this story draws each color on its own surface.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Manual review still required
+
+Automated checks can't see these, so review them for every component, as the <a href="./?path=/docs/primary-components-contributing--docs" target="_top">Contributing components</a> checklist asks:
+
+- **Keyboard:** every control works with the keyboard alone, in a sensible order, with no trap. Keep and write `play` functions that press keys for the interactions that matter.
+- **Focus:** the focus indicator is visible on every background, and focus lands somewhere sensible when something opens or closes.
+- **Screen reader:** names, roles, states and changes are announced in a way that makes sense. Test with a real screen reader on the target platform.
+- **Inconclusive results** in the panel: someone checks each one and records the answer.
+- **Everything axe can't judge:** whether alt text and link text are meaningful, color is never the only signal, reading order matches the visual order, content works at 200% zoom and 320 px wide, and motion can be stopped.
+- **The target platform:** Storybook is not the site. Check the component where it will ship.

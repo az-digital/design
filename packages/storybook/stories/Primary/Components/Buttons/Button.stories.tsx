@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { componentStories } from '@az-digital/storybook-addon-libraries';
+import { componentStories, LibraryCanvas } from '@az-digital/storybook-addon-libraries';
 import type { ButtonColor, ButtonProps, ButtonSize } from '@az-digital/components-html';
 
 // The button in whichever component library the toolbar selects, drawn with
@@ -66,3 +66,33 @@ type Story = StoryObj<typeof meta>;
 
 // Shown on the Button docs page, not as its own page in the sidebar.
 export const Default: Story = { tags: ['!dev'] };
+
+// The accessibility checks (see Primary/Components/Accessibility testing). Each
+// draws every color, style and size on the surface it's for, once with each
+// library, since `globals.library` pins the library: the Library toolbar's
+// choice doesn't apply to them, and the Library addon fails a story whose
+// library didn't draw the button. They're tests, so they stay out of the
+// sidebar and the docs.
+function AllButtons({ library, tags }: { library: unknown; tags: string[] }) {
+  return (
+    <>
+      {Object.entries(colors).map(([name, { surface, Solid, Outline }]) => (
+        <div key={name} style={{ backgroundColor: `var(--az-color-brand-${surface})`, padding: '1rem', display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center' }}>
+          {([Solid, Outline] as ButtonColor[]).flatMap((color) =>
+            Object.values(sizes).map((size) => (
+              <LibraryCanvas key={`${color}-${size}`} component="button" library={library} tags={tags} props={{ label: `${name}`, color, size } satisfies ButtonProps} />
+            )),
+          )}
+        </div>
+      ))}
+    </>
+  );
+}
+
+const allButtons: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: (_args, { globals, tags }) => <AllButtons library={globals.library} tags={tags} />,
+};
+
+export const AllColorsAndSizes: Story = allButtons;
+export const WebComponentsAllColorsAndSizes: Story = { ...allButtons, globals: { library: 'web' } };

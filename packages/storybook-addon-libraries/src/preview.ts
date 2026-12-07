@@ -1,7 +1,9 @@
+/// <reference types="vite/client" />
+
 // Preview annotation (loaded by Storybook from this package's `./preview`
 // export): declares the `library` global, shows the selected library's source
 // in the Code panel, and loads the selected library's stylesheets.
-import type { DecoratorFunction, ProjectAnnotations, Renderer } from 'storybook/internal/types';
+import type { AfterEach, DecoratorFunction, ProjectAnnotations, Renderer } from 'storybook/internal/types';
 import { GLOBAL, PARAMETER } from './constants';
 import { defaultLibrary, getLibrary, libraries, taggedLibraries } from './registry';
 import type { LibrariesParameter, LibrarySummary } from './types';
@@ -44,6 +46,62 @@ function librarySource(code: string, context: { globals: Record<string, unknown>
   return adapter.source(parameter.props(context.args));
 }
 
+/** How long a custom element gets to be defined and finish its first render. */
+const READY_TIMEOUT_MS = 5000;
+
+const timeout = (ms: number, message: string) =>
+  new Promise<never>((_resolve, reject) => setTimeout(() => reject(new Error(message)), ms));
+
+/**
+ * Waits until every custom element under `root` is defined and has drawn
+ * itself, including the ones inside other elements' open shadow roots. A
+ * custom element draws its shadow DOM after it is inserted (Lit does it in a
+ * microtask), so a check run straight after the story mounts could see it
+ * empty, and an empty element can't fail anything.
+ */
+async function whenElementsReady(root: ParentNode): Promise<void> {
+  for (const element of root.querySelectorAll<HTMLElement & { updateComplete?: Promise<unknown> }>('*')) {
+    if (element.localName.includes('-')) {
+      await Promise.race([
+        customElements.whenDefined(element.localName),
+        timeout(READY_TIMEOUT_MS, `<${element.localName}> was never defined, so it never drew itself.`),
+      ]);
+      await element.updateComplete;
+    }
+    if (element.shadowRoot) await whenElementsReady(element.shadowRoot);
+  }
+}
+
+/**
+ * Before a story's other checks (the Accessibility addon's among them, which
+ * must be registered before this addon so that Storybook's reversed `afterEach`
+ * order runs this first), makes sure they see the real component: that the
+ * selected library drew it, and that it finished drawing.
+ *
+ * A placeholder ("doesn't have this component yet") has nothing to check, so
+ * a check of it would pass without telling anyone anything. It's only an
+ * error where someone asked for the library: in a test run, and in a story
+ * that pins its library with `globals` (see "Component coverage" in the
+ * Accessibility testing page). While browsing, the toolbar may select a
+ * library that lacks the component.
+ */
+const afterEach: AfterEach<Renderer> = async ({ canvasElement, parameters, globals, storyGlobals, id }) => {
+  if (!parameters[PARAMETER]) return;
+  // The Vitest addon defines VITEST_STORYBOOK ("true" or "false") only in a test run. Vite swaps in its value only for this exact expression.
+  const testing = import.meta.env.VITEST_STORYBOOK !== undefined;
+  if (!testing && storyGlobals?.[GLOBAL] === undefined) return;
+
+  const key = String(globals[GLOBAL]);
+  const drawn = canvasElement.querySelector<HTMLElement>('[data-az-library]');
+  if (!drawn || drawn.dataset.azLibrary !== key || !drawn.hasChildNodes()) {
+    throw new Error(
+      `${id}: the "${key}" library didn't draw this component, so there is nothing to check. ` +
+        `Add the component to that library's adapter, or tag the story with the libraries that have it (lib:*).`,
+    );
+  }
+  await whenElementsReady(drawn);
+};
+
 const summaries: LibrarySummary[] = libraries.map(({ key, title, status, ref }) => ({ key, title, status, ref }));
 
 const preview: ProjectAnnotations<Renderer> = {
@@ -54,6 +112,7 @@ const preview: ProjectAnnotations<Renderer> = {
     [GLOBAL]: { description: 'Component library', libraries: summaries } as never,
   },
   decorators: [withLibraryStylesheets],
+  afterEach,
   parameters: {
     docs: {
       source: { transform: librarySource },

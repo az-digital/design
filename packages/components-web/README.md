@@ -60,6 +60,7 @@ This package is TypeScript source with no build step; Storybook reads it directl
 
 - [ ] Review each element in Storybook with the Library toolbar set to Web Components, including its **Code** panel.
 - [ ] Its contract check story passes in `npm run test:storybook`.
+- [ ] Every component has a story pinned to Web Components (`globals: { library: 'web' }`), so `npm run test:storybook` checks its accessibility with axe, shadow DOM included. Review keyboard operation, focus and screen reader behavior by hand: automated checks don't replace that.
 - [ ] Test the elements on a plain page with only `tokens.css` and Proxima Nova: registration, attribute changes after render, keyboard behavior and accessible names.
 - [ ] Before moving the package from `preview` to `supported`, verify it on a real site and record what was checked.
 - [ ] Follow the shared [component contribution and definition-of-done checklist](../storybook/stories/Primary/Components/Contributing.mdx).
