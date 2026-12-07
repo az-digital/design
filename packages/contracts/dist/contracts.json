@@ -274,9 +274,9 @@
     "condition": null,
     "property": "line-height",
     "token": null,
-    "type": "dimension",
-    "value": "10px",
-    "description": "Header button label line height."
+    "type": "number",
+    "value": "1",
+    "description": "Header button label line height, as a multiple of its text size (10px at 10px)."
   },
   {
     "contract": "brand-header",
@@ -475,9 +475,9 @@
     "condition": null,
     "property": "line-height",
     "token": null,
-    "type": "dimension",
-    "value": "24px",
-    "description": "Button label line height."
+    "type": "number",
+    "value": "1.3333",
+    "description": "Button label line height, as a multiple of its text size (24px at 18px)."
   },
   {
     "contract": "button",
@@ -535,9 +535,9 @@
     "condition": null,
     "property": "line-height",
     "token": null,
-    "type": "dimension",
-    "value": "19px",
-    "description": "Small button label line height."
+    "type": "number",
+    "value": "1.1875",
+    "description": "Small button label line height, as a multiple of its text size (19px at 16px)."
   },
   {
     "contract": "button",
@@ -583,9 +583,9 @@
     "condition": null,
     "property": "line-height",
     "token": null,
-    "type": "dimension",
-    "value": "27px",
-    "description": "Large button label line height."
+    "type": "number",
+    "value": "1.2273",
+    "description": "Large button label line height, as a multiple of its text size (27px at 22px)."
   },
   {
     "contract": "button",
@@ -1702,9 +1702,9 @@
     "condition": null,
     "property": "line-height",
     "token": null,
-    "type": "dimension",
-    "value": "30px",
-    "description": "Card title line height. The space below the title is measured from this line."
+    "type": "number",
+    "value": "1.3636",
+    "description": "Card title line height, as a multiple of its text size (30px at 22px). The space below the title is measured from this line."
   },
   {
     "contract": "call-to-action-card",
@@ -1753,9 +1753,9 @@
     "condition": null,
     "property": "line-height",
     "token": null,
-    "type": "dimension",
-    "value": "28px",
-    "description": "Card text line height: the same as body text."
+    "type": "number",
+    "value": "1.5556",
+    "description": "Card text line height, as a multiple of its text size (28px at 18px): the same as body text."
   },
   {
     "contract": "call-to-action-card",
@@ -1861,9 +1861,9 @@
     "condition": null,
     "property": "line-height",
     "token": null,
-    "type": "dimension",
-    "value": "30px",
-    "description": "Card title line height. The space below the title is measured from this line."
+    "type": "number",
+    "value": "1.3636",
+    "description": "Card title line height, as a multiple of its text size (30px at 22px). The space below the title is measured from this line."
   },
   {
     "contract": "card",
@@ -1912,9 +1912,9 @@
     "condition": null,
     "property": "line-height",
     "token": null,
-    "type": "dimension",
-    "value": "28px",
-    "description": "Card text line height: the same as body text."
+    "type": "number",
+    "value": "1.5556",
+    "description": "Card text line height, as a multiple of its text size (28px at 18px): the same as body text."
   },
   {
     "contract": "card",
@@ -2119,9 +2119,9 @@
     "condition": null,
     "property": "line-height",
     "token": null,
-    "type": "dimension",
-    "value": "30px",
-    "description": "Card title line height. The space below the title is measured from this line."
+    "type": "number",
+    "value": "1.3636",
+    "description": "Card title line height, as a multiple of its text size (30px at 22px). The space below the title is measured from this line."
   },
   {
     "contract": "icon-card",
@@ -2206,9 +2206,9 @@
     "condition": null,
     "property": "line-height",
     "token": null,
-    "type": "dimension",
-    "value": "28px",
-    "description": "Card text line height: the same as body text."
+    "type": "number",
+    "value": "1.5556",
+    "description": "Card text line height, as a multiple of its text size (28px at 18px): the same as body text."
   },
   {
     "contract": "icon-card",
@@ -2437,9 +2437,9 @@
     "condition": null,
     "property": "line-height",
     "token": null,
-    "type": "dimension",
-    "value": "30px",
-    "description": "Card title line height. The space below the title is measured from this line."
+    "type": "number",
+    "value": "1.3636",
+    "description": "Card title line height, as a multiple of its text size (30px at 22px). The space below the title is measured from this line."
   },
   {
     "contract": "image-card",
@@ -2524,9 +2524,9 @@
     "condition": null,
     "property": "line-height",
     "token": null,
-    "type": "dimension",
-    "value": "28px",
-    "description": "Card text line height: the same as body text."
+    "type": "number",
+    "value": "1.5556",
+    "description": "Card text line height, as a multiple of its text size (28px at 18px): the same as body text."
   },
   {
     "contract": "image-card",
@@ -2683,9 +2683,9 @@
     "condition": null,
     "property": "line-height",
     "token": null,
-    "type": "dimension",
-    "value": "30px",
-    "description": "Card title line height. The space below the title is measured from this line."
+    "type": "number",
+    "value": "1.3636",
+    "description": "Card title line height, as a multiple of its text size (30px at 22px). The space below the title is measured from this line."
   },
   {
     "contract": "link-card",
@@ -2770,9 +2770,9 @@
     "condition": null,
     "property": "line-height",
     "token": null,
-    "type": "dimension",
-    "value": "28px",
-    "description": "Card text line height: the same as body text."
+    "type": "number",
+    "value": "1.5556",
+    "description": "Card text line height, as a multiple of its text size (28px at 18px): the same as body text."
   },
   {
     "contract": "link-card",
@@ -2887,9 +2887,9 @@
     "condition": null,
     "property": "line-height",
     "token": null,
-    "type": "dimension",
-    "value": "30px",
-    "description": "Card title line height. The space below the title is measured from this line."
+    "type": "number",
+    "value": "1.3636",
+    "description": "Card title line height, as a multiple of its text size (30px at 22px). The space below the title is measured from this line."
   },
   {
     "contract": "quick-links-card",
@@ -2938,9 +2938,9 @@
     "condition": null,
     "property": "line-height",
     "token": null,
-    "type": "dimension",
-    "value": "28px",
-    "description": "Card text line height: the same as body text."
+    "type": "number",
+    "value": "1.5556",
+    "description": "Card text line height, as a multiple of its text size (28px at 18px): the same as body text."
   },
   {
     "contract": "quick-links-card",
@@ -2989,9 +2989,9 @@
     "condition": null,
     "property": "line-height",
     "token": null,
-    "type": "dimension",
-    "value": "28px",
-    "description": "Card link line height."
+    "type": "number",
+    "value": "1.5556",
+    "description": "Card link line height, as a multiple of its text size (28px at 18px)."
   },
   {
     "contract": "quick-links-card",
@@ -3133,9 +3133,9 @@
     "condition": null,
     "property": "line-height",
     "token": null,
-    "type": "dimension",
-    "value": "30px",
-    "description": "Card title line height. The space below the title is measured from this line."
+    "type": "number",
+    "value": "1.3636",
+    "description": "Card title line height, as a multiple of its text size (30px at 22px). The space below the title is measured from this line."
   },
   {
     "contract": "title-on-image-card",

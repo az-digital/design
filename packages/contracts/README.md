@@ -110,6 +110,10 @@ Design properties are named the way tokens are, not after any platform's propert
 `color`, `fill`, `padding.x`, `gap`, `font.size`, `font.weight`, `line-height`,
 `size`, `underline.offset`.
 
+A `line-height` is a `number`: a multiple of the part's font size, as the line-height
+tokens are (`1.3333` on an 18px label is 24px). Contract checks multiply it by the
+part's drawn font size.
+
 ## The check
 
 ```bash

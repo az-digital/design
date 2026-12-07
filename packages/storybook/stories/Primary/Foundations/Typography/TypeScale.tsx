@@ -15,9 +15,9 @@ const CELL_STYLE: CSSProperties = {
   verticalAlign: 'top',
 };
 
-/** The level column stays narrow; the three token columns share the rest evenly. */
+/** The level column stays narrow; the four token columns share the rest evenly. */
 const LEVEL_COLUMN_STYLE: CSSProperties = { ...CELL_STYLE, width: '1%', whiteSpace: 'nowrap' };
-const COLUMN_STYLE: CSSProperties = { ...CELL_STYLE, width: '33%' };
+const COLUMN_STYLE: CSSProperties = { ...CELL_STYLE, width: '25%' };
 
 /** The level's header spans its sample row and token row. */
 const LEVEL_CELL_STYLE: CSSProperties = { ...CELL_STYLE, paddingTop: 16 };
@@ -53,7 +53,8 @@ const valueOf = (token: string) => getTokenData(token)?.value ?? '';
 
 /**
  * One heading scale: each level's sample set in its fluid size and line height,
- * and the tokens behind it. The sample is hidden from screen readers, which read
+ * and the tokens behind it. The line height is a ratio of the font size, the same
+ * at every width. The sample is hidden from screen readers, which read
  * each level's header with its tokens. `family` is `sans` (Proxima Nova, whose tokens have no
  * family part) or `serif` (Garamond Premier Pro).
  */
@@ -70,21 +71,20 @@ export function TypeScale({ family }: { family: 'sans' | 'serif' }) {
             <th style={COLUMN_STYLE}>Mobile, at 576px and narrower</th>
             <th style={COLUMN_STYLE}>Desktop, at 1200px and wider</th>
             <th style={COLUMN_STYLE}>Fluid, in between</th>
+            <th style={COLUMN_STYLE}>Line height, at every width</th>
           </tr>
         </thead>
         {LEVELS.map((level) => {
           const size = `az.font-size.${part}${level}`;
           const lineHeight = `az.line-height.${part}${level}`;
           const minSize = `az.font-size.fluid.${part}${level}-min`;
-          const minLineHeight = `az.line-height.fluid.${part}${level}-min`;
           const fluidSize = `az.font-size.fluid.${part}${level}`;
-          const fluidLineHeight = `az.line-height.fluid.${part}${level}`;
           const cssName = (token: string) => `var(--${token.replaceAll('.', '-')})`;
           return (
             <tbody key={level}>
               <tr>
                 <th scope="rowgroup" rowSpan={2} style={LEVEL_CELL_STYLE}>{level.toUpperCase()}</th>
-                <td colSpan={3} style={SAMPLE_CELL_STYLE}>
+                <td colSpan={4} style={SAMPLE_CELL_STYLE}>
                   {/* A visual sample only: screen readers get the level and its tokens. */}
                   <span
                     aria-hidden="true"
@@ -93,7 +93,7 @@ export function TypeScale({ family }: { family: 'sans' | 'serif' }) {
                       fontFamily,
                       fontWeight: 600,
                       fontSize: cssName(fluidSize),
-                      lineHeight: cssName(fluidLineHeight),
+                      lineHeight: cssName(lineHeight),
                     }}
                   >
                     Arizona’s Rich Past
@@ -103,22 +103,25 @@ export function TypeScale({ family }: { family: 'sans' | 'serif' }) {
               <tr>
                 <td style={TOKEN_CELL_STYLE}>
                   <div style={STACK_STYLE}>
-                    <span>{valueOf(minSize)} / {valueOf(minLineHeight)}</span>
+                    <span>{valueOf(minSize)}</span>
                     <TokenPill token={minSize} />
-                    <TokenPill token={minLineHeight} />
                   </div>
                 </td>
                 <td style={TOKEN_CELL_STYLE}>
                   <div style={STACK_STYLE}>
-                    <span>{valueOf(size)} / {valueOf(lineHeight)}</span>
+                    <span>{valueOf(size)}</span>
                     <TokenPill token={size} />
-                    <TokenPill token={lineHeight} />
                   </div>
                 </td>
                 <td style={TOKEN_CELL_STYLE}>
                   <div style={STACK_STYLE}>
                     <TokenPill token={fluidSize} />
-                    <TokenPill token={fluidLineHeight} />
+                  </div>
+                </td>
+                <td style={TOKEN_CELL_STYLE}>
+                  <div style={STACK_STYLE}>
+                    <span>{valueOf(lineHeight)}</span>
+                    <TokenPill token={lineHeight} />
                   </div>
                 </td>
               </tr>

@@ -132,34 +132,6 @@ export const az = {
       "h4": "var(--az-line-height-serif-h4)",
       "h5": "var(--az-line-height-serif-h5)",
       "h6": "var(--az-line-height-serif-h6)"
-    },
-    "fluid": {
-      "h1Min": "var(--az-line-height-fluid-h1-min)",
-      "h2Min": "var(--az-line-height-fluid-h2-min)",
-      "h3Min": "var(--az-line-height-fluid-h3-min)",
-      "h4Min": "var(--az-line-height-fluid-h4-min)",
-      "h5Min": "var(--az-line-height-fluid-h5-min)",
-      "h6Min": "var(--az-line-height-fluid-h6-min)",
-      "serif": {
-        "h1Min": "var(--az-line-height-fluid-serif-h1-min)",
-        "h2Min": "var(--az-line-height-fluid-serif-h2-min)",
-        "h3Min": "var(--az-line-height-fluid-serif-h3-min)",
-        "h4Min": "var(--az-line-height-fluid-serif-h4-min)",
-        "h5Min": "var(--az-line-height-fluid-serif-h5-min)",
-        "h6Min": "var(--az-line-height-fluid-serif-h6-min)",
-        "h1": "var(--az-line-height-fluid-serif-h1)",
-        "h2": "var(--az-line-height-fluid-serif-h2)",
-        "h3": "var(--az-line-height-fluid-serif-h3)",
-        "h4": "var(--az-line-height-fluid-serif-h4)",
-        "h5": "var(--az-line-height-fluid-serif-h5)",
-        "h6": "var(--az-line-height-fluid-serif-h6)"
-      },
-      "h1": "var(--az-line-height-fluid-h1)",
-      "h2": "var(--az-line-height-fluid-h2)",
-      "h3": "var(--az-line-height-fluid-h3)",
-      "h4": "var(--az-line-height-fluid-h4)",
-      "h5": "var(--az-line-height-fluid-h5)",
-      "h6": "var(--az-line-height-fluid-h6)"
     }
   },
   "fontSize": {

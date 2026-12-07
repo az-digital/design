@@ -38,49 +38,72 @@ Headings are Semibold, in Proxima Nova or Garamond Premier Pro. Each level has a
 
 ## Using the scales in code
 
-Font sizes and line heights are output in rem, so they follow the reader's browser text size. Use the fluid tokens for headings:
+Font sizes are output in rem, so they follow the reader's browser text size. Line heights are ratios of the font size (`1.1818` is 118.18%), so one line height works at every size. Use the fluid font size for headings:
 
 ```css
 h1 {
   font-family: var(--az-font-family-sans-serif);
   font-weight: var(--az-font-weight-semibold);
   font-size: var(--az-font-size-fluid-h1);
-  line-height: var(--az-line-height-fluid-h1);
+  line-height: var(--az-line-height-h1);
 }
 ```
 
-Each fluid token is a `clamp()`: it holds the mobile value up to the `sm` breakpoint (576px), grows steadily to the desktop value at the `xl` breakpoint (1200px), and holds it from there. Levels whose mobile and desktop values are the same, such as H5 and H6, don't change.
+Each fluid font size holds the mobile value up to the `sm` breakpoint (576px), grows steadily to the desktop value at the `xl` breakpoint (1200px), and holds it from there. Levels whose mobile and desktop values are the same, such as H5 and H6, don't change.
 
 Where a heading should switch sizes at a breakpoint instead of growing, use the mobile and desktop tokens directly:
 
 ```css
 h1 {
   font-size: var(--az-font-size-fluid-h1-min);
-  line-height: var(--az-line-height-fluid-h1-min);
+  line-height: var(--az-line-height-h1);
 }
 
 @media (min-width: 1200px) {
   h1 {
     font-size: var(--az-font-size-h1);
-    line-height: var(--az-line-height-h1);
   }
 }
 ```
 
+### Themes
+
+A theme can change a heading's mobile or desktop size for part of a page, and the fluid font size follows. Set the new values on an element with a `data-bs-theme` attribute, Arizona Bootstrap's theme hook. It can be on `<html>` or on any element inside the page:
+
+```css
+[data-bs-theme="spotlight"] {
+  --az-font-size-fluid-h1-min: 2.5rem;
+  --az-font-size-h1: 3.75rem;
+}
+```
+
+```html
+<section data-bs-theme="spotlight">
+  <h1>Arizona’s Rich Past</h1>
+</section>
+```
+
+Inside that section, `--az-font-size-fluid-h1` grows from 2.5rem at 576px wide to 3.75rem at 1200px, and is 3.125rem halfway, at 888px. The line height stays 1.1818 times whatever the size is. Headings outside it keep the standard scale. A theme can set its own line height, such as `--az-line-height-h1: 1.25`, on any element.
+
+- **Use the `data-bs-theme` element.** The fluid font sizes are worked out again on every element with the attribute, from the values there. Sizes set on an element without it change its mobile and desktop tokens, but its fluid sizes keep the values from the nearest element above it that has the attribute.
+- **Change the mobile and desktop sizes, not the fluid ones.** The breakpoints stay `sm` and `xl`.
+- **Older browsers.** This uses the CSS `progress()` function, in every major browser since Firefox 155 (September 2026). Browsers without it show the standard fluid scale outside themes. Inside a nested theme they show its mobile size, then its desktop size from 1200px.
+- **Sass.** The fluid Sass variables, such as `$az-font-size-fluid-h1`, are the custom properties (`var(--az-font-size-fluid-h1)`), so they follow themes too. Load `tokens.css` on any page that uses them.
+
 ## In Figma
 
-Each heading level is a text style, grouped by typeface and screen size: `Headers/Proxima Nova/Desktop/H1`, `Headers/Garamond/Mobile/H3`. Each style's font size and line height are bound to the variables these tokens come from.
+Each heading level is a text style, grouped by typeface and screen size: `Headers/Proxima Nova/Desktop/H1`, `Headers/Garamond/Mobile/H3`. Each style's font size is bound to the variable its token comes from. Its line height is a percent of the font size, the same for mobile and desktop: `118.18%` for Proxima Nova H1. Figma can bind only pixel line heights to variables, so the percent is set on the style, and a text variable holds it for the token (`line-height/h1` is `"118.18%"`, `az.line-height.h1` is `1.1818`).
 
 <table>
   <tbody>
     <tr><th>Figma text style</th><th>Variables</th><th>Tokens</th></tr>
     <tr><td><code>Headers/Proxima Nova/Desktop/H1</code></td><td><code>font-size/h1</code>, <code>line-height/h1</code></td><td><code>az.font-size.h1</code>, <code>az.line-height.h1</code></td></tr>
-    <tr><td><code>Headers/Proxima Nova/Mobile/H1</code></td><td><code>font-size/fluid/h1-min</code>, <code>line-height/fluid/h1-min</code></td><td><code>az.font-size.fluid.h1-min</code>, <code>az.line-height.fluid.h1-min</code></td></tr>
+    <tr><td><code>Headers/Proxima Nova/Mobile/H1</code></td><td><code>font-size/fluid/h1-min</code>, <code>line-height/h1</code></td><td><code>az.font-size.fluid.h1-min</code>, <code>az.line-height.h1</code></td></tr>
     <tr><td><code>Headers/Garamond/Desktop/H1</code></td><td><code>font-size/serif/h1</code>, <code>line-height/serif/h1</code></td><td><code>az.font-size.serif.h1</code>, <code>az.line-height.serif.h1</code></td></tr>
-    <tr><td><code>Headers/Garamond/Mobile/H1</code></td><td><code>font-size/fluid/serif/h1-min</code>, <code>line-height/fluid/serif/h1-min</code></td><td><code>az.font-size.fluid.serif.h1-min</code>, <code>az.line-height.fluid.serif.h1-min</code></td></tr>
+    <tr><td><code>Headers/Garamond/Mobile/H1</code></td><td><code>font-size/fluid/serif/h1-min</code>, <code>line-height/serif/h1</code></td><td><code>az.font-size.fluid.serif.h1-min</code>, <code>az.line-height.serif.h1</code></td></tr>
   </tbody>
 </table>
 
-The other levels follow the same pattern. Figma and `tokens.json` hold these sizes in pixels; the build converts them to rem. The fluid tokens without `-min` exist only in code: the build makes them from each mobile and desktop pair.
+The other levels follow the same pattern. Figma and `tokens.json` hold font sizes in pixels; the build converts them to rem. The fluid font sizes without `-min` exist only in code: the build makes them from each mobile and desktop pair.
 
 For how these tokens are named, see <a href="./?path=/docs/primary-foundations-tokens-naming--docs" target="_top">Naming</a>.

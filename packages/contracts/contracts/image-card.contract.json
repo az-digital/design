@@ -124,12 +124,9 @@
             },
             "font.weight": "{az.font-weight.bold}",
             "line-height": {
-              "$type": "dimension",
-              "$value": {
-                "value": 30,
-                "unit": "px"
-              },
-              "$description": "Card title line height. The space below the title is measured from this line."
+              "$type": "number",
+              "$value": 1.3636,
+              "$description": "Card title line height, as a multiple of its text size (30px at 22px). The space below the title is measured from this line."
             },
             "margin-bottom": "{az.spacing.100}"
           },
@@ -158,12 +155,9 @@
             },
             "font.weight": "{az.font-weight.normal}",
             "line-height": {
-              "$type": "dimension",
-              "$value": {
-                "value": 28,
-                "unit": "px"
-              },
-              "$description": "Card text line height: the same as body text."
+              "$type": "number",
+              "$value": 1.5556,
+              "$description": "Card text line height, as a multiple of its text size (28px at 18px): the same as body text."
             },
             "margin-bottom": "{az.spacing.200}"
           },

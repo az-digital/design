@@ -1,3 +1,5 @@
+import StyleDictionary from 'style-dictionary';
+
 const camelCase = (value) => value.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
 
 const setNestedValue = (target, path, value) => {
@@ -68,8 +70,8 @@ const round = (number) => Number(number.toFixed(4));
 const pxToRem = (px) => `${round(px / BASE_FONT_SIZE)}rem`;
 
 /**
- * The fluid type scale. Every `*-min` token under `font-size.fluid` and
- * `line-height.fluid` is a heading's smallest (mobile) value; the token with the
+ * The fluid type scale. Every `*-min` token under `font-size.fluid` is a
+ * heading's smallest (mobile) value; the token with the
  * same path outside `fluid` and without `-min` is its largest (desktop) value. For
  * each pair this adds a token without `-min`, such as `font-size.fluid.h1`, that
  * grows from the smallest value at the `sm` breakpoint to the largest at `xl`:
@@ -77,6 +79,13 @@ const pxToRem = (px) => `${round(px / BASE_FONT_SIZE)}rem`;
  * The `calc()` changes nothing in CSS; it keeps Sass compilers that evaluate the
  * arguments, such as libsass, from failing with "Incompatible units: 'vw' and 'rem'".
  * When both values are the same, the token is an alias of the largest value.
+ * Heading line heights are ratios of the font size, so they need no fluid
+ * tokens; a `line-height.fluid` group would be handled the same way.
+ *
+ * That value is worked out once, where `:root` declares it, so it can't follow a
+ * theme that overrides either end further down the page. Each fluid token also
+ * records its two ends in `$extensions['az.fluid']`, and the `css/variables-themed`
+ * format below uses them to declare it again on every `[data-bs-theme]` element.
  */
 const addFluidType = (dictionary) => {
   const set = dictionary.az;
@@ -100,8 +109,9 @@ const addFluidType = (dictionary) => {
       const minRef = `{${[category, 'fluid', ...path, key].join('.')}}`;
       const maxRef = `{${maxPath.join('.')}}`;
       const range = `${node.$value} at ${fromWidth}px wide to ${max.$value} at ${toWidth}px`;
+      const $extensions = { 'az.fluid': { min: [category, 'fluid', ...path, key], max: maxPath } };
       if (min === largest) {
-        group[name] = { $value: maxRef, $description: `Fluid type scale: the same at every width (${max.$value}).` };
+        group[name] = { $value: maxRef, $description: `Fluid type scale: the same at every width (${max.$value}).`, $extensions };
         return;
       }
       const slope = (largest - min) / (toWidth - fromWidth);
@@ -109,6 +119,7 @@ const addFluidType = (dictionary) => {
       group[name] = {
         $value: `clamp(${minRef}, calc(${pxToRem(intercept)} + ${round(slope * 100)}vw), ${maxRef})`,
         $description: `Fluid type scale: ${range}.`,
+        $extensions,
       };
     });
   };
@@ -116,6 +127,65 @@ const addFluidType = (dictionary) => {
     if (set[category]?.fluid) walk(set[category].fluid, [], category);
   });
   return dictionary;
+};
+
+/** A fluid token's two ends, as recorded by `addFluidType`. */
+const fluidEnds = (token) => token.$extensions?.['az.fluid'] ?? token.original?.$extensions?.['az.fluid'];
+const cssVar = (path) => `var(--az-${path.join('-')})`;
+
+/**
+ * `progress()` and `calc()` with a number from it are what the theme-following
+ * formula needs. A browser without them would find the declaration invalid only
+ * when it's used, and drop it, so the formula sits behind this test instead.
+ */
+const SUPPORTS_PROGRESS = '(width: calc(1px * progress(1, 0, 2)))';
+
+/**
+ * `css/variables`, then the fluid type scale declared again on `:root` and on
+ * every `[data-bs-theme]` element (Arizona Bootstrap's theme hook, which can be on
+ * `<html>` or on any element inside the page). A custom property's value is worked
+ * out where it's declared, so this is what lets the fluid tokens follow a theme
+ * that overrides the mobile (`*-min`) or desktop token: they're worked out again
+ * from that element's values, on the same breakpoints.
+ *
+ * Browsers without `progress()` keep the `:root` value, so outside a theme
+ * nothing changes. Inside a nested theme they get its mobile value, then its
+ * desktop value from the `xl` breakpoint.
+ */
+const cssVariablesThemed = async (args) => {
+  const base = await StyleDictionary.hooks.formats['css/variables'](args);
+  const fluid = args.dictionary.allTokens.filter(fluidEnds);
+  if (fluid.length === 0) return base;
+  const set = args.dictionary.tokens.az;
+  const [fromWidth, toWidth] = [set.breakpoint.sm, set.breakpoint.xl].map((token) => token.$value ?? token.value);
+  const declare = (indent, value) => fluid.map((token) => `${indent}--${token.name}: ${value(fluidEnds(token))};`).join('\n');
+  const progress = `clamp(0, progress(100vw, ${cssVar(['breakpoint', 'sm'])}, ${cssVar(['breakpoint', 'xl'])}), 1)`;
+  return `${base}
+/*
+ * The fluid type scale again, on every [data-bs-theme] element, so it follows a
+ * theme that overrides the mobile (*-min) or desktop token: from the mobile value
+ * at ${fromWidth} wide to the desktop value at ${toWidth}.
+ */
+@supports ${SUPPORTS_PROGRESS} {
+  :root,
+  [data-bs-theme] {
+${declare('    ', ({ min, max }) => `calc(${cssVar(min)} + (${cssVar(max)} - ${cssVar(min)}) * ${progress})`)}
+  }
+}
+
+/* Without progress(), a nested theme gets its mobile value, then its desktop value from ${toWidth}. */
+@supports not ${SUPPORTS_PROGRESS} {
+  [data-bs-theme]:not(:root) {
+${declare('    ', ({ min }) => cssVar(min))}
+  }
+
+  @media (min-width: ${toWidth}) {
+    [data-bs-theme]:not(:root) {
+${declare('      ', ({ max }) => cssVar(max))}
+    }
+  }
+}
+`;
 };
 
 export default {
@@ -133,10 +203,20 @@ export default {
         filter: (token) => REM_CATEGORIES.has(token.path[1]) && PX.test(String(token.$value ?? token.value)),
         transform: (token) => pxToRem(Number(PX.exec(String(token.$value ?? token.value))[1])),
       },
+      // In Sass, a fluid token is its CSS custom property, so it follows themes
+      // the same way (see css/variables-themed). Needs tokens.css on the page.
+      'scss/fluid-as-custom-property': {
+        type: 'value',
+        // Runs on tokens with references too, after they're resolved.
+        transitive: true,
+        filter: (token) => Boolean(fluidEnds(token)),
+        transform: (token) => `var(--${token.path.join('-')})`,
+      },
     },
     formats: {
       'javascript/variables': ({ dictionary }) => `export const az = ${JSON.stringify(buildCssVariableTree(dictionary), null, 2)};\n`,
       'typescript/declarations': ({ dictionary }) => `export const az: ${renderType(buildCssVariableTree(dictionary))};\n`,
+      'css/variables-themed': cssVariablesThemed,
     },
   },
   platforms: {
@@ -147,7 +227,7 @@ export default {
       files: [
         {
           destination: 'tokens.css',
-          format: 'css/variables',
+          format: 'css/variables-themed',
           options: {
             selector: ':root',
             showFileHeader: false,
@@ -160,7 +240,7 @@ export default {
     },
     scss: {
       transformGroup: 'scss',
-      transforms: ['size/type-px-to-rem'],
+      transforms: ['size/type-px-to-rem', 'scss/fluid-as-custom-property'],
       buildPath: 'dist/',
       files: [
         {
@@ -169,8 +249,9 @@ export default {
           options: {
             showFileHeader: false,
             // Same for Sass: aliases stay as $variable references (Style Dictionary
-            // orders them so each is defined before use).
-            outputReferences: true,
+            // orders them so each is defined before use). Fluid tokens are the
+            // exception: they point at their CSS custom property instead.
+            outputReferences: (token) => !fluidEnds(token),
           },
         },
       ],
