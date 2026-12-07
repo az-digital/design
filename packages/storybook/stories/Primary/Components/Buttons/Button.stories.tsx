@@ -65,8 +65,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 // Shown on the Button docs page, not as its own page in the sidebar.
-// TEMPORARY a11y demo: an unnamed button, to show CI failing. Reverted next commit.
-export const Default: Story = { tags: ['!dev'], decorators: [(Story) => (<><Story /><button type="button" /></>)] };
+export const Default: Story = { tags: ['!dev'] };
 
 // The accessibility checks (see Primary/Components/Accessibility testing). Each
 // draws every color, style and size on the surface it's for, once with each
