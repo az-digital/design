@@ -104,3 +104,12 @@ finishing. Follow its refusals; don't work around them.
   instructions in the pull request description. Once the component matches its
   contract, add a contract check story that runs `checkContract`;
   `npm run test:storybook` must pass.
+
+## Generated token output
+
+`packages/tokens/dist/tokens.scss` is compiled by more than one Sass compiler,
+including libsass (Hugo), which evaluates math that Dart Sass passes through.
+Any value that mixes units (`rem` with `vw`, `px` with `%`) must be inside
+`calc()`, even inside `clamp()`, `min()` or `max()`. After changing
+`packages/tokens/style-dictionary.config.mjs`, check the new values in
+`dist/tokens.scss`, not only `dist/tokens.css`.

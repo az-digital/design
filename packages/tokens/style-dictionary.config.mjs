@@ -73,7 +73,9 @@ const pxToRem = (px) => `${round(px / BASE_FONT_SIZE)}rem`;
  * same path outside `fluid` and without `-min` is its largest (desktop) value. For
  * each pair this adds a token without `-min`, such as `font-size.fluid.h1`, that
  * grows from the smallest value at the `sm` breakpoint to the largest at `xl`:
- * `clamp(min, rem + vw, max)`. The bounds stay references to the two tokens.
+ * `clamp(min, calc(rem + vw), max)`. The bounds stay references to the two tokens.
+ * The `calc()` changes nothing in CSS; it keeps Sass compilers that evaluate the
+ * arguments, such as libsass, from failing with "Incompatible units: 'vw' and 'rem'".
  * When both values are the same, the token is an alias of the largest value.
  */
 const addFluidType = (dictionary) => {
@@ -102,7 +104,7 @@ const addFluidType = (dictionary) => {
       const slope = (largest - min) / (toWidth - fromWidth);
       const intercept = min - slope * fromWidth;
       group[name] = {
-        $value: `clamp(${minRef}, ${pxToRem(intercept)} + ${round(slope * 100)}vw, ${maxRef})`,
+        $value: `clamp(${minRef}, calc(${pxToRem(intercept)} + ${round(slope * 100)}vw), ${maxRef})`,
         $description: `Fluid type scale: ${range}.`,
       };
     });
