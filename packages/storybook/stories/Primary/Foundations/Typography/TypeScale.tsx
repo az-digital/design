@@ -15,9 +15,24 @@ const CELL_STYLE: CSSProperties = {
   verticalAlign: 'top',
 };
 
+/** The level column stays narrow; the three token columns share the rest evenly. */
+const LEVEL_COLUMN_STYLE: CSSProperties = { ...CELL_STYLE, width: '1%', whiteSpace: 'nowrap' };
+const COLUMN_STYLE: CSSProperties = { ...CELL_STYLE, width: '33%' };
+
+/** The level's header spans its sample row and token row. */
+const LEVEL_CELL_STYLE: CSSProperties = { ...CELL_STYLE, paddingTop: 16 };
+
+/** The sample spans the token columns; the token row under it shares its level. */
 const SAMPLE_CELL_STYLE: CSSProperties = {
   ...CELL_STYLE,
-  minWidth: 280,
+  borderBottom: 'none',
+  paddingTop: 16,
+};
+
+const TOKEN_CELL_STYLE: CSSProperties = {
+  ...CELL_STYLE,
+  borderTop: 'none',
+  paddingBottom: 16,
 };
 
 const STACK_STYLE: CSSProperties = {
@@ -38,7 +53,8 @@ const valueOf = (token: string) => getTokenData(token)?.value ?? '';
 
 /**
  * One heading scale: each level's sample set in its fluid size and line height,
- * and the tokens behind it. `family` is `sans` (Proxima Nova, whose tokens have no
+ * and the tokens behind it. The sample is hidden from screen readers, which read
+ * each level's header with its tokens. `family` is `sans` (Proxima Nova, whose tokens have no
  * family part) or `serif` (Garamond Premier Pro).
  */
 export function TypeScale({ family }: { family: 'sans' | 'serif' }) {
@@ -50,29 +66,30 @@ export function TypeScale({ family }: { family: 'sans' | 'serif' }) {
       <table style={TABLE_STYLE}>
         <thead>
           <tr>
-            <th style={CELL_STYLE}>Level</th>
-            <th style={CELL_STYLE}>Sample (fluid)</th>
-            <th style={CELL_STYLE}>Mobile, at 576px and narrower</th>
-            <th style={CELL_STYLE}>Desktop, at 1200px and wider</th>
-            <th style={CELL_STYLE}>Fluid, in between</th>
+            <th style={LEVEL_COLUMN_STYLE}>Level</th>
+            <th style={COLUMN_STYLE}>Mobile, at 576px and narrower</th>
+            <th style={COLUMN_STYLE}>Desktop, at 1200px and wider</th>
+            <th style={COLUMN_STYLE}>Fluid, in between</th>
           </tr>
         </thead>
-        <tbody>
-          {LEVELS.map((level) => {
-            const size = `az.font-size.${part}${level}`;
-            const lineHeight = `az.line-height.${part}${level}`;
-            const minSize = `az.font-size.fluid.${part}${level}-min`;
-            const minLineHeight = `az.line-height.fluid.${part}${level}-min`;
-            const fluidSize = `az.font-size.fluid.${part}${level}`;
-            const fluidLineHeight = `az.line-height.fluid.${part}${level}`;
-            const cssName = (token: string) => `var(--${token.replaceAll('.', '-')})`;
-            return (
-              <tr key={level}>
-                <th scope="row" style={CELL_STYLE}>{level.toUpperCase()}</th>
-                <td style={SAMPLE_CELL_STYLE}>
-                  <p
+        {LEVELS.map((level) => {
+          const size = `az.font-size.${part}${level}`;
+          const lineHeight = `az.line-height.${part}${level}`;
+          const minSize = `az.font-size.fluid.${part}${level}-min`;
+          const minLineHeight = `az.line-height.fluid.${part}${level}-min`;
+          const fluidSize = `az.font-size.fluid.${part}${level}`;
+          const fluidLineHeight = `az.line-height.fluid.${part}${level}`;
+          const cssName = (token: string) => `var(--${token.replaceAll('.', '-')})`;
+          return (
+            <tbody key={level}>
+              <tr>
+                <th scope="rowgroup" rowSpan={2} style={LEVEL_CELL_STYLE}>{level.toUpperCase()}</th>
+                <td colSpan={3} style={SAMPLE_CELL_STYLE}>
+                  {/* A visual sample only: screen readers get the level and its tokens. */}
+                  <span
+                    aria-hidden="true"
                     style={{
-                      margin: 0,
+                      display: 'block',
                       fontFamily,
                       fontWeight: 600,
                       fontSize: cssName(fluidSize),
@@ -80,32 +97,34 @@ export function TypeScale({ family }: { family: 'sans' | 'serif' }) {
                     }}
                   >
                     Arizona’s Rich Past
-                  </p>
+                  </span>
                 </td>
-                <td style={CELL_STYLE}>
+              </tr>
+              <tr>
+                <td style={TOKEN_CELL_STYLE}>
                   <div style={STACK_STYLE}>
                     <span>{valueOf(minSize)} / {valueOf(minLineHeight)}</span>
                     <TokenPill token={minSize} />
                     <TokenPill token={minLineHeight} />
                   </div>
                 </td>
-                <td style={CELL_STYLE}>
+                <td style={TOKEN_CELL_STYLE}>
                   <div style={STACK_STYLE}>
                     <span>{valueOf(size)} / {valueOf(lineHeight)}</span>
                     <TokenPill token={size} />
                     <TokenPill token={lineHeight} />
                   </div>
                 </td>
-                <td style={CELL_STYLE}>
+                <td style={TOKEN_CELL_STYLE}>
                   <div style={STACK_STYLE}>
                     <TokenPill token={fluidSize} />
                     <TokenPill token={fluidLineHeight} />
                   </div>
                 </td>
               </tr>
-            );
-          })}
-        </tbody>
+            </tbody>
+          );
+        })}
       </table>
     </div>
   );

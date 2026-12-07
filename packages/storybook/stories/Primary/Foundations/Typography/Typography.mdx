@@ -1,4 +1,5 @@
 import { Meta } from '@storybook/addon-docs/blocks';
+import { Token, getTokenData } from '@az-digital/storybook-addon-tokens';
 import { TypeScale } from './TypeScale';
 
 <Meta title="Primary/Foundations/Typography" />
@@ -14,10 +15,10 @@ Each font family token is a font stack: the brand typeface first, then the brand
 <table>
   <tbody>
     <tr><th>Typeface</th><th>Use it for</th><th>Token</th><th>Stack</th></tr>
-    <tr><td>Proxima Nova</td><td>Body copy, digital experiences and headings</td><td><code>az.font-family.sans-serif</code></td><td>Proxima Nova, then Calibri (the brand's alternative), then system sans-serif fonts</td></tr>
-    <tr><td>Proxima Nova Condensed</td><td>Headlines, subheads, callouts, navigation and buttons, where space is limited</td><td><code>az.font-family.sans-serif-condensed</code></td><td>Proxima Nova Condensed, then Arial Narrow, then sans-serif</td></tr>
-    <tr><td>Garamond Premier Pro</td><td>Feature headlines, pull quotes and long-form storytelling</td><td><code>az.font-family.serif</code></td><td>Garamond Premier Pro, then Times New Roman (the brand's alternative), Georgia and other serifs</td></tr>
-    <tr><td>System monospace</td><td>Code</td><td><code>az.font-family.monospace</code></td><td>The brand has no monospace typeface, so this uses each platform's own</td></tr>
+    <tr><td>Proxima Nova</td><td>Body copy, digital experiences and headings</td><td style={{ whiteSpace: 'nowrap' }}><Token data={getTokenData('az.font-family.sans-serif')} /></td><td>Proxima Nova, then Calibri (the brand's alternative), then system sans-serif fonts</td></tr>
+    <tr><td>Proxima Nova Condensed</td><td>Headlines, subheads, callouts, navigation and buttons, where space is limited</td><td style={{ whiteSpace: 'nowrap' }}><Token data={getTokenData('az.font-family.sans-serif-condensed')} /></td><td>Proxima Nova Condensed, then Arial Narrow, then sans-serif</td></tr>
+    <tr><td>Garamond Premier Pro</td><td>Feature headlines, pull quotes and long-form storytelling</td><td style={{ whiteSpace: 'nowrap' }}><Token data={getTokenData('az.font-family.serif')} /></td><td>Garamond Premier Pro, then Times New Roman (the brand's alternative), Georgia and other serifs</td></tr>
+    <tr><td>System monospace</td><td>Code</td><td style={{ whiteSpace: 'nowrap' }}><Token data={getTokenData('az.font-family.monospace')} /></td><td>The brand has no monospace typeface, so this uses each platform's own</td></tr>
   </tbody>
 </table>
 
