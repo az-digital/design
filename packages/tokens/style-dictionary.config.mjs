@@ -83,6 +83,9 @@ const addFluidType = (dictionary) => {
   const px = (token) => Number(PX.exec(token?.$value ?? '')?.[1]);
   const fromWidth = px(set.breakpoint?.sm);
   const toWidth = px(set.breakpoint?.xl);
+  if (!Number.isFinite(fromWidth) || !Number.isFinite(toWidth) || fromWidth >= toWidth) {
+    throw new Error(`Fluid type: breakpoint.sm and breakpoint.xl must be increasing px values (got ${set.breakpoint?.sm?.$value} and ${set.breakpoint?.xl?.$value})`);
+  }
   const walk = (group, path, category) => {
     Object.entries({ ...group }).forEach(([key, node]) => {
       if (!node || typeof node !== 'object' || key.startsWith('$')) return;
