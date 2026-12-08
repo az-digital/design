@@ -36,6 +36,25 @@ Headings are Semibold, in Proxima Nova or Garamond Premier Pro. Each level has a
 
 <TypeScale family="serif" />
 
+## Line heights
+
+Every line height is a ratio of the font size, so one token works at any size. Choose it by what the text is, not by how big it is.
+
+<table>
+  <tbody>
+    <tr><th>Token</th><th>Use it for</th><th>Why</th></tr>
+    <tr><td style={{ whiteSpace: 'nowrap' }}><code>az.line-height.h1</code>–<code>h6</code></td><td>Proxima Nova headings, with the token for the same level as the font size</td><td>Big text needs less space between lines, compared with its size, than small text. So the ratio grows as the level drops, from 1.1818 for H1 to 1.4444 for H6.</td></tr>
+    <tr><td style={{ whiteSpace: 'nowrap' }}><code>az.line-height.serif.h1</code>–<code>h6</code></td><td>Garamond Premier Pro headings, the same way</td><td>Garamond headings are larger at each level, so their ratios are a little tighter.</td></tr>
+    <tr><td style={{ whiteSpace: 'nowrap' }}><Token data={getTokenData('az.line-height.base')} /></td><td>Body copy and any text that wraps to several lines</td><td>1.5 keeps paragraphs easy to read, and matches the spacing <a href="https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html" target="_top">WCAG's text spacing guidance</a> uses for readable text.</td></tr>
+    <tr><td style={{ whiteSpace: 'nowrap' }}><Token data={getTokenData('az.line-height.sm')} /></td><td>Short text in tight spaces that rarely wraps, such as labels and captions</td><td>It keeps small blocks compact while leaving room for a second line.</td></tr>
+    <tr><td style={{ whiteSpace: 'nowrap' }}><Token data={getTokenData('az.line-height.medium')} /></td><td>Large text that isn't a heading level, such as display text or a statistic</td><td>It sits close to the heading ratios, so large text looks like part of the same scale.</td></tr>
+  </tbody>
+</table>
+
+- **Use the token, not a pixel value.** A ratio is passed down as a ratio, so text inside the element gets the right spacing for its own size. A pixel line height is passed down as pixels and crowds or spreads larger and smaller text.
+- **Pair the heading tokens with their own level and typeface.** An H2 font size takes `az.line-height.h2`, and a Garamond H2 takes `az.line-height.serif.h2`, at every screen width.
+- **Don't use line height to space blocks apart.** Use the spacing tokens between paragraphs, headings and components.
+
 ## Using the scales in code
 
 Font sizes are output in rem, so they follow the reader's browser text size. Line heights are ratios of the font size (`1.1818` is 118.18%), so one line height works at every size. Use the fluid font size for headings:
@@ -89,21 +108,5 @@ Inside that section, `--az-font-size-fluid-h1` grows from 2.5rem at 576px wide t
 - **Change the mobile and desktop sizes, not the fluid ones.** The breakpoints stay `sm` and `xl`.
 - **Older browsers.** This uses the CSS `progress()` function, in every major browser since Firefox 155 (September 2026). Browsers without it show the standard fluid scale outside themes. Inside a nested theme they show its mobile size, then its desktop size from 1200px.
 - **Sass.** The fluid Sass variables, such as `$az-font-size-fluid-h1`, are the custom properties (`var(--az-font-size-fluid-h1)`), so they follow themes too. Load `tokens.css` on any page that uses them.
-
-## In Figma
-
-Each heading level is a text style, grouped by typeface and screen size: `Headers/Proxima Nova/Desktop/H1`, `Headers/Garamond/Mobile/H3`. Each style's font size is bound to the variable its token comes from. Its line height is a percent of the font size, the same for mobile and desktop: `118.18%` for Proxima Nova H1. Figma can bind only pixel line heights to variables, so the percent is set on the style, and a text variable holds it for the token (`line-height/h1` is `"118.18%"`, `az.line-height.h1` is `1.1818`).
-
-<table>
-  <tbody>
-    <tr><th>Figma text style</th><th>Variables</th><th>Tokens</th></tr>
-    <tr><td><code>Headers/Proxima Nova/Desktop/H1</code></td><td><code>font-size/h1</code>, <code>line-height/h1</code></td><td><code>az.font-size.h1</code>, <code>az.line-height.h1</code></td></tr>
-    <tr><td><code>Headers/Proxima Nova/Mobile/H1</code></td><td><code>font-size/fluid/h1-min</code>, <code>line-height/h1</code></td><td><code>az.font-size.fluid.h1-min</code>, <code>az.line-height.h1</code></td></tr>
-    <tr><td><code>Headers/Garamond/Desktop/H1</code></td><td><code>font-size/serif/h1</code>, <code>line-height/serif/h1</code></td><td><code>az.font-size.serif.h1</code>, <code>az.line-height.serif.h1</code></td></tr>
-    <tr><td><code>Headers/Garamond/Mobile/H1</code></td><td><code>font-size/fluid/serif/h1-min</code>, <code>line-height/serif/h1</code></td><td><code>az.font-size.fluid.serif.h1-min</code>, <code>az.line-height.serif.h1</code></td></tr>
-  </tbody>
-</table>
-
-The other levels follow the same pattern. Figma and `tokens.json` hold font sizes in pixels; the build converts them to rem. The fluid font sizes without `-min` exist only in code: the build makes them from each mobile and desktop pair.
 
 For how these tokens are named, see <a href="./?path=/docs/primary-foundations-tokens-naming--docs" target="_top">Naming</a>.

@@ -66,9 +66,9 @@ $az-font-weight-normal: 400;
 $az-font-weight-medium: 500;
 $az-font-weight-semibold: 600;
 $az-font-weight-bold: 700;
-$az-line-height-base: 1.5;
-$az-line-height-sm: 1.25;
-$az-line-height-medium: 1.2;
+$az-line-height-base: 1.5; // Line height, as a multiple of the font size, for body copy and any text that wraps to several lines.
+$az-line-height-sm: 1.25; // Line height, as a multiple of the font size, for short text in tight spaces that rarely wraps, such as labels and captions.
+$az-line-height-medium: 1.2; // Line height, as a multiple of the font size, for large text that isn't a heading level, such as display text or a statistic.
 $az-line-height-h1: 1.1818; // Line height, as a multiple of the font size, for the primary page heading (H1) using Proxima Nova, at every screen width.
 $az-line-height-h2: 1.2105; // Line height, as a multiple of the font size, for the secondary heading (H2) for major content sections using Proxima Nova, at every screen width.
 $az-line-height-h3: 1.25; // Line height, as a multiple of the font size, for the third-level heading (H3) for subsections within content sections using Proxima Nova, at every screen width.

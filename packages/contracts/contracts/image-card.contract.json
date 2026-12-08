@@ -154,11 +154,7 @@
               "$description": "Card text size: the same as body text."
             },
             "font.weight": "{az.font-weight.normal}",
-            "line-height": {
-              "$type": "number",
-              "$value": 1.5556,
-              "$description": "Card text line height, as a multiple of its text size (28px at 18px): the same as body text."
-            },
+            "line-height": "{az.line-height.base}",
             "margin-bottom": "{az.spacing.200}"
           },
           "states": {

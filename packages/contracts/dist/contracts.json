@@ -1752,10 +1752,7 @@
     "kind": "default",
     "condition": null,
     "property": "line-height",
-    "token": null,
-    "type": "number",
-    "value": "1.5556",
-    "description": "Card text line height, as a multiple of its text size (28px at 18px): the same as body text."
+    "token": "az.line-height.base"
   },
   {
     "contract": "call-to-action-card",
@@ -1911,10 +1908,7 @@
     "kind": "default",
     "condition": null,
     "property": "line-height",
-    "token": null,
-    "type": "number",
-    "value": "1.5556",
-    "description": "Card text line height, as a multiple of its text size (28px at 18px): the same as body text."
+    "token": "az.line-height.base"
   },
   {
     "contract": "card",
@@ -2205,10 +2199,7 @@
     "kind": "default",
     "condition": null,
     "property": "line-height",
-    "token": null,
-    "type": "number",
-    "value": "1.5556",
-    "description": "Card text line height, as a multiple of its text size (28px at 18px): the same as body text."
+    "token": "az.line-height.base"
   },
   {
     "contract": "icon-card",
@@ -2523,10 +2514,7 @@
     "kind": "default",
     "condition": null,
     "property": "line-height",
-    "token": null,
-    "type": "number",
-    "value": "1.5556",
-    "description": "Card text line height, as a multiple of its text size (28px at 18px): the same as body text."
+    "token": "az.line-height.base"
   },
   {
     "contract": "image-card",
@@ -2769,10 +2757,7 @@
     "kind": "default",
     "condition": null,
     "property": "line-height",
-    "token": null,
-    "type": "number",
-    "value": "1.5556",
-    "description": "Card text line height, as a multiple of its text size (28px at 18px): the same as body text."
+    "token": "az.line-height.base"
   },
   {
     "contract": "link-card",
@@ -2937,10 +2922,7 @@
     "kind": "default",
     "condition": null,
     "property": "line-height",
-    "token": null,
-    "type": "number",
-    "value": "1.5556",
-    "description": "Card text line height, as a multiple of its text size (28px at 18px): the same as body text."
+    "token": "az.line-height.base"
   },
   {
     "contract": "quick-links-card",
@@ -2988,10 +2970,7 @@
     "kind": "default",
     "condition": null,
     "property": "line-height",
-    "token": null,
-    "type": "number",
-    "value": "1.5556",
-    "description": "Card link line height, as a multiple of its text size (28px at 18px)."
+    "token": "az.line-height.base"
   },
   {
     "contract": "quick-links-card",
