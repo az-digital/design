@@ -82,7 +82,7 @@ All scripts can be run from the repo root:
 | `npm run build:storybook` | Build Storybook for production output |
 | `npm run build:tokens` | Build token output using Style Dictionary |
 | `npm run build:contracts` | Check the component contracts against the tokens, and write their data for docs and contract checks |
-| `npm run test:storybook` | Run the Storybook package tests, including every story in Chromium and any contract checks |
+| `npm run test:storybook` | Run the Storybook package tests, including every story in Chromium with its contract checks and accessibility checks |
 | `npm run lint` | Run ESLint for every package |
 | `npm run lint:storybook` | Run ESLint for the Storybook package |
 | `npm run typecheck` | Type-check every package with TypeScript |
@@ -138,6 +138,19 @@ The Storybook package renders the design token catalog, groups nested token valu
 It also includes small validation tests covering token grouping and metadata parsing so token structure changes are caught early.
 
 The token UI (token tables, the token details drawer with its alias tree, the component token index, and the Tokens tab) comes from `@az-digital/storybook-addon-tokens`. The brand color swatches on the Tokens page (`packages/storybook/stories/Primary/Foundations/Tokens/ColorSwatchGrid.tsx`) are this site's own, and embed the addon's token pill. It reads `packages/tokens/style-dictionary.config.mjs`, so the details for each token show exactly what each output file derives from it. See its [README](packages/storybook-addon-tokens/README.md).
+
+### Accessibility checks
+
+Storybook includes `@storybook/addon-a11y`, which runs [axe-core](https://github.com/dequelabs/axe-core) on every story. Automated checks catch regressions; they are not proof of WCAG conformance, and they don't replace manual review of keyboard operation, focus, screen reader behavior and axe's inconclusive results.
+
+- **Inspect results:** open a story and choose the **Accessibility** panel, in the development server, the review site and the published Storybook. It lists violations, affected elements, rule guidance and the results that need manual review, for the library selected in the **Library** toolbar.
+- **Run the checks:** `npm run test:storybook` renders every story in Chromium, after its `play` function, and fails on any violation. CI runs the same command. Violations print with the story, the rule id and the affected HTML.
+- **Investigate:** open the story, read the rule in the panel, and fix the component or the story. Run one story file with `npx vitest run <path>` from `packages/storybook`.
+- **Rules:** WCAG 2.0, 2.1 and 2.2 A and AA rules axe can test, plus its best practices (the tags are set in `packages/storybook/.storybook/preview.ts`). Axe's `region` rule is off, as the addon does for every story.
+- **Every library:** a story is drawn with one library, so give each component a story pinned to each library besides the default (`globals: { library: 'web' }`). A placeholder ("doesn't have this component yet") never counts as a pass.
+- **Exceptions:** the default is `a11y.test = 'error'`. Never lower it globally or disable contrast or any other rule to get a green build. A known component defect gets `a11y: { test: 'todo' }` on that story only, with its reason, owner, linked issue and removal criteria. A `todo` finding shows in Storybook but doesn't fail or print anything in CI, so it needs the linked issue. Use `off` only for something that isn't an audit of the component or an intentional antipattern.
+
+The rules, coverage limits and exception policy are on the **Components → Accessibility testing** page in Storybook (`packages/storybook/stories/Primary/Components/Accessibility testing.mdx`), and the component workflow is in **Components → Contributing**.
 
 ### Published Storybook
 

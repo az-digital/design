@@ -23,6 +23,22 @@ const preview: Preview = {
     viewport: {
       options: breakpointViewports,
     },
+    a11y: {
+      // Violations fail the story, so `npm run test:storybook` and CI fail too.
+      // Never lower this here: a story with a known component defect sets
+      // `a11y: { test: 'todo' }` on itself, with its reason, owner, linked issue and
+      // removal criteria. See Primary/Components/Accessibility testing.
+      test: 'error',
+      options: {
+        // WCAG 2.0, 2.1 and 2.2 A and AA success criteria that axe can test, plus
+        // its best practices. Experimental and AAA rules stay off. axe's `region`
+        // rule is also off, because the addon turns it off for isolated components.
+        runOnly: {
+          type: 'tag',
+          values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'],
+        },
+      },
+    },
     options: {
       storySort: {
         // Keep entries on separate lines so additions to different groups can merge cleanly.
@@ -59,6 +75,7 @@ const preview: Preview = {
             [
               'Overview',
               'Contributing',
+              'Accessibility testing',
               'Buttons',
               [
                 'Docs',

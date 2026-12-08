@@ -116,6 +116,23 @@ const meta = {
 - `componentStories` turns on the **Code** panel. On an MDX page, `<Canvas sourceState="hidden">` gives reviewers a **Show code** button that follows the toolbar.
 - Pass any other parameters (say a Figma design link) through `componentStories`' `parameters` option — it merges them with its own, including nested `docs`. A meta-level `parameters` after the spread would replace the helper's and hide the Code panel.
 
+## Check each library's accessibility
+
+A story is drawn with one library, and a test run uses the default, so a library is only audited (for example by `@storybook/addon-a11y`, which this addon works with) if a story pins it. Give the story file one story per library besides the default, with `globals` set at the story level, and keep it out of the sidebar and docs:
+
+```tsx
+export const WebComponents: Story = { tags: ['!dev', '!autodocs'], globals: { library: 'web' } };
+```
+
+The library toolbar is disabled for a pinned story. The Storybook package's `componentLibraries.test.ts` fails when a `lib:*` tag has no pinned story.
+
+This addon also adds an `afterEach` hook, which runs before the accessibility check as long as `@storybook/addon-a11y` is listed before this addon in `main.ts` (Storybook runs `afterEach` hooks in reverse order). For a story made with `componentStories`, in a test run and in a story that pins its library, it:
+
+- fails the story if the selected library didn't draw the component (the placeholder, "doesn't have this component yet"), because nothing real would be checked;
+- waits until every custom element in what the library drew is defined and has finished its first render, including inside open shadow roots, so a check doesn't run on an element that has nothing in it yet.
+
+While browsing, the toolbar can still select a library that lacks the component, and the placeholder shows without an error.
+
 ## Configure
 
 Add the addon to `.storybook/main.ts`. Every option is optional; they're only this Storybook's choices about libraries that registered themselves:

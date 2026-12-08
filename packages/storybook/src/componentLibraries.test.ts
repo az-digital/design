@@ -24,7 +24,7 @@ const storyFiles = Object.entries(
   const component = source.match(/componentStories\(\s*(['"])([^'"]+)\1/)?.[2];
   if (!component) return [];
   const tags = [...(source.match(/^ {2}tags: \[([^\]]*)\]/m)?.[1] ?? '').matchAll(/'lib:([^']+)'/g)].map((match) => match[1]);
-  return [{ path: relative(storybookDir, resolve(storybookDir, 'src', path)), component, tags }];
+  return [{ path: relative(storybookDir, resolve(storybookDir, 'src', path)), component, tags, source }];
 });
 
 describe('component libraries', () => {
@@ -54,6 +54,26 @@ describe('component libraries', () => {
       expect(library, `no library is registered as "${key}"`).toBeDefined();
       if (library?.ref) continue;
       expect(adapters.get(key)?.components[component], `${library?.packageName}'s adapter has no "${component}"`).toBeDefined();
+    }
+  });
+});
+
+// The library the stories draw with until the toolbar picks another: the Library addon's `default` in main.ts.
+const defaultLibrary = readFileSync(resolve(storybookDir, '.storybook/main.ts'), 'utf8').match(/\bdefault:\s*["']([^"']+)["']/)?.[1];
+
+// Accessibility checks run each story once, with the library it's pinned to
+// (`globals: { library: 'web' }`) or else the default one, so a library that's
+// never pinned would never be checked, however many components it has.
+describe('accessibility coverage of each library', () => {
+  it('finds the default library', () => {
+    expect(libraries.map((library) => library.key)).toContain(defaultLibrary);
+  });
+
+  it.each(storyFiles.map((file) => [file.path, file] as const))('%s: has a story pinned to each library besides the default', (_path, { tags, source }) => {
+    for (const key of tags.filter((tag) => tag !== defaultLibrary)) {
+      expect(source, `add a story with \`globals: { library: '${key}' }\` so ${key} is checked for accessibility`).toMatch(
+        new RegExp(String.raw`globals:\s*\{\s*library:\s*['"]${key}['"]`),
+      );
     }
   });
 });
