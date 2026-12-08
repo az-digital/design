@@ -89,10 +89,10 @@ function AllButtons({ library, tags }: { library: unknown; tags: string[] }) {
   );
 }
 
-const allButtons: Story = {
-  tags: ['!dev', '!autodocs'],
-  render: (_args, { globals, tags }) => <AllButtons library={globals.library} tags={tags} />,
-};
+const renderAllButtons: Story['render'] = (_args, { globals, tags }) => <AllButtons library={globals.library} tags={tags} />;
 
-export const AllColorsAndSizes: Story = allButtons;
-export const WebComponentsAllColorsAndSizes: Story = { ...allButtons, globals: { library: 'web' } };
+// Write each story's tags and globals out in full: Storybook's indexer reads them
+// from the file without running it, so it can't see them through a shared object,
+// and the stories would then show in the sidebar.
+export const AllColorsAndSizes: Story = { tags: ['!dev', '!autodocs'], render: renderAllButtons };
+export const WebComponentsAllColorsAndSizes: Story = { tags: ['!dev', '!autodocs'], globals: { library: 'web' }, render: renderAllButtons };
