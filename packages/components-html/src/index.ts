@@ -8,6 +8,7 @@ export * from './IconCard';
 export * from './ImageCard';
 export * from './LinkCard';
 export * from './Nav';
+export * from './Pagination';
 export * from './QuickLinksCard';
 export * from './Tabs';
 export * from './TitleOnImageCard';

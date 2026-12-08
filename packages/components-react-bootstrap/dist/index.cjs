@@ -29,6 +29,7 @@ __export(src_exports, {
   ImageCard: () => ImageCard,
   LinkCard: () => LinkCard,
   Nav: () => Nav,
+  Pagination: () => Pagination,
   QuickLinksCard: () => QuickLinksCard,
   Tabs: () => Tabs,
   TitleOnImageCard: () => TitleOnImageCard
@@ -270,9 +271,63 @@ var Nav = (0, import_react4.forwardRef)(function Nav2(props, ref) {
   return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("ul", { ref, className: classNames(navClasses, className), children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NavItems, { items, navClasses }) });
 });
 
+// src/components/Pagination/Pagination.tsx
+var import_jsx_runtime6 = require("react/jsx-runtime");
+var WINDOW_SIZE = 9;
+function wholePages(totalPages) {
+  return Math.trunc(totalPages) || 0;
+}
+function clampPage(page, totalPages) {
+  return Math.min(Math.max(1, Math.trunc(page) || 1), Math.max(1, totalPages));
+}
+function pageWindow(current, totalPages) {
+  const count = Math.min(WINDOW_SIZE, totalPages);
+  const first = Math.min(Math.max(1, current - Math.floor((count - 1) / 2)), totalPages - count + 1);
+  const last = first + count - 1;
+  const entries = [];
+  if (first > 1) entries.push("ellipsis-start");
+  for (let page = first; page <= last; page++) entries.push(page);
+  if (last < totalPages) entries.push("ellipsis-end");
+  return entries;
+}
+function Pagination(props) {
+  const { label = "Pagination", showCaption = true, hrefTemplate, onPageChange } = props;
+  const totalPages = wholePages(props.totalPages);
+  if (totalPages <= 1) {
+    return null;
+  }
+  const current = clampPage(props.currentPage, totalPages);
+  const item = (key, page, content, ariaLabel) => {
+    const isCurrent = page === current;
+    const common = {
+      className: "page-link",
+      "aria-label": ariaLabel,
+      "aria-current": isCurrent ? "page" : void 0
+    };
+    return /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("li", { className: isCurrent ? "page-item active" : "page-item", children: hrefTemplate !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("a", { ...common, href: hrefTemplate.split("{page}").join(String(page)), children: content }) : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { ...common, type: "button", onClick: onPageChange ? () => onPageChange(page) : void 0, children: content }) }, key);
+  };
+  return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("nav", { "aria-label": label, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("ul", { className: "pagination mb-0", children: [
+      current > 1 && item("first", 1, "\xAB First", "First page"),
+      current > 1 && item("previous", current - 1, "\u2039 Prev", "Previous page"),
+      pageWindow(current, totalPages).map(
+        (entry) => typeof entry === "number" ? item(`page-${entry}`, entry, entry, `Page ${entry}`) : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("li", { className: "page-item disabled", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "page-link", children: "\u2026" }) }, entry)
+      ),
+      current < totalPages && item("next", current + 1, "Next \u203A", "Next page"),
+      current < totalPages && item("last", totalPages, "Last \xBB", "Last page")
+    ] }),
+    showCaption && /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("p", { className: "fst-italic mt-4 mb-0", children: [
+      "Page ",
+      current,
+      " of ",
+      totalPages
+    ] })
+  ] });
+}
+
 // src/components/Tabs/Tabs.tsx
 var import_react_bootstrap2 = require("react-bootstrap");
-var import_jsx_runtime6 = require("react/jsx-runtime");
+var import_jsx_runtime7 = require("react/jsx-runtime");
 function resolveActiveIndex(items, defaultActiveIndex) {
   if (defaultActiveIndex !== void 0) {
     return defaultActiveIndex;
@@ -283,7 +338,7 @@ function resolveActiveIndex(items, defaultActiveIndex) {
 function Tabs(props) {
   const { id = "tabs", items, variant = "tabs", vertical = false, fill = false, justify = false, className } = props;
   const activeIndex = resolveActiveIndex(items, props.defaultActiveIndex);
-  const nav = /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+  const nav = /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
     import_react_bootstrap2.Nav,
     {
       variant,
@@ -292,14 +347,14 @@ function Tabs(props) {
       role: "tablist",
       className: [vertical && "flex-column", vertical && "me-3", className].filter(Boolean).join(" ") || void 0,
       "aria-orientation": vertical ? "vertical" : void 0,
-      children: items.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(import_react_bootstrap2.Nav.Link, { as: "button", type: "button", eventKey: String(index), disabled: item.disabled, children: item.title }, index))
+      children: items.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_react_bootstrap2.Nav.Link, { as: "button", type: "button", eventKey: String(index), disabled: item.disabled, children: item.title }, index))
     }
   );
-  const panes = /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(import_react_bootstrap2.Tab.Content, { children: items.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(import_react_bootstrap2.Tab.Pane, { eventKey: String(index), children: item.content }, index)) });
-  return /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(import_react_bootstrap2.Tab.Container, { id, defaultActiveKey: String(activeIndex), children: vertical ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "d-flex align-items-start", children: [
+  const panes = /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_react_bootstrap2.Tab.Content, { children: items.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_react_bootstrap2.Tab.Pane, { eventKey: String(index), children: item.content }, index)) });
+  return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_react_bootstrap2.Tab.Container, { id, defaultActiveKey: String(activeIndex), children: vertical ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "d-flex align-items-start", children: [
     nav,
     panes
-  ] }) : /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
+  ] }) : /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
     nav,
     panes
   ] }) });
@@ -315,6 +370,7 @@ function Tabs(props) {
   ImageCard,
   LinkCard,
   Nav,
+  Pagination,
   QuickLinksCard,
   Tabs,
   TitleOnImageCard

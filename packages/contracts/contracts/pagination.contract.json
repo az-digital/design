@@ -1,0 +1,66 @@
+{
+  "$schema": "../contract.schema.json",
+  "id": "pagination",
+  "name": "Pagination",
+  "description": "A row of joined links for moving between the pages of a long list, with an optional \"Page 1 of 2\" caption below.",
+  "sources": [
+    "Figma \"Pager (Bootstrap)\" component: Arizona Bootstrap's stock pagination",
+    "Arizona Bootstrap latest-5.x compiled CSS (.pagination, .page-item, .page-link), the stylesheet Storybook loads; its sizes match 5.2.0's"
+  ],
+  "anatomy": {
+    "root": {
+      "description": "The pagination: its list of items and the caption below it.",
+      "parts": {
+        "item": {
+          "description": "One page link, joined to its neighbors by a shared border. Only the first and last items round their outer corners.",
+          "tokens": {
+            "padding.x": "{az.spacing.150}",
+            "padding.y": "{az.spacing.075}",
+            "font.size": {
+              "$type": "dimension",
+              "$value": { "value": 18, "unit": "px" },
+              "$description": "Page link text size, so with its padding and border an item is 42px tall."
+            },
+            "border.width": "{az.border.width.sm}",
+            "border.radius": "{az.radius.2}"
+          },
+          "states": {
+            "focus-visible": {
+              "ring.width": "{az.focus-ring.width.lg}"
+            }
+          },
+          "parts": {
+            "label": {
+              "description": "The link's text: a page number, or First, Prev, Next or Last.",
+              "states": {
+                "hover": {
+                  "color": "{az.color.fg.tinta}"
+                }
+              }
+            }
+          }
+        },
+        "current-item": {
+          "description": "The current page's item, filled Arizona Blue.",
+          "tokens": {
+            "fill": "{az.color.bg.button.blue}"
+          },
+          "parts": {
+            "label": {
+              "description": "The current page's number.",
+              "tokens": {
+                "color": "{az.color.fg.white}"
+              }
+            }
+          }
+        },
+        "caption": {
+          "description": "The optional \"Page 1 of 2\" text below the items.",
+          "tokens": {
+            "margin-top": "{az.spacing.300}"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,53 @@
-import { Meta } from '@storybook/addon-docs/blocks';
+import { Meta, Canvas, Story, Controls } from '@storybook/addon-docs/blocks';
+import { ContractAnatomy } from '../ContractAnatomy';
+import * as PaginationStories from './Pagination.stories';
 
-<Meta title="Primary/Components/Navigation/Pagination" />
+{/* `of={PaginationStories}` attaches this page to Pagination.stories.tsx's own title
+    ("Primary/Components/Navigation/Pagination"), so it replaces the autodocs page for that
+    group instead of adding a separate nested entry. */}
+<Meta of={PaginationStories} />
 
 # Pagination
+
+Pagination moves between the pages of a long list: a row of joined page links with the
+current page filled Arizona Blue, and a "Page 1 of 2" caption below. It's Arizona
+Bootstrap's `.pagination`, which is what the Figma "Pager (Bootstrap)" component specs,
+arranged like Drupal's pager. It's markup and class names with no interactive behavior of
+its own, so the React Bootstrap version is hand-rolled rather than wrapping
+`react-bootstrap`'s `Pagination`.
+
+<Canvas>
+  <Story of={PaginationStories.Default} />
+</Canvas>
+
+<Controls of={PaginationStories.Default} />
+
+## Behavior
+
+- **First and previous** — `« First` and `‹ Prev` appear only after page 1.
+- **Next and last** — `Next ›` and `Last »` appear only before the last page.
+- **Page numbers** — up to 9 numbers centered on the current page, as in Drupal's pager.
+  When the row is truncated, a disabled `…` item marks each truncated end.
+- **Current page** — its item is `.active`, and its link has `aria-current="page"`.
+- **One page or none** — when `totalPages` is 1 or less, nothing renders.
+- **Caption** — `showCaption` (on by default) adds `Page {current} of {total}` below the list.
+
+## Links or buttons
+
+With `hrefTemplate`, every item is a link, with `{page}` in the template replaced by that
+item's page number (`hrefTemplate="?page={page}"`). This is the only mode the Arizona
+Bootstrap (HTML) library has, and it defaults to `?page={page}` there.
+
+The React Bootstrap library also takes `onPageChange`. Without an `hrefTemplate`, its items
+are buttons that call `onPageChange` with the page they go to, for a list paged on the
+client. With an `hrefTemplate` and no `onPageChange`, it has no event handlers, so a React
+Server Component can render it from `@az-digital/components-react-bootstrap/Pagination`.
+
+## Anatomy
+
+The pagination's contract (`pagination.contract.json`) records its items' padding, text
+size, border and corner radius, the label's hover color, the current page's colors, and
+the space above the caption. Every value comes from Arizona Bootstrap's compiled CSS,
+which the Figma component follows.
+
+<ContractAnatomy contract="pagination" />

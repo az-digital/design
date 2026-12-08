@@ -193,11 +193,15 @@ function ring(style: CSSStyleDeclaration, cssProperty: string) {
  *   script. Either the CSS each `<part> <property>` row's hover value is drawn
  *   from, resolved inside the root (`var(--bs-btn-hover-bg)`), or `'focus-visible'`
  *   for an implementation that draws hover and keyboard focus with one rule.
+ * - `sides`: the CSS properties a `<part> <property>` row is checked on, when the
+ *   element drawn for the part has it on only some sides, such as the first of a
+ *   row of joined items, which rounds only its left corners. Every side by default.
  */
 export type ContractTarget = {
   parts: { root: HTMLElement } & Record<string, HTMLElement>;
   focus?: HTMLElement;
   hover?: Record<string, string> | 'focus-visible';
+  sides?: Record<string, string[]>;
 };
 
 // A button's hover colors: the --bs-btn-hover-* variables its :hover rule draws.
@@ -215,12 +219,16 @@ const BUTTON_HOVER: Record<string, string> = {
  * element with focus. Hover rows are read as ContractTarget's `hover` says.
  */
 export function checkContract(target: HTMLElement | ContractTarget, contract: string, options: string[] = []): string[] {
-  const { parts, focus = parts.root, hover = BUTTON_HOVER } = target instanceof HTMLElement ? { parts: { root: target } } : target;
+  const { parts, focus = parts.root, hover = BUTTON_HOVER, sides = {} } = target instanceof HTMLElement ? { parts: { root: target } } : target;
   const mismatches: string[] = [];
   const name = [contract, ...options].join(' › ');
 
   // Compares a row with the value read for each CSS property it's drawn with.
-  const compare = (row: Row, read: (cssProperty: string) => string, cssProperties = SIDES[row.property] ?? [CSS[row.property]]) => {
+  const compare = (
+    row: Row,
+    read: (cssProperty: string) => string,
+    cssProperties = sides[`${row.part} ${row.property}`] ?? SIDES[row.property] ?? [CSS[row.property]],
+  ) => {
     for (const cssProperty of cssProperties) {
       const expected = normalize(cssProperty, computed(cssProperty, expression(row)));
       const drawn = normalize(cssProperty, computed(cssProperty, read(cssProperty)));
