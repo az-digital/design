@@ -224,7 +224,7 @@ Storybook overrides its values.
    out of date if the declarations change. Once the tokens are on `main` and before
    handing the patch to Arizona Bootstrap, update the link to a `main` commit whose
    `packages/tokens/dist/tokens.scss` matches the copied declarations (check with
-   `git show <sha>:packages/tokens/dist/tokens.scss`). The installed v5.3.0
+   `git show <sha>:packages/tokens/dist/tokens.scss`). The installed v5.3.1
    entrypoint already imports this file before its variables; don't add a
    component-level import. Use its variables for the design
    tokens this PR adds or changes (`$az-color-bg-button-white-hover`, not `$gray-200`).

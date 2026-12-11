@@ -3,7 +3,7 @@ import { expect } from 'storybook/test';
 import { checkContract } from '../../contractCheck';
 
 // What the card stories share. Every card is drawn with Arizona Bootstrap
-// v5.3.0, compiled from its Sass with the patches in the repo's patches/ folder
+// v5.3.1, compiled from its Sass with the patches in the repo's patches/ folder
 // (see .storybook/arizona-bootstrap.scss). The card styles are
 // az-digital/arizona-bootstrap#2365's, released in v5.3.0, and the markup follows
 // its docs.
