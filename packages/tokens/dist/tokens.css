@@ -59,27 +59,57 @@
   --az-radius-5: 32px;
   --az-radius-pill: 800px;
   --az-font-family-sans-serif: proxima-nova, calibri, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --az-font-family-sans-serif-condensed: proxima-nova-extra-condensed, sans-serif;
-  --az-font-family-serif: "MiloSerifWeb", Georgia, Cambria, "Times New Roman", Times, serif;
+  --az-font-family-sans-serif-condensed: proxima-nova-condensed, "Arial Narrow", sans-serif;
+  --az-font-family-serif: garamond-premier-pro, "Times New Roman", Georgia, Cambria, Times, serif;
   --az-font-family-monospace: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   --az-font-weight-light: 300;
   --az-font-weight-normal: 400;
   --az-font-weight-medium: 500;
   --az-font-weight-semibold: 600;
   --az-font-weight-bold: 700;
-  --az-line-height-base: 1.5;
-  --az-line-height-sm: 1.25;
-  --az-line-height-medium: 1.2;
-  --az-font-size-root: 16px;
-  --az-font-size-sm: 14px;
-  --az-font-size-lg: 20px;
-  --az-font-size-h6: 16px;
-  --az-font-size-h5: 20px;
-  --az-font-size-h4: 24px;
-  --az-font-size-h3: 28px;
-  --az-font-size-h2: 32px;
-  --az-font-size-h1: 40px;
-  --az-font-size-button: 18px;
+  --az-line-height-base: 1.5; /** Line height, as a multiple of the font size, for body copy and any text that wraps to several lines. */
+  --az-line-height-sm: 1.25; /** Line height, as a multiple of the font size, for short text in tight spaces that rarely wraps, such as labels and captions. */
+  --az-line-height-medium: 1.2; /** Line height, as a multiple of the font size, for large text that isn't a heading level, such as display text or a statistic. */
+  --az-line-height-h1: 1.1818; /** Line height, as a multiple of the font size, for the primary page heading (H1) using Proxima Nova, at every screen width. */
+  --az-line-height-h2: 1.2105; /** Line height, as a multiple of the font size, for the secondary heading (H2) for major content sections using Proxima Nova, at every screen width. */
+  --az-line-height-h3: 1.25; /** Line height, as a multiple of the font size, for the third-level heading (H3) for subsections within content sections using Proxima Nova, at every screen width. */
+  --az-line-height-h4: 1.2857; /** Line height, as a multiple of the font size, for the fourth-level heading (H4) for nested subsections using Proxima Nova, at every screen width. */
+  --az-line-height-h5: 1.3636; /** Line height, as a multiple of the font size, for the fifth-level heading (H5) for content subdivisions within H4 sections using Proxima Nova, at every screen width. */
+  --az-line-height-h6: 1.4444; /** Line height, as a multiple of the font size, for the sixth-level heading (H6) for content subdivisions within H5 sections using Proxima Nova, at every screen width. */
+  --az-line-height-serif-h1: 1.1667; /** Line height, as a multiple of the font size, for the primary page heading (H1) using Garamond Premier Pro, at every screen width. */
+  --az-line-height-serif-h2: 1.1905; /** Line height, as a multiple of the font size, for the secondary heading (H2) for major content sections using Garamond Premier Pro, at every screen width. */
+  --az-line-height-serif-h3: 1.2222; /** Line height, as a multiple of the font size, for the third-level heading (H3) for subsections within content sections using Garamond Premier Pro, at every screen width. */
+  --az-line-height-serif-h4: 1.2667; /** Line height, as a multiple of the font size, for the fourth-level heading (H4) for nested subsections using Garamond Premier Pro, at every screen width. */
+  --az-line-height-serif-h5: 1.3333; /** Line height, as a multiple of the font size, for the fifth-level heading (H5) for content subdivisions within H4 sections using Garamond Premier Pro, at every screen width. */
+  --az-line-height-serif-h6: 1.4; /** Line height, as a multiple of the font size, for the sixth-level heading (H6) for content subdivisions within H5 sections using Garamond Premier Pro, at every screen width. */
+  --az-font-size-root: 1rem;
+  --az-font-size-sm: 0.875rem;
+  --az-font-size-lg: 1.25rem;
+  --az-font-size-h6: 1.125rem; /** Font size for the sixth-level heading (H6) for content subdivisions within H5 sections in desktop layouts using Proxima Nova. */
+  --az-font-size-h5: 1.375rem; /** Font size for the fifth-level heading (H5) for content subdivisions within H4 sections in desktop layouts using Proxima Nova. */
+  --az-font-size-h4: 1.75rem; /** Font size for the fourth-level heading (H4) for nested subsections in desktop layouts using Proxima Nova. */
+  --az-font-size-h3: 2rem; /** Font size for the third-level heading (H3) for subsections within content sections in desktop layouts using Proxima Nova. */
+  --az-font-size-h2: 2.375rem; /** Font size for the secondary heading (H2) for major content sections in desktop layouts using Proxima Nova. */
+  --az-font-size-h1: 2.75rem; /** Font size for the primary page heading (H1) for desktop layouts using Proxima Nova. */
+  --az-font-size-button: 1.125rem;
+  --az-font-size-serif-h1: 3rem; /** Font size for the primary page heading (H1) for desktop layouts using Garamond Premier Pro. */
+  --az-font-size-serif-h2: 2.625rem; /** Font size for the secondary heading (H2) for major content sections in desktop layouts using Garamond Premier Pro. */
+  --az-font-size-serif-h3: 2.25rem; /** Font size for the third-level heading (H3) for subsections within content sections in desktop layouts using Garamond Premier Pro. */
+  --az-font-size-serif-h4: 1.875rem; /** Font size for the fourth-level heading (H4) for nested subsections in desktop layouts using Garamond Premier Pro. */
+  --az-font-size-serif-h5: 1.5rem; /** Font size for the fifth-level heading (H5) for content subdivisions within H4 sections in desktop layouts using Garamond Premier Pro. */
+  --az-font-size-serif-h6: 1.25rem; /** Font size for the sixth-level heading (H6) for content subdivisions within H5 sections in desktop layouts using Garamond Premier Pro. */
+  --az-font-size-fluid-h1-min: 2.25rem; /** Font size for the primary page heading (H1) for mobile layouts using Proxima Nova. */
+  --az-font-size-fluid-h2-min: 2rem; /** Font size for the secondary heading (H2) for major content sections in mobile layouts using Proxima Nova. */
+  --az-font-size-fluid-h3-min: 1.75rem; /** Font size for the third-level heading (H3) for subsections within content sections in mobile layouts using Proxima Nova. */
+  --az-font-size-fluid-h4-min: 1.625rem; /** Font size for the fourth-level heading (H4) for nested subsections in mobile layouts using Proxima Nova. */
+  --az-font-size-fluid-h5-min: 1.375rem; /** Font size for the fifth-level heading (H5) for content subdivisions within H4 sections in mobile layouts using Proxima Nova. */
+  --az-font-size-fluid-h6-min: 1.125rem; /** Font size for the sixth-level heading (H6) for content subdivisions within H5 sections in mobile layouts using Proxima Nova. */
+  --az-font-size-fluid-serif-h1-min: 2.5rem; /** Font size for the primary page heading (H1) for mobile layouts using Garamond Premier Pro. */
+  --az-font-size-fluid-serif-h2-min: 2.25rem; /** Font size for the secondary heading (H2) for major content sections in mobile layouts using Garamond Premier Pro. */
+  --az-font-size-fluid-serif-h3-min: 2rem; /** Font size for the third-level heading (H3) for subsections within content sections in mobile layouts using Garamond Premier Pro. */
+  --az-font-size-fluid-serif-h4-min: 1.75rem; /** Font size for the fourth-level heading (H4) for nested subsections in mobile layouts using Garamond Premier Pro. */
+  --az-font-size-fluid-serif-h5-min: 1.5rem; /** Font size for the fifth-level heading (H5) for content subdivisions within H4 sections in mobile layouts using Garamond Premier Pro. */
+  --az-font-size-fluid-serif-h6-min: 1.25rem; /** Font size for the sixth-level heading (H6) for content subdivisions within H5 sections in mobile layouts using Garamond Premier Pro. */
   --az-border-width-sm: 1px;
   --az-border-width-md: 2px;
   --az-opacity-button-disabled: 0.65;
@@ -104,4 +134,74 @@
   --az-color-fg-red: var(--az-color-brand-red);
   --az-color-fg-rain: var(--az-color-brand-rain);
   --az-grid-gutter: var(--az-spacing-300); /** Space between grid columns, 12px on each side of a column. Source: current implementation (5.2.2). */
+  --az-font-size-fluid-serif-h1: clamp(var(--az-font-size-fluid-serif-h1-min), calc(2.0385rem + 1.2821vw), var(--az-font-size-serif-h1)); /** Fluid type scale: 40px at 576px wide to 48px at 1200px. */
+  --az-font-size-fluid-serif-h2: clamp(var(--az-font-size-fluid-serif-h2-min), calc(1.9038rem + 0.9615vw), var(--az-font-size-serif-h2)); /** Fluid type scale: 36px at 576px wide to 42px at 1200px. */
+  --az-font-size-fluid-serif-h3: clamp(var(--az-font-size-fluid-serif-h3-min), calc(1.7692rem + 0.641vw), var(--az-font-size-serif-h3)); /** Fluid type scale: 32px at 576px wide to 36px at 1200px. */
+  --az-font-size-fluid-serif-h4: clamp(var(--az-font-size-fluid-serif-h4-min), calc(1.6346rem + 0.3205vw), var(--az-font-size-serif-h4)); /** Fluid type scale: 28px at 576px wide to 30px at 1200px. */
+  --az-font-size-fluid-serif-h5: var(--az-font-size-serif-h5); /** Fluid type scale: the same at every width (24px). */
+  --az-font-size-fluid-serif-h6: var(--az-font-size-serif-h6); /** Fluid type scale: the same at every width (20px). */
+  --az-font-size-fluid-h1: clamp(var(--az-font-size-fluid-h1-min), calc(1.7885rem + 1.2821vw), var(--az-font-size-h1)); /** Fluid type scale: 36px at 576px wide to 44px at 1200px. */
+  --az-font-size-fluid-h2: clamp(var(--az-font-size-fluid-h2-min), calc(1.6538rem + 0.9615vw), var(--az-font-size-h2)); /** Fluid type scale: 32px at 576px wide to 38px at 1200px. */
+  --az-font-size-fluid-h3: clamp(var(--az-font-size-fluid-h3-min), calc(1.5192rem + 0.641vw), var(--az-font-size-h3)); /** Fluid type scale: 28px at 576px wide to 32px at 1200px. */
+  --az-font-size-fluid-h4: clamp(var(--az-font-size-fluid-h4-min), calc(1.5096rem + 0.3205vw), var(--az-font-size-h4)); /** Fluid type scale: 26px at 576px wide to 28px at 1200px. */
+  --az-font-size-fluid-h5: var(--az-font-size-h5); /** Fluid type scale: the same at every width (22px). */
+  --az-font-size-fluid-h6: var(--az-font-size-h6); /** Fluid type scale: the same at every width (18px). */
+}
+
+/*
+ * The fluid type scale again, on every [data-bs-theme] element, so it follows a
+ * theme that overrides the mobile (*-min) or desktop token: from the mobile value
+ * at 576px wide to the desktop value at 1200px.
+ */
+@supports (width: calc(1px * progress(1, 0, 2))) {
+  :root,
+  [data-bs-theme] {
+    --az-font-size-fluid-serif-h1: calc(var(--az-font-size-fluid-serif-h1-min) + (var(--az-font-size-serif-h1) - var(--az-font-size-fluid-serif-h1-min)) * clamp(0, progress(100vw, var(--az-breakpoint-sm), var(--az-breakpoint-xl)), 1));
+    --az-font-size-fluid-serif-h2: calc(var(--az-font-size-fluid-serif-h2-min) + (var(--az-font-size-serif-h2) - var(--az-font-size-fluid-serif-h2-min)) * clamp(0, progress(100vw, var(--az-breakpoint-sm), var(--az-breakpoint-xl)), 1));
+    --az-font-size-fluid-serif-h3: calc(var(--az-font-size-fluid-serif-h3-min) + (var(--az-font-size-serif-h3) - var(--az-font-size-fluid-serif-h3-min)) * clamp(0, progress(100vw, var(--az-breakpoint-sm), var(--az-breakpoint-xl)), 1));
+    --az-font-size-fluid-serif-h4: calc(var(--az-font-size-fluid-serif-h4-min) + (var(--az-font-size-serif-h4) - var(--az-font-size-fluid-serif-h4-min)) * clamp(0, progress(100vw, var(--az-breakpoint-sm), var(--az-breakpoint-xl)), 1));
+    --az-font-size-fluid-serif-h5: calc(var(--az-font-size-fluid-serif-h5-min) + (var(--az-font-size-serif-h5) - var(--az-font-size-fluid-serif-h5-min)) * clamp(0, progress(100vw, var(--az-breakpoint-sm), var(--az-breakpoint-xl)), 1));
+    --az-font-size-fluid-serif-h6: calc(var(--az-font-size-fluid-serif-h6-min) + (var(--az-font-size-serif-h6) - var(--az-font-size-fluid-serif-h6-min)) * clamp(0, progress(100vw, var(--az-breakpoint-sm), var(--az-breakpoint-xl)), 1));
+    --az-font-size-fluid-h1: calc(var(--az-font-size-fluid-h1-min) + (var(--az-font-size-h1) - var(--az-font-size-fluid-h1-min)) * clamp(0, progress(100vw, var(--az-breakpoint-sm), var(--az-breakpoint-xl)), 1));
+    --az-font-size-fluid-h2: calc(var(--az-font-size-fluid-h2-min) + (var(--az-font-size-h2) - var(--az-font-size-fluid-h2-min)) * clamp(0, progress(100vw, var(--az-breakpoint-sm), var(--az-breakpoint-xl)), 1));
+    --az-font-size-fluid-h3: calc(var(--az-font-size-fluid-h3-min) + (var(--az-font-size-h3) - var(--az-font-size-fluid-h3-min)) * clamp(0, progress(100vw, var(--az-breakpoint-sm), var(--az-breakpoint-xl)), 1));
+    --az-font-size-fluid-h4: calc(var(--az-font-size-fluid-h4-min) + (var(--az-font-size-h4) - var(--az-font-size-fluid-h4-min)) * clamp(0, progress(100vw, var(--az-breakpoint-sm), var(--az-breakpoint-xl)), 1));
+    --az-font-size-fluid-h5: calc(var(--az-font-size-fluid-h5-min) + (var(--az-font-size-h5) - var(--az-font-size-fluid-h5-min)) * clamp(0, progress(100vw, var(--az-breakpoint-sm), var(--az-breakpoint-xl)), 1));
+    --az-font-size-fluid-h6: calc(var(--az-font-size-fluid-h6-min) + (var(--az-font-size-h6) - var(--az-font-size-fluid-h6-min)) * clamp(0, progress(100vw, var(--az-breakpoint-sm), var(--az-breakpoint-xl)), 1));
+  }
+}
+
+/* Without progress(), a nested theme gets its mobile value, then its desktop value from 1200px. */
+@supports not (width: calc(1px * progress(1, 0, 2))) {
+  [data-bs-theme]:not(:root) {
+    --az-font-size-fluid-serif-h1: var(--az-font-size-fluid-serif-h1-min);
+    --az-font-size-fluid-serif-h2: var(--az-font-size-fluid-serif-h2-min);
+    --az-font-size-fluid-serif-h3: var(--az-font-size-fluid-serif-h3-min);
+    --az-font-size-fluid-serif-h4: var(--az-font-size-fluid-serif-h4-min);
+    --az-font-size-fluid-serif-h5: var(--az-font-size-fluid-serif-h5-min);
+    --az-font-size-fluid-serif-h6: var(--az-font-size-fluid-serif-h6-min);
+    --az-font-size-fluid-h1: var(--az-font-size-fluid-h1-min);
+    --az-font-size-fluid-h2: var(--az-font-size-fluid-h2-min);
+    --az-font-size-fluid-h3: var(--az-font-size-fluid-h3-min);
+    --az-font-size-fluid-h4: var(--az-font-size-fluid-h4-min);
+    --az-font-size-fluid-h5: var(--az-font-size-fluid-h5-min);
+    --az-font-size-fluid-h6: var(--az-font-size-fluid-h6-min);
+  }
+
+  @media (min-width: 1200px) {
+    [data-bs-theme]:not(:root) {
+      --az-font-size-fluid-serif-h1: var(--az-font-size-serif-h1);
+      --az-font-size-fluid-serif-h2: var(--az-font-size-serif-h2);
+      --az-font-size-fluid-serif-h3: var(--az-font-size-serif-h3);
+      --az-font-size-fluid-serif-h4: var(--az-font-size-serif-h4);
+      --az-font-size-fluid-serif-h5: var(--az-font-size-serif-h5);
+      --az-font-size-fluid-serif-h6: var(--az-font-size-serif-h6);
+      --az-font-size-fluid-h1: var(--az-font-size-h1);
+      --az-font-size-fluid-h2: var(--az-font-size-h2);
+      --az-font-size-fluid-h3: var(--az-font-size-h3);
+      --az-font-size-fluid-h4: var(--az-font-size-h4);
+      --az-font-size-fluid-h5: var(--az-font-size-h5);
+      --az-font-size-fluid-h6: var(--az-font-size-h6);
+    }
+  }
 }

@@ -1,0 +1,166 @@
+diff --git a/node_modules/arizona-bootstrap/scss/_design-tokens.scss b/node_modules/arizona-bootstrap/scss/_design-tokens.scss
+index 7c8f3ad..0c1cba0 100644
+--- a/node_modules/arizona-bootstrap/scss/_design-tokens.scss
++++ b/node_modules/arizona-bootstrap/scss/_design-tokens.scss
+@@ -2,8 +2,8 @@
+ // Source: https://github.com/az-digital/design/blob/31adbb967cf79ca0b34f4701559e312dd8b30b74/packages/tokens/dist/tokens.scss
+ 
+ // fusv-disable
+-$az-color-brand-red: #ab0520;
+-$az-color-brand-blue: #0c234b;
++$az-color-brand-red: #ab0520; // Arizona Red, primary color 1.
++$az-color-brand-blue: #0c234b; // Arizona Blue, primary color 2.
+ $az-color-brand-tinta: #03132e;
+ $az-color-brand-azurite: #1e5288;
+ $az-color-brand-arroyo-blue: #106ab1;
+@@ -16,4 +16,137 @@ $az-color-brand-brick: #85372b;
+ $az-color-brand-cloud: #e5eff7;
+ $az-color-brand-caliche: #f2efea;
+ $az-color-brand-white: #ffffff;
++$az-color-brand-black: #000000;
++$az-color-brand-gray-100: #f8f9fa;
++$az-color-brand-gray-200: #e9ecef;
++$az-color-brand-gray-300: #dee2e6;
++$az-color-brand-gray-400: #ced4da;
++$az-color-brand-gray-500: #adb5bd;
++$az-color-brand-gray-600: #6c757d;
++$az-color-brand-gray-700: #495057;
++$az-color-brand-gray-800: #343a40;
++$az-color-brand-gray-900: #212529;
++$az-color-bg-button-blue-active: #3d4f6f;
++$az-color-bg-button-rain-hover: #65c0db;
++$az-color-bg-button-rain-active: #9ad8ef;
++$az-breakpoint-sm: 576px; // Minimum viewport width for the small breakpoint.
++$az-breakpoint-md: 768px; // Minimum viewport width for the medium breakpoint.
++$az-breakpoint-lg: 992px; // Minimum viewport width for the large breakpoint.
++$az-breakpoint-xl: 1200px; // Minimum viewport width for the extra large breakpoint.
++$az-breakpoint-xxl: 1400px; // Minimum viewport width for the extra extra large breakpoint.
++$az-spacing-0: 0px;
++$az-spacing-100: 8px;
++$az-spacing-150: 12px;
++$az-spacing-200: 16px;
++$az-spacing-250: 20px;
++$az-spacing-300: 24px;
++$az-spacing-400: 32px;
++$az-spacing-500: 40px;
++$az-spacing-600: 48px;
++$az-spacing-800: 64px;
++$az-spacing-1000: 80px;
++$az-spacing-025: 2px;
++$az-spacing-050: 4px;
++$az-spacing-075: 6px;
++$az-container-max-width-sm: 540px; // Maximum container width from the sm breakpoint. Source: current implementation (5.2.2).
++$az-container-max-width-md: 720px; // Maximum container width from the md breakpoint. Source: current implementation (5.2.2).
++$az-container-max-width-lg: 960px; // Maximum container width from the lg breakpoint. Source: current implementation (5.2.2).
++$az-container-max-width-xl: 1140px; // Maximum container width from the xl breakpoint. Source: current implementation (5.2.2).
++$az-container-max-width-xxl: 1320px; // Maximum container width from the xxl breakpoint. Source: current implementation (5.2.2).
++$az-grid-columns: 12; // Number of columns in the shared page grid. Source: current implementation (5.2.2).
++$az-radius-0: 0px;
++$az-radius-1: 4px;
++$az-radius-2: 6px;
++$az-radius-3: 8px;
++$az-radius-4: 16px;
++$az-radius-5: 32px;
++$az-radius-pill: 800px;
++$az-font-family-sans-serif: proxima-nova, calibri, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
++$az-font-family-sans-serif-condensed: proxima-nova-condensed, "Arial Narrow", sans-serif;
++$az-font-family-serif: garamond-premier-pro, "Times New Roman", Georgia, Cambria, Times, serif;
++$az-font-family-monospace: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
++$az-font-weight-light: 300;
++$az-font-weight-normal: 400;
++$az-font-weight-medium: 500;
++$az-font-weight-semibold: 600;
++$az-font-weight-bold: 700;
++$az-line-height-base: 1.5; // Line height, as a multiple of the font size, for body copy and any text that wraps to several lines.
++$az-line-height-sm: 1.25; // Line height, as a multiple of the font size, for short text in tight spaces that rarely wraps, such as labels and captions.
++$az-line-height-medium: 1.2; // Line height, as a multiple of the font size, for large text that isn't a heading level, such as display text or a statistic.
++$az-line-height-h1: 1.1818; // Line height, as a multiple of the font size, for the primary page heading (H1) using Proxima Nova, at every screen width.
++$az-line-height-h2: 1.2105; // Line height, as a multiple of the font size, for the secondary heading (H2) for major content sections using Proxima Nova, at every screen width.
++$az-line-height-h3: 1.25; // Line height, as a multiple of the font size, for the third-level heading (H3) for subsections within content sections using Proxima Nova, at every screen width.
++$az-line-height-h4: 1.2857; // Line height, as a multiple of the font size, for the fourth-level heading (H4) for nested subsections using Proxima Nova, at every screen width.
++$az-line-height-h5: 1.3636; // Line height, as a multiple of the font size, for the fifth-level heading (H5) for content subdivisions within H4 sections using Proxima Nova, at every screen width.
++$az-line-height-h6: 1.4444; // Line height, as a multiple of the font size, for the sixth-level heading (H6) for content subdivisions within H5 sections using Proxima Nova, at every screen width.
++$az-line-height-serif-h1: 1.1667; // Line height, as a multiple of the font size, for the primary page heading (H1) using Garamond Premier Pro, at every screen width.
++$az-line-height-serif-h2: 1.1905; // Line height, as a multiple of the font size, for the secondary heading (H2) for major content sections using Garamond Premier Pro, at every screen width.
++$az-line-height-serif-h3: 1.2222; // Line height, as a multiple of the font size, for the third-level heading (H3) for subsections within content sections using Garamond Premier Pro, at every screen width.
++$az-line-height-serif-h4: 1.2667; // Line height, as a multiple of the font size, for the fourth-level heading (H4) for nested subsections using Garamond Premier Pro, at every screen width.
++$az-line-height-serif-h5: 1.3333; // Line height, as a multiple of the font size, for the fifth-level heading (H5) for content subdivisions within H4 sections using Garamond Premier Pro, at every screen width.
++$az-line-height-serif-h6: 1.4; // Line height, as a multiple of the font size, for the sixth-level heading (H6) for content subdivisions within H5 sections using Garamond Premier Pro, at every screen width.
++$az-font-size-root: 1rem;
++$az-font-size-sm: 0.875rem;
++$az-font-size-lg: 1.25rem;
++$az-font-size-h6: 1.125rem; // Font size for the sixth-level heading (H6) for content subdivisions within H5 sections in desktop layouts using Proxima Nova.
++$az-font-size-h5: 1.375rem; // Font size for the fifth-level heading (H5) for content subdivisions within H4 sections in desktop layouts using Proxima Nova.
++$az-font-size-h4: 1.75rem; // Font size for the fourth-level heading (H4) for nested subsections in desktop layouts using Proxima Nova.
++$az-font-size-h3: 2rem; // Font size for the third-level heading (H3) for subsections within content sections in desktop layouts using Proxima Nova.
++$az-font-size-h2: 2.375rem; // Font size for the secondary heading (H2) for major content sections in desktop layouts using Proxima Nova.
++$az-font-size-h1: 2.75rem; // Font size for the primary page heading (H1) for desktop layouts using Proxima Nova.
++$az-font-size-button: 1.125rem;
++$az-font-size-serif-h1: 3rem; // Font size for the primary page heading (H1) for desktop layouts using Garamond Premier Pro.
++$az-font-size-serif-h2: 2.625rem; // Font size for the secondary heading (H2) for major content sections in desktop layouts using Garamond Premier Pro.
++$az-font-size-serif-h3: 2.25rem; // Font size for the third-level heading (H3) for subsections within content sections in desktop layouts using Garamond Premier Pro.
++$az-font-size-serif-h4: 1.875rem; // Font size for the fourth-level heading (H4) for nested subsections in desktop layouts using Garamond Premier Pro.
++$az-font-size-serif-h5: 1.5rem; // Font size for the fifth-level heading (H5) for content subdivisions within H4 sections in desktop layouts using Garamond Premier Pro.
++$az-font-size-serif-h6: 1.25rem; // Font size for the sixth-level heading (H6) for content subdivisions within H5 sections in desktop layouts using Garamond Premier Pro.
++$az-font-size-fluid-h1-min: 2.25rem; // Font size for the primary page heading (H1) for mobile layouts using Proxima Nova.
++$az-font-size-fluid-h2-min: 2rem; // Font size for the secondary heading (H2) for major content sections in mobile layouts using Proxima Nova.
++$az-font-size-fluid-h3-min: 1.75rem; // Font size for the third-level heading (H3) for subsections within content sections in mobile layouts using Proxima Nova.
++$az-font-size-fluid-h4-min: 1.625rem; // Font size for the fourth-level heading (H4) for nested subsections in mobile layouts using Proxima Nova.
++$az-font-size-fluid-h5-min: 1.375rem; // Font size for the fifth-level heading (H5) for content subdivisions within H4 sections in mobile layouts using Proxima Nova.
++$az-font-size-fluid-h6-min: 1.125rem; // Font size for the sixth-level heading (H6) for content subdivisions within H5 sections in mobile layouts using Proxima Nova.
++$az-font-size-fluid-serif-h1-min: 2.5rem; // Font size for the primary page heading (H1) for mobile layouts using Garamond Premier Pro.
++$az-font-size-fluid-serif-h2-min: 2.25rem; // Font size for the secondary heading (H2) for major content sections in mobile layouts using Garamond Premier Pro.
++$az-font-size-fluid-serif-h3-min: 2rem; // Font size for the third-level heading (H3) for subsections within content sections in mobile layouts using Garamond Premier Pro.
++$az-font-size-fluid-serif-h4-min: 1.75rem; // Font size for the fourth-level heading (H4) for nested subsections in mobile layouts using Garamond Premier Pro.
++$az-font-size-fluid-serif-h5-min: 1.5rem; // Font size for the fifth-level heading (H5) for content subdivisions within H4 sections in mobile layouts using Garamond Premier Pro.
++$az-font-size-fluid-serif-h6-min: 1.25rem; // Font size for the sixth-level heading (H6) for content subdivisions within H5 sections in mobile layouts using Garamond Premier Pro.
++$az-border-width-sm: 1px;
++$az-border-width-md: 2px;
++$az-opacity-button-disabled: 0.65;
++$az-focus-ring-width-sm: 1px;
++$az-focus-ring-width-md: 2px; // Width of the keyboard focus ring, everywhere one is drawn, such as links and buttons.
++$az-focus-ring-width-lg: 4px;
++$az-color-bg-card-cloud: $az-color-brand-cloud; // Card fill.
++$az-color-bg-card-cloud-hover: $az-color-brand-blue; // Clickable card fill on hover and with keyboard focus.
++$az-color-bg-card-cloud-active: $az-color-brand-blue; // Clickable card fill while pressed.
++$az-color-bg-button-red: $az-color-brand-red;
++$az-color-bg-button-red-hover: $az-color-brand-sonoran-red;
++$az-color-bg-button-red-active: $az-color-brand-red;
++$az-color-bg-button-blue: $az-color-brand-blue;
++$az-color-bg-button-blue-hover: $az-color-brand-azurite;
++$az-color-bg-button-rain: $az-color-brand-rain;
++$az-color-bg-button-white: $az-color-brand-white;
++$az-color-bg-button-white-hover: $az-color-brand-gray-200;
++$az-color-bg-button-white-active: $az-color-brand-gray-100;
++$az-color-fg-white: $az-color-brand-white;
++$az-color-fg-blue: $az-color-brand-blue;
++$az-color-fg-tinta: $az-color-brand-tinta;
++$az-color-fg-red: $az-color-brand-red;
++$az-color-fg-rain: $az-color-brand-rain;
++$az-grid-gutter: $az-spacing-300; // Space between grid columns, 12px on each side of a column. Source: current implementation (5.2.2).
++$az-font-size-fluid-serif-h1: var(--az-font-size-fluid-serif-h1); // Fluid type scale: 40px at 576px wide to 48px at 1200px.
++$az-font-size-fluid-serif-h2: var(--az-font-size-fluid-serif-h2); // Fluid type scale: 36px at 576px wide to 42px at 1200px.
++$az-font-size-fluid-serif-h3: var(--az-font-size-fluid-serif-h3); // Fluid type scale: 32px at 576px wide to 36px at 1200px.
++$az-font-size-fluid-serif-h4: var(--az-font-size-fluid-serif-h4); // Fluid type scale: 28px at 576px wide to 30px at 1200px.
++$az-font-size-fluid-serif-h5: var(--az-font-size-fluid-serif-h5); // Fluid type scale: the same at every width (24px).
++$az-font-size-fluid-serif-h6: var(--az-font-size-fluid-serif-h6); // Fluid type scale: the same at every width (20px).
++$az-font-size-fluid-h1: var(--az-font-size-fluid-h1); // Fluid type scale: 36px at 576px wide to 44px at 1200px.
++$az-font-size-fluid-h2: var(--az-font-size-fluid-h2); // Fluid type scale: 32px at 576px wide to 38px at 1200px.
++$az-font-size-fluid-h3: var(--az-font-size-fluid-h3); // Fluid type scale: 28px at 576px wide to 32px at 1200px.
++$az-font-size-fluid-h4: var(--az-font-size-fluid-h4); // Fluid type scale: 26px at 576px wide to 28px at 1200px.
++$az-font-size-fluid-h5: var(--az-font-size-fluid-h5); // Fluid type scale: the same at every width (22px).
++$az-font-size-fluid-h6: var(--az-font-size-fluid-h6); // Fluid type scale: the same at every width (18px).
+ // fusv-enable
+diff --git a/node_modules/arizona-bootstrap/scss/override/_variables.scss b/node_modules/arizona-bootstrap/scss/override/_variables.scss
+index 7686f19..62bb614 100644
+--- a/node_modules/arizona-bootstrap/scss/override/_variables.scss
++++ b/node_modules/arizona-bootstrap/scss/override/_variables.scss
+@@ -34,7 +34,7 @@ $enable-dark-mode: false !default;
+ * > FONTS
+ */
+ $font-size-base: 1.125rem !default;
+-$line-height-base: 1.5556 !default; // 28px at $font-size-base (18px)
++$line-height-base: $az-line-height-base !default; // 27px at $font-size-base (18px)
+ $link-color: $red !default;
+ // fusv-disable
+ $link-hover-color: $sonoran-red !default;

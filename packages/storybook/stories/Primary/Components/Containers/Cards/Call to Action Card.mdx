@@ -14,7 +14,7 @@ link covers it, so pressing anywhere on the card does what the button does.
 
 <Controls of={CallToActionCardStories.Default} />
 
-The card above is Arizona Bootstrap v5.3.0.
+The card above is Arizona Bootstrap v5.3.1.
 
 The button has Arizona Bootstrap's `.stretched-link` class, which stretches its link over the whole card. Arizona Bootstrap gives a Cloud card its title and text colors only with `.hover`, which this card doesn't use, so it sets them with `.text-azurite` on its title and `.text-tinta` on its text, and `.mt-3` puts the button 32px below the text.
 
@@ -39,7 +39,7 @@ The button has Arizona Bootstrap's `.stretched-link` class, which stretches its 
   instead.
 - **Title:** 22px Bold, on a 30px line, in
   <Token data={getTokenData('az.color.brand.azurite')} />. 8px below the title's line.
-- **Text:** 18px Regular, on a 28px line, in
+- **Text:** 18px Regular, with a line height of <Token data={getTokenData('az.line-height.base')} /> (27px), in
   <Token data={getTokenData('az.color.brand.tinta')} />.
 - **Shape and padding:** 16px corners, and 24px between the card's edges and its content.
 - **No hover colors on the card:** the card keeps its fill. The button reacts to hover

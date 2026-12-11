@@ -221,8 +221,11 @@ export function checkContract(target: HTMLElement | ContractTarget, contract: st
 
   // Compares a row with the value read for each CSS property it's drawn with.
   const compare = (row: Row, read: (cssProperty: string) => string, cssProperties = SIDES[row.property] ?? [CSS[row.property]]) => {
+    // A line height is a ratio of the part's own font size, so it's resolved inside
+    // the part: 1.3333 on an 18px label is 24px.
+    const scope = row.property === 'line-height' ? parts[row.part] : undefined;
     for (const cssProperty of cssProperties) {
-      const expected = normalize(cssProperty, computed(cssProperty, expression(row)));
+      const expected = normalize(cssProperty, computed(cssProperty, expression(row), scope));
       const drawn = normalize(cssProperty, computed(cssProperty, read(cssProperty)));
       if (!same(expected, drawn)) {
         const where = [row.part, row.condition].filter(Boolean).join(' › ');

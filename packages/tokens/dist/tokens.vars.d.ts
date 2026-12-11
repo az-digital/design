@@ -118,7 +118,21 @@ export const az: {
   "lineHeight": {
     "base": string,
     "sm": string,
-    "medium": string
+    "medium": string,
+    "h1": string,
+    "h2": string,
+    "h3": string,
+    "h4": string,
+    "h5": string,
+    "h6": string,
+    "serif": {
+      "h1": string,
+      "h2": string,
+      "h3": string,
+      "h4": string,
+      "h5": string,
+      "h6": string
+    }
   },
   "fontSize": {
     "root": string,
@@ -130,7 +144,43 @@ export const az: {
     "h3": string,
     "h2": string,
     "h1": string,
-    "button": string
+    "button": string,
+    "serif": {
+      "h1": string,
+      "h2": string,
+      "h3": string,
+      "h4": string,
+      "h5": string,
+      "h6": string
+    },
+    "fluid": {
+      "h1Min": string,
+      "h2Min": string,
+      "h3Min": string,
+      "h4Min": string,
+      "h5Min": string,
+      "h6Min": string,
+      "serif": {
+        "h1Min": string,
+        "h2Min": string,
+        "h3Min": string,
+        "h4Min": string,
+        "h5Min": string,
+        "h6Min": string,
+        "h1": string,
+        "h2": string,
+        "h3": string,
+        "h4": string,
+        "h5": string,
+        "h6": string
+      },
+      "h1": string,
+      "h2": string,
+      "h3": string,
+      "h4": string,
+      "h5": string,
+      "h6": string
+    }
   },
   "border": {
     "width": {

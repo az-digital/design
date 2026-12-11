@@ -118,7 +118,21 @@ export const az = {
   "lineHeight": {
     "base": "var(--az-line-height-base)",
     "sm": "var(--az-line-height-sm)",
-    "medium": "var(--az-line-height-medium)"
+    "medium": "var(--az-line-height-medium)",
+    "h1": "var(--az-line-height-h1)",
+    "h2": "var(--az-line-height-h2)",
+    "h3": "var(--az-line-height-h3)",
+    "h4": "var(--az-line-height-h4)",
+    "h5": "var(--az-line-height-h5)",
+    "h6": "var(--az-line-height-h6)",
+    "serif": {
+      "h1": "var(--az-line-height-serif-h1)",
+      "h2": "var(--az-line-height-serif-h2)",
+      "h3": "var(--az-line-height-serif-h3)",
+      "h4": "var(--az-line-height-serif-h4)",
+      "h5": "var(--az-line-height-serif-h5)",
+      "h6": "var(--az-line-height-serif-h6)"
+    }
   },
   "fontSize": {
     "root": "var(--az-font-size-root)",
@@ -130,7 +144,43 @@ export const az = {
     "h3": "var(--az-font-size-h3)",
     "h2": "var(--az-font-size-h2)",
     "h1": "var(--az-font-size-h1)",
-    "button": "var(--az-font-size-button)"
+    "button": "var(--az-font-size-button)",
+    "serif": {
+      "h1": "var(--az-font-size-serif-h1)",
+      "h2": "var(--az-font-size-serif-h2)",
+      "h3": "var(--az-font-size-serif-h3)",
+      "h4": "var(--az-font-size-serif-h4)",
+      "h5": "var(--az-font-size-serif-h5)",
+      "h6": "var(--az-font-size-serif-h6)"
+    },
+    "fluid": {
+      "h1Min": "var(--az-font-size-fluid-h1-min)",
+      "h2Min": "var(--az-font-size-fluid-h2-min)",
+      "h3Min": "var(--az-font-size-fluid-h3-min)",
+      "h4Min": "var(--az-font-size-fluid-h4-min)",
+      "h5Min": "var(--az-font-size-fluid-h5-min)",
+      "h6Min": "var(--az-font-size-fluid-h6-min)",
+      "serif": {
+        "h1Min": "var(--az-font-size-fluid-serif-h1-min)",
+        "h2Min": "var(--az-font-size-fluid-serif-h2-min)",
+        "h3Min": "var(--az-font-size-fluid-serif-h3-min)",
+        "h4Min": "var(--az-font-size-fluid-serif-h4-min)",
+        "h5Min": "var(--az-font-size-fluid-serif-h5-min)",
+        "h6Min": "var(--az-font-size-fluid-serif-h6-min)",
+        "h1": "var(--az-font-size-fluid-serif-h1)",
+        "h2": "var(--az-font-size-fluid-serif-h2)",
+        "h3": "var(--az-font-size-fluid-serif-h3)",
+        "h4": "var(--az-font-size-fluid-serif-h4)",
+        "h5": "var(--az-font-size-fluid-serif-h5)",
+        "h6": "var(--az-font-size-fluid-serif-h6)"
+      },
+      "h1": "var(--az-font-size-fluid-h1)",
+      "h2": "var(--az-font-size-fluid-h2)",
+      "h3": "var(--az-font-size-fluid-h3)",
+      "h4": "var(--az-font-size-fluid-h4)",
+      "h5": "var(--az-font-size-fluid-h5)",
+      "h6": "var(--az-font-size-fluid-h6)"
+    }
   },
   "border": {
     "width": {

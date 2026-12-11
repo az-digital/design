@@ -164,13 +164,13 @@ Unreleased work on `main` and pull requests is only on the [review site](https:/
 
 ### Patching Arizona Bootstrap
 
-Storybook styles its components with Arizona Bootstrap compiled from its own Sass source, installed from GitHub at a release's tag, now `v5.3.0` (`packages/storybook/.storybook/arizona-bootstrap.scss`). Nothing in this repo overrides Arizona Bootstrap's values or adds CSS rules to it. When a contract needs Arizona Bootstrap to change, the change is a patch to its source that its maintainers can apply as a pull request.
+Storybook styles its components with Arizona Bootstrap compiled from its own Sass source, installed from GitHub at a release's tag, now `v5.3.1` (`packages/storybook/.storybook/arizona-bootstrap.scss`). Nothing in this repo overrides Arizona Bootstrap's values or adds CSS rules to it. When a contract needs Arizona Bootstrap to change, the change is a patch to its source that its maintainers can apply as a pull request.
 
 [patch-package](https://github.com/ds300/patch-package) keeps each patch in `patches/arizona-bootstrap+<version>+<number>+<name>.patch`, one per change, and the root `postinstall` script applies them in order on every `npm install`. `<version>` is the version in Arizona Bootstrap's `package.json`: the release the patch was made against.
 
 To make a patch:
 
-1. Run `npm run build:tokens`. If the Arizona Bootstrap version being patched still uses a copied `node_modules/arizona-bootstrap/scss/_design-tokens.scss` (the package integration is proposed in [az-digital/arizona-bootstrap#2443](https://github.com/az-digital/arizona-bootstrap/pull/2443)), refresh its declarations from `packages/tokens/dist/tokens.scss`. Preserve the file's header and `// fusv-disable`/`// fusv-enable` guards. Leave the existing `Source:` link unchanged during development; it will be out of date if the declarations change. Once the tokens are on `main` and before handing the patch to Arizona Bootstrap, update the link to a `main` commit whose `packages/tokens/dist/tokens.scss` matches the copied declarations (check with `git show <sha>:packages/tokens/dist/tokens.scss`). The installed v5.3.0 entrypoint already imports this file before its variables, so don't add a component-level import. Use its variables for the design tokens the pull request adds or changes (`$az-color-bg-button-white-hover`, not `$gray-200`), and Arizona Bootstrap's own variable only for a value that has no token.
+1. Run `npm run build:tokens`. If the Arizona Bootstrap version being patched still uses a copied `node_modules/arizona-bootstrap/scss/_design-tokens.scss` (the package integration is proposed in [az-digital/arizona-bootstrap#2443](https://github.com/az-digital/arizona-bootstrap/pull/2443)), refresh its declarations from `packages/tokens/dist/tokens.scss`. Preserve the file's header and `// fusv-disable`/`// fusv-enable` guards. Leave the existing `Source:` link unchanged during development; it will be out of date if the declarations change. Once the tokens are on `main` and before handing the patch to Arizona Bootstrap, update the link to a `main` commit whose `packages/tokens/dist/tokens.scss` matches the copied declarations (check with `git show <sha>:packages/tokens/dist/tokens.scss`). The installed v5.3.1 entrypoint already imports this file before its variables, so don't add a component-level import. Use its variables for the design tokens the pull request adds or changes (`$az-color-bg-button-white-hover`, not `$gray-200`), and Arizona Bootstrap's own variable only for a value that has no token.
 2. From the repo root, run `npx patch-package arizona-bootstrap --append <name>`, where `<name>` says what the change is, such as `white-buttons-hover-and-active`. To change the newest patch instead, run `npx patch-package arizona-bootstrap` without `--append`.
 3. Restart Storybook and check the component.
 4. Commit the patch with the contract change it supports. In the pull request, say which Arizona Bootstrap issue or pull request it's for.
@@ -178,7 +178,7 @@ To make a patch:
 Each patch is a diff of Arizona Bootstrap's own files, so a maintainer applies it to a branch from that release with:
 
 ```bash
-git apply -p3 arizona-bootstrap+5.3.0+001+white-buttons-hover-and-active.patch
+git apply -p3 arizona-bootstrap+5.3.1+001+white-buttons-hover-and-active.patch
 ```
 
 Once an Arizona Bootstrap release includes a change, point `packages/storybook/package.json` at that release's tag, run `npm install`, and delete the patch. `npm install` fails if a patch no longer applies to the new release: redo the change on the new source and make the patch again, with the new version in its name.

@@ -47,12 +47,9 @@
                       "$description": "Small button label text size."
                     },
                     "line-height": {
-                      "$type": "dimension",
-                      "$value": {
-                        "value": 19,
-                        "unit": "px"
-                      },
-                      "$description": "Small button label line height."
+                      "$type": "number",
+                      "$value": 1.1875,
+                      "$description": "Small button label line height, as a multiple of its text size (19px at 16px)."
                     }
                   }
                 }
@@ -94,12 +91,9 @@
                       "$description": "Large button label text size."
                     },
                     "line-height": {
-                      "$type": "dimension",
-                      "$value": {
-                        "value": 27,
-                        "unit": "px"
-                      },
-                      "$description": "Large button label line height."
+                      "$type": "number",
+                      "$value": 1.2273,
+                      "$description": "Large button label line height, as a multiple of its text size (27px at 22px)."
                     },
                     "letter-spacing": {
                       "$type": "dimension",
@@ -621,12 +615,9 @@
               "$description": "Button label text size."
             },
             "line-height": {
-              "$type": "dimension",
-              "$value": {
-                "value": 24,
-                "unit": "px"
-              },
-              "$description": "Button label line height."
+              "$type": "number",
+              "$value": 1.3333,
+              "$description": "Button label line height, as a multiple of its text size (24px at 18px)."
             },
             "letter-spacing": {
               "$type": "dimension",

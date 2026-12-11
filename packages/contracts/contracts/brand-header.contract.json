@@ -171,12 +171,9 @@
                   "$description": "Header button label text size (\"Search\", \"Menu\")."
                 },
                 "line-height": {
-                  "$type": "dimension",
-                  "$value": {
-                    "value": 10,
-                    "unit": "px"
-                  },
-                  "$description": "Header button label line height."
+                  "$type": "number",
+                  "$value": 1,
+                  "$description": "Header button label line height, as a multiple of its text size (10px at 10px)."
                 }
               }
             }
