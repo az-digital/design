@@ -1944,6 +1944,375 @@
     "token": "az.spacing.150"
   },
   {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "bar",
+    "kind": "default",
+    "condition": null,
+    "property": "fill",
+    "token": "az.color.brand.blue"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "bar",
+    "kind": "default",
+    "condition": null,
+    "property": "divider.color",
+    "token": "az.color.brand.red"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "bar",
+    "kind": "default",
+    "condition": null,
+    "property": "divider.width",
+    "token": null,
+    "type": "dimension",
+    "value": "3px",
+    "description": "Thickness of the red rule at the bottom of the closed site bar."
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "bar",
+    "kind": "default",
+    "condition": null,
+    "property": "height.min",
+    "token": null,
+    "type": "dimension",
+    "value": "69px",
+    "description": "Minimum bar height and the reserved page offset below the large breakpoint."
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "bar",
+    "kind": "breakpoint",
+    "condition": "lg",
+    "property": "height.min",
+    "token": null,
+    "type": "dimension",
+    "value": "100px",
+    "description": "Minimum bar height and reserved page offset on large screens."
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "bar.wordmark",
+    "kind": "default",
+    "condition": null,
+    "property": "height",
+    "token": null,
+    "type": "dimension",
+    "value": "45px",
+    "description": "Height available for the artwork below the large breakpoint."
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "bar.wordmark",
+    "kind": "breakpoint",
+    "condition": "lg",
+    "property": "height",
+    "token": null,
+    "type": "dimension",
+    "value": "60px",
+    "description": "Height available for the artwork on large screens."
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "bar.menu-button",
+    "kind": "default",
+    "condition": null,
+    "property": "fill",
+    "token": "az.color.brand.red"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "bar.menu-button",
+    "kind": "default",
+    "condition": null,
+    "property": "icon.color",
+    "token": "az.color.fg.white"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "bar.menu-button",
+    "kind": "default",
+    "condition": null,
+    "property": "size.min",
+    "token": null,
+    "type": "dimension",
+    "value": "45px",
+    "description": "Minimum width and height of the square control below the large breakpoint."
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "bar.menu-button",
+    "kind": "state",
+    "condition": "hover",
+    "property": "fill",
+    "token": "az.color.brand.sonoran-red"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "bar.menu-button",
+    "kind": "state",
+    "condition": "focus-visible",
+    "property": "fill",
+    "token": "az.color.brand.sonoran-red"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "bar.menu-button",
+    "kind": "state",
+    "condition": "focus-visible",
+    "property": "ring.color",
+    "token": "az.color.brand.rain"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "bar.menu-button",
+    "kind": "state",
+    "condition": "focus-visible",
+    "property": "ring.width",
+    "token": null,
+    "type": "dimension",
+    "value": "2px",
+    "description": "Thickness of the visible outline around the menu control."
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "bar.menu-button",
+    "kind": "state",
+    "condition": "focus-visible",
+    "property": "ring.offset",
+    "token": null,
+    "type": "dimension",
+    "value": "2px",
+    "description": "Space between the focus outline and the menu control."
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "bar.menu-button",
+    "kind": "breakpoint",
+    "condition": "lg",
+    "property": "size.min",
+    "token": null,
+    "type": "dimension",
+    "value": "60px",
+    "description": "Minimum width and height of the square control on large screens."
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "dialog",
+    "kind": "default",
+    "condition": null,
+    "property": "fill",
+    "token": "az.color.brand.blue"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "dialog.actions",
+    "kind": "default",
+    "condition": null,
+    "property": "color",
+    "token": "az.color.fg.white"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "dialog.actions",
+    "kind": "default",
+    "condition": null,
+    "property": "font.weight",
+    "token": "az.font-weight.bold"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "dialog.actions",
+    "kind": "state",
+    "condition": "hover",
+    "property": "color",
+    "token": "az.color.brand.rain"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "dialog.actions",
+    "kind": "state",
+    "condition": "active",
+    "property": "color",
+    "token": "az.color.brand.rain"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "dialog.sections.primary-link",
+    "kind": "default",
+    "condition": null,
+    "property": "color",
+    "token": "az.color.fg.white"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "dialog.sections.primary-link",
+    "kind": "default",
+    "condition": null,
+    "property": "font.family",
+    "token": "az.font-family.serif"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "dialog.sections.primary-link",
+    "kind": "default",
+    "condition": null,
+    "property": "font.weight",
+    "token": "az.font-weight.semibold"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "dialog.sections.primary-link",
+    "kind": "default",
+    "condition": null,
+    "property": "font.size",
+    "token": null,
+    "type": "dimension",
+    "value": "38px",
+    "description": "Primary link size in the single-level mobile view."
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "dialog.sections.primary-link",
+    "kind": "default",
+    "condition": null,
+    "property": "line-height",
+    "token": null,
+    "type": "number",
+    "value": "1",
+    "description": "One line height per font size at every breakpoint."
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "dialog.sections.primary-link",
+    "kind": "state",
+    "condition": "hover",
+    "property": "color",
+    "token": "az.color.brand.rain"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "dialog.sections.primary-link",
+    "kind": "state",
+    "condition": "active",
+    "property": "color",
+    "token": "az.color.brand.rain"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "dialog.sections.primary-link",
+    "kind": "state",
+    "condition": "focus-visible",
+    "property": "ring.color",
+    "token": "az.color.brand.rain"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "dialog.sections.primary-link",
+    "kind": "breakpoint",
+    "condition": "lg",
+    "property": "font.size",
+    "token": null,
+    "type": "dimension",
+    "value": "40px",
+    "description": "Primary link size in the large-screen columns."
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "dialog.sections.primary-link",
+    "kind": "breakpoint",
+    "condition": "xl",
+    "property": "font.size",
+    "token": null,
+    "type": "dimension",
+    "value": "48px",
+    "description": "Primary link size when the columns have more room."
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "dialog.sections.child-links",
+    "kind": "default",
+    "condition": null,
+    "property": "color",
+    "token": "az.color.fg.white"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "dialog.sections.child-links",
+    "kind": "default",
+    "condition": null,
+    "property": "font.weight",
+    "token": "az.font-weight.bold"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "dialog.sections.child-links",
+    "kind": "default",
+    "condition": null,
+    "property": "font.size",
+    "token": null,
+    "type": "dimension",
+    "value": "18px",
+    "description": "Size of child links in the single-level mobile view."
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "dialog.sections.child-links",
+    "kind": "breakpoint",
+    "condition": "lg",
+    "property": "font.size",
+    "token": null,
+    "type": "dimension",
+    "value": "20px",
+    "description": "Size of child links in the large-screen columns."
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "dialog.utility-groups",
+    "kind": "default",
+    "condition": null,
+    "property": "fill",
+    "token": "az.color.brand.azurite"
+  },
+  {
     "contract": "icon-card",
     "variant": null,
     "part": "root",
