@@ -2139,7 +2139,7 @@
     "kind": "default",
     "condition": null,
     "property": "font.weight",
-    "token": "az.font-weight.bold"
+    "token": "az.font-weight.semibold"
   },
   {
     "contract": "fullscreen-navigation",
@@ -2215,15 +2215,6 @@
     "variant": null,
     "part": "dialog.sections.primary-link",
     "kind": "state",
-    "condition": "hover",
-    "property": "color",
-    "token": "az.color.brand.rain"
-  },
-  {
-    "contract": "fullscreen-navigation",
-    "variant": null,
-    "part": "dialog.sections.primary-link",
-    "kind": "state",
     "condition": "active",
     "property": "color",
     "token": "az.color.brand.rain"
@@ -2248,6 +2239,16 @@
     "type": "dimension",
     "value": "40px",
     "description": "Primary link size in the large-screen columns."
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "dialog.sections.primary-link",
+    "kind": "breakpoint",
+    "condition": "lg",
+    "state": "hover",
+    "property": "color",
+    "token": "az.color.brand.rain"
   },
   {
     "contract": "fullscreen-navigation",
@@ -2302,6 +2303,16 @@
     "type": "dimension",
     "value": "20px",
     "description": "Size of child links in the large-screen columns."
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "dialog.sections.child-links",
+    "kind": "breakpoint",
+    "condition": "lg",
+    "state": "hover",
+    "property": "color",
+    "token": "az.color.brand.rain"
   },
   {
     "contract": "fullscreen-navigation",
