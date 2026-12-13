@@ -47,6 +47,15 @@ const config: StorybookConfig = {
 
   viteFinal: async (viteConfig) => ({
     ...viteConfig,
+    optimizeDeps: {
+      ...viteConfig.optimizeDeps,
+      include: [
+        ...(viteConfig.optimizeDeps?.include ?? []),
+        'arizona-bootstrap/dist/js/arizona-bootstrap.bundle.js',
+        'react-bootstrap/Collapse',
+        'react-bootstrap/Modal',
+      ],
+    },
     resolve: {
       ...viteConfig.resolve,
       alias: {
