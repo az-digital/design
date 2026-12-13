@@ -20,6 +20,8 @@ type Row = {
   part: string;
   kind: 'default' | 'state' | 'breakpoint';
   condition: string | null;
+  // An interaction state that changes from the breakpoint in condition up.
+  state?: string;
   property: string;
   token: string | null;
   value?: string;
@@ -86,7 +88,7 @@ export function contractRows(contract: string, options: string[]): Row[] {
   for (const variant of [null, ...chosen]) {
     for (const row of rows as Row[]) {
       if (row.contract === contract && row.variant === variant) {
-        byKey.set([row.part, row.kind, row.condition, row.property].join(' '), row);
+        byKey.set([row.part, row.kind, row.condition, row.state, row.property].join(' '), row);
       }
     }
   }

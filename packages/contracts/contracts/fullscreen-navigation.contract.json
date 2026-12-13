@@ -112,7 +112,7 @@
               "description": "Optional calls to action appear above the main links on smaller screens and in the bar and dialog header on large screens.",
               "tokens": {
                 "color": "{az.color.fg.white}",
-                "font.weight": "{az.font-weight.bold}"
+                "font.weight": "{az.font-weight.semibold}"
               },
               "states": {
                 "hover": { "color": "{az.color.brand.rain}" },
@@ -123,7 +123,7 @@
               "description": "The primary, secondary and tertiary levels appear as adjacent columns on large screens. On smaller screens show one level at a time, with a named Back button after drilling in. A section with children has a separate submenu button; the label remains a destination link. On large screens, a branch containing the current location can start expanded.",
               "parts": {
                 "primary-link": {
-                  "description": "A top-level destination, styled in serif type. Distinguish the active destination from the other links.",
+                  "description": "A top-level destination, styled in serif type. Distinguish the active destination from the other links. On smaller screens the links stay white on hover; from the large breakpoint up they turn Rain.",
                   "tokens": {
                     "color": "{az.color.fg.white}",
                     "font.family": "{az.font-family.serif}",
@@ -140,12 +140,14 @@
                     }
                   },
                   "states": {
-                    "hover": { "color": "{az.color.brand.rain}" },
                     "active": { "color": "{az.color.brand.rain}" },
                     "focus-visible": { "ring.color": "{az.color.brand.rain}" }
                   },
                   "breakpoints": {
                     "lg": {
+                      "states": {
+                        "hover": { "color": "{az.color.brand.rain}" }
+                      },
                       "font.size": {
                         "$type": "dimension",
                         "$value": { "value": 40, "unit": "px" },
@@ -162,7 +164,7 @@
                   }
                 },
                 "child-links": {
-                  "description": "Secondary and tertiary destinations in bold condensed sans serif. Give submenu buttons an accessible name that identifies the parent section.",
+                  "description": "Secondary and tertiary destinations in bold condensed sans serif. Give submenu buttons an accessible name that identifies the parent section. On smaller screens the links stay white on hover; from the large breakpoint up they turn Rain.",
                   "tokens": {
                     "color": "{az.color.fg.white}",
                     "font.weight": "{az.font-weight.bold}",
@@ -174,6 +176,9 @@
                   },
                   "breakpoints": {
                     "lg": {
+                      "states": {
+                        "hover": { "color": "{az.color.brand.rain}" }
+                      },
                       "font.size": {
                         "$type": "dimension",
                         "$value": { "value": 20, "unit": "px" },

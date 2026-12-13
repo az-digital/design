@@ -102,7 +102,7 @@
             "$ref": "#/$defs/name"
           },
           "additionalProperties": {
-            "$ref": "#/$defs/tokens"
+            "$ref": "#/$defs/breakpoint"
           }
         },
         "parts": {
@@ -122,6 +122,29 @@
       "minProperties": 1,
       "propertyNames": {
         "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(\\.[a-z][a-z0-9]*(-[a-z0-9]+)*)*$"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/reference"
+          },
+          {
+            "$ref": "#/$defs/value"
+          }
+        ]
+      }
+    },
+    "breakpoint": {
+      "description": "What changes from the corresponding az.breakpoint.<name> token's width up: design properties, and under states, what changes in an interaction state from that width up. Only what changes.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(\\.[a-z][a-z0-9]*(-[a-z0-9]+)*)*$"
+      },
+      "properties": {
+        "states": {
+          "$ref": "#/$defs/part/properties/states"
+        }
       },
       "additionalProperties": {
         "oneOf": [
@@ -379,7 +402,7 @@
             "$ref": "#/$defs/name"
           },
           "additionalProperties": {
-            "$ref": "#/$defs/tokens"
+            "$ref": "#/$defs/breakpoint"
           }
         },
         "parts": {
