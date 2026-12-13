@@ -1,13 +1,20 @@
-import { Meta } from '@storybook/addon-docs/blocks';
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 import { ContractAnatomy } from '../ContractAnatomy';
+import * as FullscreenNavigationStories from './Fullscreen Navigation.stories';
 
-<Meta title="Primary/Components/Navigation/Fullscreen Navigation" />
+<Meta of={FullscreenNavigationStories} />
 
 # Fullscreen Navigation
 
 Fullscreen navigation pairs a fixed site bar with a site menu that fills the viewport when opened.
 
-It is a separate header, not a menu added below the <a href="./?path=/docs/primary-components-navigation-arizona-header--docs" target="_top">Arizona Header</a>. A site uses either fullscreen navigation or the Arizona Header with the <a href="./?path=/docs/primary-components-navigation-top-nav--docs" target="_top">top navigation</a>, not both. Its bar has its own height, wordmark, actions, search and menu opener. An interactive library example is not yet available.
+<Canvas of={FullscreenNavigationStories.Default} sourceState="hidden" />
+
+<Controls />
+
+Arizona Bootstrap and React Bootstrap have this component; choose one from the Library menu in the toolbar to see its example and code. Open the menu with the button in the bar.
+
+It is a separate header, not a menu added below the <a href="./?path=/docs/primary-components-navigation-arizona-header--docs" target="_top">Arizona Header</a>. A site uses either fullscreen navigation or the Arizona Header with the <a href="./?path=/docs/primary-components-navigation-top-nav--docs" target="_top">top navigation</a>, not both. Its bar has its own height, wordmark, actions, search and menu opener.
 
 ## Layout and behavior
 

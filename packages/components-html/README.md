@@ -50,7 +50,7 @@ https://cdn.digital.arizona.edu/lib/arizona-bootstrap/5.3.0/css/arizona-bootstra
 https://cdn.digital.arizona.edu/lib/arizona-bootstrap/5.3.0/js/arizona-bootstrap.bundle.min.js
 ```
 
-The JavaScript bundle includes Popper. Buttons and cards only need the CSS. Interactive components need the JavaScript too: accordions, collapse, dropdowns, modals, the navbar, offcanvas, tabs, toasts, tooltips and popovers.
+The JavaScript bundle includes Popper. Buttons and cards only need the CSS. Interactive components need the JavaScript too: accordions, collapse, dropdowns, modals, the navbar, fullscreen navigation, offcanvas, tabs, toasts, tooltips and popovers.
 
 Arizona Bootstrap's [getting started guide](https://digital.arizona.edu/arizona-bootstrap/v5/docs/5.3/getting-started/introduction/) covers its other builds, installing its source with a package manager, and using it as a JavaScript module.
 

@@ -1,0 +1,50 @@
+{
+  "name": "@az-digital/components-react-bootstrap",
+  "private": true,
+  "description": "React components for the Arizona Digital design system, built with React Bootstrap and Arizona Bootstrap styles.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/az-digital/design.git",
+    "directory": "packages/components-react-bootstrap"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./FullscreenNavigation": "./src/components/FullscreenNavigation/index.ts",
+    "./storybook": "./storybook/adapter.tsx",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "storybook",
+    "README.md"
+  ],
+  "keywords": [
+    "design-system",
+    "react",
+    "react-bootstrap",
+    "arizona-bootstrap"
+  ],
+  "azDesign": {
+    "library": {
+      "key": "react",
+      "title": "React Bootstrap",
+      "status": "preview",
+      "codeLanguage": "jsx",
+      "readme": "./README.md",
+      "stylesheets": [],
+      "adapter": "./storybook"
+    }
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "devDependencies": {
+    "@az-digital/storybook-addon-libraries": "*"
+  },
+  "dependencies": {
+    "react-bootstrap": "^2.10.10"
+  }
+}

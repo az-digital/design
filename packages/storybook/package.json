@@ -12,6 +12,7 @@
   },
   "devDependencies": {
     "@az-digital/components-html": "*",
+    "@az-digital/components-react-bootstrap": "*",
     "@az-digital/components-web": "*",
     "@az-digital/storybook-addon-libraries": "*",
     "@az-digital/storybook-addon-tokens": "*",
