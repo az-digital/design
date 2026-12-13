@@ -93,6 +93,7 @@ const preview: Preview = {
                 'Docs',
                 'Arizona Header',
                 'Breadcrumbs',
+                'Fullscreen Navigation',
                 'Link',
                 'Pagination',
                 'Side Nav',
