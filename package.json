@@ -17,6 +17,7 @@
     "lint:storybook": "npm run lint -w @az-digital/storybook",
     "typecheck": "tsc --noEmit -p packages/storybook && tsc --noEmit -p packages/storybook-addon-tokens",
     "test:storybook": "npm run test -w @az-digital/storybook",
+    "test:nextjs": "npm run build:components-react-bootstrap && npm run build -w @az-digital/nextjs-server-components",
     "build:all": "npm run build:tokens && npm run build:contracts && npm run build:components-react-bootstrap && npm run build:storybook",
     "build:contracts": "npm run build -w @az-digital/contracts",
     "check:package-artifacts": "node scripts/check-package-artifacts.mjs",

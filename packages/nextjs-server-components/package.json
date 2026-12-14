@@ -1,0 +1,18 @@
+{
+  "name": "@az-digital/nextjs-server-components",
+  "description": "Checks that the React examples and package exports work in Next.js App Router Server Components. Never released.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "vitest run --config vitest.generate.config.ts",
+    "build": "npm run generate && next build"
+  },
+  "devDependencies": {
+    "@az-digital/components-react-bootstrap": "*",
+    "@az-digital/storybook": "*",
+    "next": "~16.4.6",
+    "react": "^19.2.0",
+    "react-bootstrap": "^2.10.10",
+    "react-dom": "^19.2.0"
+  }
+}

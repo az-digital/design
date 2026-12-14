@@ -9,6 +9,13 @@ export default defineConfig({
     passWithNoTests: true,
     projects: [{
       extends: true,
+      // Story files load contract data through Storybook's aliases (.storybook/main.ts).
+      resolve: {
+        alias: {
+          '@tokens': path.join(import.meta.dirname, '../tokens'),
+          '@contracts': path.join(import.meta.dirname, '../contracts'),
+        },
+      },
       test: {
         environment: 'node',
         include: ['**/*.test.ts']
