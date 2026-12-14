@@ -3,9 +3,11 @@ import Button from 'react-bootstrap/Button';
 import Card from 'react-bootstrap/Card';
 import Col from 'react-bootstrap/Col';
 import Container from 'react-bootstrap/Container';
+import Offcanvas from 'react-bootstrap/Offcanvas';
+import Navbar from 'react-bootstrap/Navbar';
 import Row from 'react-bootstrap/Row';
 import type {
-  ButtonProps, CallToActionCardProps, CardProps,
+  ArizonaHeaderProps, ButtonProps, CallToActionCardProps, CardProps,
   IconCardProps, ImageCardProps, LinkCardProps, QuickLinksCardProps, TitleOnImageCardProps,
 } from '@az-digital/components-html';
 
@@ -13,7 +15,9 @@ const names = new Map<unknown, string>([
   [Button, 'Button'], [Card, 'Card'], [Card.Body, 'Card.Body'],
   [Card.Title, 'Card.Title'], [Card.Text, 'Card.Text'], [Card.Img, 'Card.Img'],
   [Card.ImgOverlay, 'Card.ImgOverlay'], [Card.Header, 'Card.Header'], [Card.Footer, 'Card.Footer'], [Card.Link, 'Card.Link'],
-  [Col, 'Col'], [Container, 'Container'], [Row, 'Row'],
+  [Col, 'Col'], [Container, 'Container'], [Offcanvas.Header, 'Offcanvas.Header'],
+  [Navbar, 'Navbar'], [Navbar.Offcanvas, 'Navbar.Offcanvas'],
+  [Navbar.Toggle, 'Navbar.Toggle'], [Row, 'Row'],
 ]);
 
 // Generate the example from the same JSX tree the adapter mounts.
@@ -63,6 +67,48 @@ export function compositions(mount: (container: HTMLElement, children: ReactNode
       const variant = color === 'rain' ? 'sky' : color === 'outline-rain' ? 'outline-sky' : color;
       return <Button type="button" variant={variant} size={size === 'small' ? 'sm' : size === 'large' ? 'lg' : undefined}>{label}</Button>;
     }),
+    'brand-header': example(({ variant = 'blue', headerButtons }: ArizonaHeaderProps) => (
+      <div className={`arizona-header az-fixed-header-on-mobile ${variant === 'red' ? 'bg-red' : 'bg-blue'}`}>
+        <Container>
+          <Row>
+            <Col as="a" xs="auto" className="arizona-logo" href="https://www.arizona.edu" title="The University of Arizona homepage">
+              <img className="arizona-line-logo" alt="The University of Arizona Wordmark Line Logo White" src="https://cdn.digital.arizona.edu/logos/v1.0.0/ua_wordmark_line_logo_white_rgb.min.svg" fetchPriority="high" />
+            </Col>
+            {headerButtons && (
+              <Col xs="auto" className="d-lg-none d-flex px-0">
+                <Navbar as="div" expand="lg" className="p-0">
+                  <Navbar.Toggle className="btn btn-arizona-header" aria-controls="azMobileNavExample" label="Search">
+                    <span aria-hidden="true" className="icon material-symbols-rounded">search</span>
+                    <span className="icon-text">Search</span>
+                  </Navbar.Toggle>
+                  <Navbar.Toggle className="btn btn-arizona-header" aria-controls="azMobileNavExample" label="Menu">
+                    <span aria-hidden="true" className="icon material-symbols-rounded">menu</span>
+                    <span className="icon-text">Menu</span>
+                  </Navbar.Toggle>
+                  <Navbar.Offcanvas
+                    id="azMobileNavExample"
+                    aria-label="Mobile navigation"
+                    placement="end"
+                    className="mw-100 w-100 bg-white d-flex d-lg-none overflow-y-auto"
+                  >
+                    <Offcanvas.Header className="sticky-top p-0 mb-2 text-bg-blue d-flex justify-content-between align-items-center">
+                      <a href="#" className="btn btn-arizona-header">
+                        <span aria-hidden="true" className="icon material-symbols-rounded">home</span>
+                        <span className="icon-text">Home</span>
+                      </a>
+                      <Navbar.Toggle className="btn btn-arizona-header" aria-controls="azMobileNavExample" label="Close">
+                        <span aria-hidden="true" className="icon material-symbols-rounded">close</span>
+                        <span className="icon-text">Close</span>
+                      </Navbar.Toggle>
+                    </Offcanvas.Header>
+                  </Navbar.Offcanvas>
+                </Navbar>
+              </Col>
+            )}
+          </Row>
+        </Container>
+      </div>
+    )),
     card: example(({ title, body, header, footer }: CardProps) => (
       <Card className="bg-cloud border-0">
         {header ? <Card.Header>{header}</Card.Header> : null}

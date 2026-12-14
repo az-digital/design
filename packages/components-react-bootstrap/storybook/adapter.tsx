@@ -4,9 +4,7 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { ComponentAdapter, LibraryAdapter } from '@az-digital/storybook-addon-libraries';
 import {
-  ArizonaHeader,
   FullscreenNavigation,
-  type ArizonaHeaderProps,
   type FullscreenNavigationProps,
   type FullscreenNavigationSearchPlacement,
 } from '../src';
@@ -86,15 +84,6 @@ ${props}
   },
 };
 
-const brandHeader: ComponentAdapter<ArizonaHeaderProps> = {
-  render: ({ variant, headerButtons }, container) => mount(container, (
-    <ArizonaHeader variant={variant} headerButtons={headerButtons} homeHref="#" />
-  )),
-  source: ({ variant = 'blue', headerButtons }) => `import { ArizonaHeader } from '@az-digital/components-react-bootstrap/ArizonaHeader';
-
-<ArizonaHeader variant="${variant}"${headerButtons ? ' headerButtons' : ''} homeHref="#" />`,
-};
-
 export default {
-  components: { ...compositions(mount), 'brand-header': brandHeader, 'fullscreen-navigation': fullscreenNavigation },
+  components: { ...compositions(mount), 'fullscreen-navigation': fullscreenNavigation },
 } satisfies LibraryAdapter;
