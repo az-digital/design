@@ -16,9 +16,6 @@ const MOBILE_COL_ID = 'navbar-az-fullscreen-nav-mobile-col';
 const FOOTER_IDS = ['navbar-az-fullscreen-modal-footer-top', 'navbar-az-fullscreen-modal-footer-bottom'] as const;
 const RESIZE_DEBOUNCE_MS = 100;
 
-/** Add this class to the element that holds the page content, to reserve space for the fixed bar. */
-export const fullscreenNavigationOffsetClassName = 'navbar-az-fullscreen-fixed-top-offset';
-
 const primaryId = (p: number) => `az-navbar-az-fullscreen-primary-${p + 1}-content`;
 const secondaryId = (p: number, s: number) => `az-navbar-az-fullscreen-${p + 1}-secondary-${s + 1}-content`;
 

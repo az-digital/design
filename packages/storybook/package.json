@@ -2,6 +2,20 @@
   "name": "@az-digital/storybook",
   "private": true,
   "type": "module",
+  "exports": {
+    "./react-library": "./src/reactLibrary.ts"
+  },
+  "azDesign": {
+    "library": {
+      "key": "react",
+      "title": "React Bootstrap",
+      "status": "preview",
+      "codeLanguage": "jsx",
+      "readme": "../components-react-bootstrap/README.md",
+      "stylesheets": [],
+      "adapter": "./react-library"
+    }
+  },
   "scripts": {
     "dev": "storybook dev -p 6006",
     "storybook": "storybook dev -p 6006",

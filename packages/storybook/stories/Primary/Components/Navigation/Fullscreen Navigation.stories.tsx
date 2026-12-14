@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { componentStories } from '@az-digital/storybook-addon-libraries';
-import type { FullscreenNavigationStoryProps } from '@az-digital/components-react-bootstrap/storybook';
+import type { FullscreenNavigationStoryProps } from '@az-digital/storybook/react-library';
 
 // Fullscreen navigation in whichever library the toolbar selects. It's fixed to
 // the top of the page. The menu content is an example site's.

@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 import { Token, getTokenData } from '@az-digital/storybook-addon-tokens';
+import { ForLibrary } from '@az-digital/storybook-addon-libraries';
 import { ContractAnatomy } from '../ContractAnatomy';
 import * as FullscreenNavigationStories from './Fullscreen Navigation.stories';
 
@@ -14,6 +15,14 @@ Fullscreen navigation pairs a fixed site bar with a site menu that fills the vie
 <Controls />
 
 Edit `links` to try your own menu. Each link has a `label` and `href`; use `children` for submenus and set `current: true` on the link for the page being viewed.
+
+<ForLibrary value="html">
+Storybook uses patched Arizona Bootstrap CSS. The unpatched 5.3.0 CDN stylesheet does not account for a fixed toolbar above the navigation or add the documented gap when scrolling to linked sections.
+</ForLibrary>
+
+<ForLibrary value="react">
+The React example uses patched styles for the fixed toolbar offset and the gap when scrolling to linked sections. See the React Bootstrap library README for stylesheet requirements.
+</ForLibrary>
 
 It is a separate header, not a menu added below the <a href="./?path=/docs/primary-components-navigation-arizona-header--docs" target="_top">Arizona Header</a>. A site uses either fullscreen navigation or the Arizona Header with the <a href="./?path=/docs/primary-components-navigation-top-nav--docs" target="_top">top navigation</a>, not both. Its bar has its own height, wordmark, actions, search and menu opener.
 

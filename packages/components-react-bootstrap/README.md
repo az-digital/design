@@ -28,13 +28,20 @@ Load Arizona Bootstrap's CSS in the application. The components render Arizona B
 
 ### Fullscreen navigation
 
+To match Storybook's fixed positioning below an admin toolbar and its anchor-scroll
+spacing, use Arizona Bootstrap CSS that includes the fixed-top offset patch. The
+unpatched 5.3.0 CDN stylesheet does not include that behavior.
+
 ```tsx
+'use client';
+
+import type { ReactNode } from 'react';
 import {
   FullscreenNavigation,
   fullscreenNavigationOffsetClassName,
 } from '@az-digital/components-react-bootstrap/FullscreenNavigation';
 
-export function Layout({ children }) {
+export function SiteLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <FullscreenNavigation
@@ -59,8 +66,8 @@ export function Layout({ children }) {
 - Use one instance per page. It's the site's header, not a menu added to the Arizona Header.
 - The bar is fixed to the top of the page. Put `fullscreenNavigationOffsetClassName` on the element after it, so the page content starts below the bar.
 - `wordmarkSrc` must be the official white University wordmark, used unaltered.
-- `renderSearch` is called once for the bar and once for the menu, so give each form its own ids. Leave it out for a site without search.
-- Mark the page being viewed with `current: true`. The link gets `aria-current="page"`, and its parent sections start expanded.
+- If you use `renderSearch` in a Next.js App Router site, render `<SiteLayout>{children}</SiteLayout>` from your server layout. Define the callback in `SiteLayout`, as above: a server component cannot pass it directly to `FullscreenNavigation`. The callback runs for both the bar and the menu, so give each form its own IDs. Omit it for a site without search.
+- Set `current: true` by matching each link's `href` to the current pathname (for example, from `usePathname()` in a Next.js client component). The matching link gets `aria-current="page"`, and its parent sections start expanded. Links are standard anchors, not framework router links.
 - The menu is a React Bootstrap `Modal`. Escape closes it, and focus returns to the button that opened it. On small screens, opening a submenu moves focus to its heading, and Back returns focus to the submenu's toggle.
 
 ## How it consumes design tokens
@@ -78,7 +85,7 @@ Use the design tokens referenced by a component's contract for shared decisions,
 
 ### Build and lint
 
-The package build compiles `src/` into `dist/` with TypeScript. The release workflow assigns the version and publishes the built package. The Storybook adapter remains separate from the application entry points.
+The package build compiles `src/` into `dist/` with TypeScript. The release workflow assigns the version and publishes the built package. The private Storybook workspace registers the React adapter; the adapter and uncompiled source are not published.
 
 ### Platform-specific limits
 
