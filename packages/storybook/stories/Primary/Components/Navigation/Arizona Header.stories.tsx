@@ -49,7 +49,7 @@ export const Default: Story = {
     }
     const panelId = searchButton.getAttribute('aria-controls');
     if (!panelId) throw new Error('The Arizona Header search button must identify its mobile panel.');
-    const openPanel = () => document.querySelector(`#${CSS.escape(panelId)}.show`);
+    const openPanel = () => document.querySelector<HTMLElement>(`#${CSS.escape(panelId)}.show`);
 
     await userEvent.click(searchButton);
     await waitFor(() => expect(openPanel()).toBeVisible());
