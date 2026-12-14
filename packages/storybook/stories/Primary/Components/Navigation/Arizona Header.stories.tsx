@@ -38,6 +38,15 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+async function getOpenPanel(button: HTMLElement) {
+  const panelId = button.getAttribute('aria-controls');
+  if (!panelId) throw new Error('The Arizona Header button must identify its mobile panel.');
+  if (button.hasAttribute('data-bs-toggle')) {
+    await import('arizona-bootstrap/dist/js/arizona-bootstrap.bundle.js');
+  }
+  return () => document.querySelector<HTMLElement>(`#${CSS.escape(panelId)}.show`);
+}
+
 // Shown on the Arizona Header docs page, not as its own page in the sidebar.
 export const Default: Story = {
   tags: ['!dev'],
@@ -47,12 +56,7 @@ export const Default: Story = {
     const header = searchButton.closest('.arizona-header');
     if (!header) throw new Error('The Arizona Header search button must be inside the header bar.');
     await expect(searchButton.getBoundingClientRect().bottom).toBeLessThanOrEqual(header.getBoundingClientRect().bottom);
-    if (searchButton.hasAttribute('data-bs-toggle')) {
-      await import('arizona-bootstrap/dist/js/arizona-bootstrap.bundle.js');
-    }
-    const panelId = searchButton.getAttribute('aria-controls');
-    if (!panelId) throw new Error('The Arizona Header search button must identify its mobile panel.');
-    const openPanel = () => document.querySelector<HTMLElement>(`#${CSS.escape(panelId)}.show`);
+    const openPanel = await getOpenPanel(searchButton);
 
     await userEvent.click(searchButton);
     await waitFor(() => expect(openPanel()).toBeVisible());
@@ -85,4 +89,26 @@ export const RedInteraction: Story = {
 export const ReactRedInteraction: Story = {
   ...ReactInteraction,
   args: { Color: 'Red' },
+};
+
+export const MobileDrawer: Story = {
+  tags: ['dev'],
+  globals: Default.globals,
+  parameters: {
+    layout: 'fullscreen',
+    controls: { exclude: ['Header buttons'] },
+  },
+  play: async ({ canvas }) => {
+    const menuButton = await canvas.findByRole('button', { name: 'Menu' });
+    const openPanel = await getOpenPanel(menuButton);
+    await userEvent.click(menuButton);
+    await waitFor(async () => {
+      const panel = openPanel();
+      if (!panel) throw new Error('The Arizona Header example did not open its mobile drawer.');
+      await expect(within(panel).getByRole('button', { name: 'Close' })).toBeVisible();
+      const { top, bottom } = panel.getBoundingClientRect();
+      await expect(top).toBeCloseTo(0, 0);
+      await expect(bottom).toBeCloseTo(document.documentElement.clientHeight, 0);
+    });
+  },
 };
