@@ -93,7 +93,7 @@ React props should follow React conventions and may not map one-to-one to raw HT
 
 ## Verification
 
-- [ ] Type-check and lint the package.
+- [ ] In a checkout of the [design repository](https://github.com/az-digital/design#available-scripts), run `npm run lint` and `npm run build:components-react-bootstrap` from the repository root. The build type-checks the package source.
 - [ ] Check server/client boundaries for components with hooks or browser-only behavior.
 - [ ] Exercise keyboard and pointer interactions, including React Bootstrap behavior, in Storybook.
 - [ ] Verify the rendered component with the consuming application's Arizona Bootstrap and token styles.
