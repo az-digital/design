@@ -4,9 +4,9 @@ Package: `@az-digital/components-react-bootstrap`.
 
 ## What it is / Best for
 
-**You do not need this package to use React Bootstrap with Arizona Bootstrap styles.** For Button, Arizona Header, and the card patterns, use `react-bootstrap` directly and load Arizona Bootstrap's CSS. In Storybook, select **React Bootstrap** and open **Show code** to see those imports and examples.
+**You do not need this package to use React Bootstrap with Arizona Bootstrap styles.** For Button and the card patterns, use `react-bootstrap` directly and load Arizona Bootstrap's CSS. In Storybook, select **React Bootstrap** and open **Show code** to see the imports and examples.
 
-Install `@az-digital/components-react-bootstrap` only if you need a component it provides. Fullscreen Navigation is currently the only one.
+Install `@az-digital/components-react-bootstrap` for the shared Arizona Header or Fullscreen Navigation.
 
 ## Install / use
 
@@ -25,6 +25,20 @@ npm install @az-digital/components-react-bootstrap
 Keep the token out of source control. The application entry points ship ESM JavaScript and TypeScript declarations. React and React DOM (18 or later) are peer dependencies.
 
 Load Arizona Bootstrap's CSS in the application. The components render Arizona Bootstrap markup and don't include its styles.
+
+### Arizona Header
+
+```tsx
+import { ArizonaHeader } from '@az-digital/components-react-bootstrap/ArizonaHeader';
+
+<ArizonaHeader headerButtons>
+  <nav aria-label="Site">
+    <a href="/about">About</a>
+  </nav>
+</ArizonaHeader>
+```
+
+Omit `headerButtons` for a wordmark-only header. With the buttons enabled, supply your site's search and navigation as children of the shared mobile panel. `homeHref` sets its Home link and defaults to `/`. Load Material Symbols Rounded for the button icons. React Bootstrap handles the panel; it does not need the Arizona Bootstrap JavaScript bundle.
 
 ### Fullscreen navigation
 

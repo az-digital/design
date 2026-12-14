@@ -55,6 +55,23 @@ const fullscreenNavigationMarkup = ({ search, ...props }: FullscreenNavigationSt
 
 const loadArizonaBootstrap = async () => (await import('arizona-bootstrap/dist/js/arizona-bootstrap.bundle.js')).default;
 
+const brandHeader: ComponentAdapter<ArizonaHeaderProps> = {
+  render: (props, container) => {
+    container.innerHTML = renderArizonaHeader(props);
+    if (props.headerButtons) void loadArizonaBootstrap();
+    return () => {
+      const panel = container.querySelector('#azMobileNavExample');
+      if (!panel) return;
+      void loadArizonaBootstrap().then(({ Offcanvas }) => Offcanvas.getInstance(panel)?.dispose());
+      document.querySelectorAll('.offcanvas-backdrop').forEach((backdrop) => backdrop.remove());
+      document.body.classList.remove('offcanvas-open');
+      document.body.style.removeProperty('overflow');
+      document.body.style.removeProperty('padding-right');
+    };
+  },
+  source: (props) => renderArizonaHeader(props),
+};
+
 const fullscreenNavigation: ComponentAdapter<FullscreenNavigationStoryProps> = {
   render: (props, container) => {
     let active = true;
@@ -103,10 +120,7 @@ const fullscreenNavigation: ComponentAdapter<FullscreenNavigationStoryProps> = {
 
 export default {
   components: {
-    'brand-header': {
-      render: (props: ArizonaHeaderProps) => renderArizonaHeader(props),
-      source: (props: ArizonaHeaderProps) => renderArizonaHeader(props),
-    },
+    'brand-header': brandHeader,
     button: {
       render: (props: ButtonProps) => renderButton(props),
       source: (props: ButtonProps) => renderButton(props),

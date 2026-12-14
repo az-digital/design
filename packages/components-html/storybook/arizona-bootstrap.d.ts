@@ -4,6 +4,9 @@ declare module 'arizona-bootstrap/dist/js/arizona-bootstrap.bundle.js' {
     Modal: {
       getInstance(element: Element): { dispose(): void } | null;
     };
+    Offcanvas: {
+      getInstance(element: Element): { dispose(): void } | null;
+    };
     enableNavbarAzFullscreen(): void;
     enableNavbarAzFullscreenMobileNav(): void;
   };

@@ -5,7 +5,7 @@ import Col from 'react-bootstrap/Col';
 import Container from 'react-bootstrap/Container';
 import Row from 'react-bootstrap/Row';
 import type {
-  ArizonaHeaderProps, ButtonProps, CallToActionCardProps, CardProps,
+  ButtonProps, CallToActionCardProps, CardProps,
   IconCardProps, ImageCardProps, LinkCardProps, QuickLinksCardProps, TitleOnImageCardProps,
 } from '@az-digital/components-html';
 
@@ -63,29 +63,6 @@ export function compositions(mount: (container: HTMLElement, children: ReactNode
       const variant = color === 'rain' ? 'sky' : color === 'outline-rain' ? 'outline-sky' : color;
       return <Button type="button" variant={variant} size={size === 'small' ? 'sm' : size === 'large' ? 'lg' : undefined}>{label}</Button>;
     }),
-    'brand-header': example(({ variant = 'blue', headerButtons }: ArizonaHeaderProps) => (
-      <div className={`arizona-header ${variant === 'red' ? 'bg-red' : 'bg-blue'}`}>
-        <Container>
-          <Row>
-            <Col as="a" xs="auto" className="arizona-logo" href="https://www.arizona.edu" title="The University of Arizona homepage">
-              <img className="arizona-line-logo" alt="The University of Arizona Wordmark Line Logo White" src="https://cdn.digital.arizona.edu/logos/v1.0.0/ua_wordmark_line_logo_white_rgb.min.svg" />
-            </Col>
-            {headerButtons && (
-              <Col xs="auto" className="d-flex px-0">
-                <Button type="button" variant="arizona-header">
-                  <span aria-hidden="true" className="icon material-symbols-rounded">search</span>
-                  <span className="icon-text">Search</span>
-                </Button>
-                <Button type="button" variant="arizona-header">
-                  <span aria-hidden="true" className="icon material-symbols-rounded">menu</span>
-                  <span className="icon-text">Menu</span>
-                </Button>
-              </Col>
-            )}
-          </Row>
-        </Container>
-      </div>
-    )),
     card: example(({ title, body, header, footer }: CardProps) => (
       <Card className="bg-cloud border-0">
         {header ? <Card.Header>{header}</Card.Header> : null}

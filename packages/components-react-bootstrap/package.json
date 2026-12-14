@@ -13,6 +13,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./ArizonaHeader": {
+      "types": "./dist/components/ArizonaHeader/index.d.ts",
+      "default": "./dist/components/ArizonaHeader/index.js"
+    },
     "./FullscreenNavigation": {
       "types": "./dist/components/FullscreenNavigation/index.d.ts",
       "default": "./dist/components/FullscreenNavigation/index.js"
