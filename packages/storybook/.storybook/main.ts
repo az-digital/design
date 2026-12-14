@@ -57,6 +57,8 @@ const config: StorybookConfig = {
         'react-bootstrap/Card',
         'react-bootstrap/Col',
         'react-bootstrap/Container',
+        'react-bootstrap/Navbar',
+        'react-bootstrap/Offcanvas',
         'react-bootstrap/Row',
       ],
     },
