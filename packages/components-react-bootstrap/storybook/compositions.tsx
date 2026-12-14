@@ -12,12 +12,12 @@ import type {
 } from '@az-digital/components-html';
 
 const names = new Map<unknown, string>([
-  [Button, 'Button'], [Card, 'Card'], [Card.Body, 'Card.Body'],
-  [Card.Title, 'Card.Title'], [Card.Text, 'Card.Text'], [Card.Img, 'Card.Img'],
-  [Card.ImgOverlay, 'Card.ImgOverlay'], [Card.Header, 'Card.Header'], [Card.Footer, 'Card.Footer'], [Card.Link, 'Card.Link'],
-  [Col, 'Col'], [Container, 'Container'], [Offcanvas.Header, 'Offcanvas.Header'],
-  [Navbar, 'Navbar'], [Navbar.Offcanvas, 'Navbar.Offcanvas'],
-  [Navbar.Toggle, 'Navbar.Toggle'], [Row, 'Row'],
+  [Button, 'Button'], [Card, 'Card'], [Card.Body, 'CardBody'],
+  [Card.Title, 'CardTitle'], [Card.Text, 'CardText'], [Card.Img, 'CardImg'],
+  [Card.ImgOverlay, 'CardImgOverlay'], [Card.Header, 'CardHeader'], [Card.Footer, 'CardFooter'], [Card.Link, 'CardLink'],
+  [Col, 'Col'], [Container, 'Container'], [Offcanvas.Header, 'OffcanvasHeader'],
+  [Navbar, 'Navbar'], [Navbar.Offcanvas, 'NavbarOffcanvas'],
+  [Navbar.Toggle, 'NavbarToggle'], [Row, 'Row'],
 ]);
 
 // Generate the example from the same JSX tree the adapter mounts.
