@@ -118,7 +118,7 @@ jobs:
       - name: Run Storybook tests
         run: npm run test:storybook
 
-      # Builds every React Bootstrap "Show code" example and package export as a
+      # Builds every React Bootstrap "Show code" example as a
       # Next.js App Router Server Component; code that fails there fails the build.
       - name: Check React code in Next.js Server Components
         run: npm run test:nextjs

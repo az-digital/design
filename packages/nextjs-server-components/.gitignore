@@ -1,5 +1,4 @@
 # Written by `npm run generate` (src/generate.test.ts) before each build.
 app/examples/
-app/exports/
 .next/
 next-env.d.ts

@@ -1,9 +1,8 @@
 // The React Bootstrap library's "Show code" examples, one per story, made the way
 // the Code panel makes them: the story's args, through its componentStories `props`
-// mapping, into the React adapter's `source`. Read by the server component checks
-// (reactServerComponents.test.ts) and by the Next.js fixture's page generator.
+// mapping, into the React adapter's `source`. Read by the page generator.
 import type { ComponentAdapter } from '@az-digital/storybook-addon-libraries';
-import reactLibrary from './reactLibrary';
+import reactLibrary from '../../storybook/src/reactLibrary';
 
 type StoryModule = Record<string, unknown> & {
   default: { title?: string; tags?: string[]; args?: Record<string, unknown>; parameters?: Record<string, unknown> };
@@ -22,8 +21,8 @@ export type ReactExample = {
   source: string;
 };
 
-const sources = import.meta.glob<string>('../stories/**/*.stories.tsx', { eager: true, query: '?raw', import: 'default' });
-const loaders = import.meta.glob<StoryModule>('../stories/**/*.stories.tsx');
+const sources = import.meta.glob<string>('../../storybook/stories/**/*.stories.tsx', { eager: true, query: '?raw', import: 'default' });
+const loaders = import.meta.glob<StoryModule>('../../storybook/stories/**/*.stories.tsx');
 
 export async function reactExamples(): Promise<ReactExample[]> {
   const adapters = reactLibrary.components as Record<string, ComponentAdapter<unknown>>;
@@ -46,7 +45,7 @@ export async function reactExamples(): Promise<ReactExample[]> {
       .map(([name, story]) => {
         const args = { ...meta.args, ...(story as StoryExport).args };
         return {
-          file: path.replace('../stories/', ''),
+          file: path.replace('../../storybook/stories/', ''),
           title: meta.title ?? path,
           story: name,
           component: parameter.component,

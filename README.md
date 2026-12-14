@@ -55,7 +55,7 @@ This is an npm workspaces monorepo with four packages:
 | `@az-digital/components-html` | `packages/components-html/` | Arizona Bootstrap markup for each component, shown in Storybook; never released ([README](packages/components-html/README.md)) |
 | `@az-digital/components-react-bootstrap` | `packages/components-react-bootstrap/` | Fullscreen Navigation and Storybook examples using React Bootstrap directly ([README](packages/components-react-bootstrap/README.md)) |
 | `@az-digital/components-web` | `packages/components-web/` | Custom elements for each component, in preview and not published until a JavaScript release build is available ([README](packages/components-web/README.md)) |
-| `@az-digital/nextjs-server-components` | `packages/nextjs-server-components/` | Builds the React Bootstrap examples and package exports as Next.js Server Components; never released ([README](packages/nextjs-server-components/README.md)) |
+| `@az-digital/nextjs-server-components` | `packages/nextjs-server-components/` | Builds the React Bootstrap examples as Next.js Server Components; never released ([README](packages/nextjs-server-components/README.md)) |
 | `@az-digital/storybook` | `packages/storybook/` | Storybook UI for token review and documentation |
 
 ## Prerequisites
@@ -87,7 +87,7 @@ All scripts can be run from the repo root:
 | `npm run build:contracts` | Check the component contracts against the tokens, and write their data for docs and contract checks |
 | `npm run build:components-react-bootstrap` | Compile the React Bootstrap package and generate its type declarations |
 | `npm run test:storybook` | Run the Storybook package tests, including every story in Chromium and any contract checks |
-| `npm run test:nextjs` | Build every React Bootstrap "Show code" example and package export as a Next.js Server Component |
+| `npm run test:nextjs` | Build every React Bootstrap "Show code" example as a Next.js Server Component |
 | `npm run lint` | Run ESLint for every package |
 | `npm run lint:storybook` | Run ESLint for the Storybook package |
 | `npm run typecheck` | Type-check every package with TypeScript |

@@ -1,6 +1,6 @@
 {
   "name": "@az-digital/nextjs-server-components",
-  "description": "Checks that the React examples and package exports work in Next.js App Router Server Components. Never released.",
+  "description": "Checks that the React examples work in Next.js App Router Server Components. Never released.",
   "private": true,
   "type": "module",
   "scripts": {
