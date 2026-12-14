@@ -14,7 +14,7 @@ for small screens.
 
 Sites that use <a href="./?path=/docs/primary-components-navigation-fullscreen-navigation--docs" target="_top">Fullscreen Navigation</a> use its bar in place of this header.
 
-<Canvas of={ArizonaHeaderStories.Default} sourceState="hidden" />
+<Canvas of={ArizonaHeaderStories.Default} layout="fullscreen" story={{ height: '50px' }} sourceState="hidden" />
 
 <Controls of={ArizonaHeaderStories.Default} />
 
@@ -24,6 +24,8 @@ of the header's ring inside their edges. On a site, header buttons only show bel
 
 Both header buttons open the same mobile panel. The example provides its Home and Close
 controls; each site supplies its own search behavior and navigation content.
+Open the <a href="./?path=/story/primary-components-navigation-arizona-header--mobile-drawer" target="_top">Mobile Drawer story</a>
+to see the open panel at its full height in a mobile viewport.
 
 <ForLibrary value="html">
 The HTML structure follows <a href="https://digital.arizona.edu/arizona-bootstrap/v5/docs/5.3/components/arizona-header/" target="_blank" rel="noopener noreferrer">Arizona Bootstrap's documented header example</a> and needs its JavaScript bundle for the off-canvas panel.
