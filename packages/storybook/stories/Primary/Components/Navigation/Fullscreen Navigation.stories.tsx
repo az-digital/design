@@ -1,12 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { componentStories } from '@az-digital/storybook-addon-libraries';
-import type { FullscreenNavigationLink, FullscreenNavigationUtilityGroup } from '@az-digital/components-react-bootstrap';
 import type { FullscreenNavigationStoryProps } from '@az-digital/components-react-bootstrap/storybook';
 
 // Fullscreen navigation in whichever library the toolbar selects. It's fixed to
 // the top of the page. The menu content is an example site's.
 
-const links: FullscreenNavigationLink[] = [
+const links: FullscreenNavigationStoryProps['links'] = [
   {
     label: 'Admissions',
     href: '#admissions',
@@ -47,7 +46,7 @@ const actions = [
   { label: 'Give', href: '#give' },
 ];
 
-const utilityGroups: FullscreenNavigationUtilityGroup[] = [
+const utilityGroups: FullscreenNavigationStoryProps['utilityGroups'] = [
   {
     heading: 'Resources For',
     mobileHeading: 'Resources by Audience',
@@ -68,69 +67,43 @@ const utilityGroups: FullscreenNavigationUtilityGroup[] = [
   },
 ];
 
-// The page each option marks as current: a top-level section, a child, a grandchild or a utility link.
-const currentPages = {
-  None: undefined,
-  'Campus Life': '#campus-life',
-  'Graduate Students': '#graduate',
-  'Tuition and Aid': '#tuition',
-  Calendar: '#calendar',
-} as const;
-
-const markCurrent = <Link extends { href: string; children?: FullscreenNavigationLink[] }>(link: Link, href?: string): Link => ({
-  ...link,
-  current: link.href === href || undefined,
-  ...(link.children && { children: link.children.map((child) => markCurrent(child, href)) }),
-});
-
-const groupCounts = { None: 0, One: 1, Two: 2 } as const;
-
-type FullscreenNavigationArgs = {
-  Wordmark: boolean;
-  Search: boolean;
-  'Calls to action': boolean;
-  'Utility groups': keyof typeof groupCounts;
-  'Current page': keyof typeof currentPages;
-};
-
 const meta = {
   title: 'Primary/Components/Navigation/Fullscreen Navigation',
   tags: ['!dev', 'lib:html', 'lib:react'],
   ...componentStories('fullscreen-navigation', {
-    props: (args: FullscreenNavigationArgs): FullscreenNavigationStoryProps => {
-      const href = currentPages[args['Current page']];
-      const groups = utilityGroups
-        .slice(0, groupCounts[args['Utility groups']])
-        .map((group) => ({ ...group, links: group.links.map((link) => markCurrent(link, href)) }));
-      return {
-        wordmark: args.Wordmark,
-        search: args.Search,
-        links: links.map((link) => markCurrent(link, href)),
-        actions: args['Calls to action'] ? actions : [],
-        utilityGroups: groups.length ? (groups as FullscreenNavigationStoryProps['utilityGroups']) : undefined,
-      };
-    },
+    props: (args: FullscreenNavigationStoryProps) => args,
     parameters: { layout: 'fullscreen' },
   }),
   args: {
-    Wordmark: true,
-    Search: true,
-    'Calls to action': true,
-    'Utility groups': 'Two',
-    'Current page': 'None',
+    wordmarkSrc: 'https://cdn.digital.arizona.edu/lib/arizona-bootstrap/5.3.0/css/img/arizona-bootstrap-logo-webheader-white.svg',
+    links,
+    actions,
+    utilityGroups,
+    search: true,
   },
   argTypes: {
-    Wordmark: { control: 'boolean' },
-    Search: { control: 'boolean' },
-    'Calls to action': { control: 'boolean' },
-    'Utility groups': { control: 'inline-radio', options: Object.keys(groupCounts) },
-    'Current page': {
-      control: 'select',
-      options: Object.keys(currentPages),
-      description: 'The link marked as the current page: a top-level section, a second- or third-level link, or a utility link.',
+    wordmarkSrc: {
+      control: 'text',
+      description: 'URL of the official white University wordmark, used unaltered. Clear it to hide the wordmark.',
+    },
+    links: {
+      control: 'object',
+      description: 'Main menu links with a label and href. Use children to nest links up to three levels deep and current: true to mark the current page.',
+    },
+    actions: {
+      control: 'object',
+      description: 'Call-to-action links, each with a label and href.',
+    },
+    utilityGroups: {
+      control: 'object',
+      description: 'Up to two groups of utility links, each with a heading, optional mobileHeading, and links.',
+    },
+    search: {
+      control: 'boolean',
+      description: 'Show the demo search form. In an implementation, supply your site’s search form.',
     },
   },
-} satisfies Meta<FullscreenNavigationArgs>;
+} satisfies Meta<FullscreenNavigationStoryProps>;
 
 export default meta;
 

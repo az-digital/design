@@ -1,15 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import Collapse from 'react-bootstrap/Collapse';
-import Modal from 'react-bootstrap/Modal';
-import { synchronizeNavColumnHeights } from './columnHeights';
+import { Collapse, Modal } from 'react-bootstrap';
+import { synchronizeNavColumnHeights } from './columnHeights.js';
 import type {
   FullscreenNavigationLink,
   FullscreenNavigationProps,
   FullscreenNavigationUtilityGroup,
   FullscreenNavigationUtilityLink,
-} from './types';
+} from './types.js';
 
 const LABEL_ID = 'navbar-az-fullscreen-menu-label';
 // Arizona Bootstrap styles the mobile menu by this id, so a page has one fullscreen navigation.

@@ -10,13 +10,14 @@
   ],
   "scripts": {
     "build:tokens": "npm run build -w @az-digital/tokens",
+    "build:components-react-bootstrap": "npm run build -w @az-digital/components-react-bootstrap",
     "build:storybook": "npm run build -w @az-digital/storybook",
     "dev:storybook": "npm run dev -w @az-digital/storybook",
     "lint": "eslint .",
     "lint:storybook": "npm run lint -w @az-digital/storybook",
     "typecheck": "tsc --noEmit -p packages/storybook && tsc --noEmit -p packages/storybook-addon-tokens",
     "test:storybook": "npm run test -w @az-digital/storybook",
-    "build:all": "npm run build:tokens && npm run build:contracts && npm run build:storybook",
+    "build:all": "npm run build:tokens && npm run build:contracts && npm run build:components-react-bootstrap && npm run build:storybook",
     "build:contracts": "npm run build -w @az-digital/contracts",
     "check:package-artifacts": "node scripts/check-package-artifacts.mjs",
     "postinstall": "patch-package --error-on-fail"

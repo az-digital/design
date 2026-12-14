@@ -1,5 +1,5 @@
 // Storybook adapter: how @az-digital/storybook-addon-libraries draws this
-// library's components. Each one mounts the package's own React component.
+// library's components, whether from React Bootstrap or this package.
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { ComponentAdapter, LibraryAdapter } from '@az-digital/storybook-addon-libraries';
@@ -8,13 +8,10 @@ import {
   type FullscreenNavigationProps,
   type FullscreenNavigationSearchPlacement,
 } from '../src';
-
-/** The official white wordmark shipped with Arizona Bootstrap. */
-export const WORDMARK_SRC = 'https://cdn.digital.arizona.edu/lib/arizona-bootstrap/5.3.0/css/img/arizona-bootstrap-logo-webheader-white.svg';
+import { compositions } from './compositions';
 
 /** The shared props a fullscreen navigation story passes to every library. */
-export type FullscreenNavigationStoryProps = Omit<FullscreenNavigationProps, 'wordmarkSrc' | 'renderSearch'> & {
-  wordmark: boolean;
+export type FullscreenNavigationStoryProps = Omit<FullscreenNavigationProps, 'renderSearch'> & {
   search: boolean;
 };
 
@@ -63,18 +60,17 @@ function ExampleBox({ children }: { children: ReactNode }) {
 const json = (value: unknown, indent: string) => JSON.stringify(value, null, 2).replaceAll('\n', `\n${indent}`);
 
 const fullscreenNavigation: ComponentAdapter<FullscreenNavigationStoryProps> = {
-  render: ({ wordmark, search, ...props }, container) => mount(container, (
+  render: ({ search, ...props }, container) => mount(container, (
     <ExampleBox>
       <FullscreenNavigation
         {...props}
-        wordmarkSrc={wordmark ? WORDMARK_SRC : undefined}
         renderSearch={search ? (placement) => <SiteSearch placement={placement} /> : undefined}
       />
     </ExampleBox>
   )),
-  source: ({ wordmark, search, links, actions, utilityGroups }) => {
+  source: ({ wordmarkSrc, search, links, actions, utilityGroups }) => {
     const props = [
-      wordmark && `  wordmarkSrc="${WORDMARK_SRC}"`,
+      wordmarkSrc && `  wordmarkSrc={${JSON.stringify(wordmarkSrc)}}`,
       `  links={${json(links, '  ')}}`,
       actions?.length && `  actions={${json(actions, '  ')}}`,
       utilityGroups?.length && `  utilityGroups={${json(utilityGroups, '  ')}}`,
@@ -88,4 +84,6 @@ ${props}
   },
 };
 
-export default { components: { 'fullscreen-navigation': fullscreenNavigation } } satisfies LibraryAdapter;
+export default {
+  components: { ...compositions(mount), 'fullscreen-navigation': fullscreenNavigation },
+} satisfies LibraryAdapter;

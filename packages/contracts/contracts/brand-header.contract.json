@@ -22,7 +22,7 @@
           },
           "$description": "Header height: its minimum height at every screen size, and its fixed height below 992px."
         },
-        "fixed-on-mobile.scroll-gap": "{az.spacing.100}"
+        "fixed-on-mobile.scroll-gap": "{az.layout.scroll-gap.fixed-top}"
       },
       "parts": {
         "logo": {

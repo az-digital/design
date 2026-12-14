@@ -27,7 +27,7 @@
     "kind": "default",
     "condition": null,
     "property": "fixed-on-mobile.scroll-gap",
-    "token": "az.spacing.100"
+    "token": "az.layout.scroll-gap.fixed-top"
   },
   {
     "contract": "brand-header",
@@ -1967,6 +1967,15 @@
     "part": "bar",
     "kind": "default",
     "condition": null,
+    "property": "padding.x",
+    "token": "az.spacing.250"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "bar",
+    "kind": "default",
+    "condition": null,
     "property": "divider.width",
     "token": null,
     "type": "dimension",
@@ -1980,10 +1989,25 @@
     "kind": "default",
     "condition": null,
     "property": "height.min",
-    "token": null,
-    "type": "dimension",
-    "value": "69px",
-    "description": "Minimum bar height and the reserved page offset below the large breakpoint."
+    "token": "az.layout.height.fullscreen-navigation.below-lg"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "bar",
+    "kind": "default",
+    "condition": null,
+    "property": "scroll-gap",
+    "token": "az.layout.scroll-gap.fixed-top"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "bar",
+    "kind": "breakpoint",
+    "condition": "lg",
+    "property": "padding.x",
+    "token": "az.spacing.150"
   },
   {
     "contract": "fullscreen-navigation",
@@ -1992,10 +2016,7 @@
     "kind": "breakpoint",
     "condition": "lg",
     "property": "height.min",
-    "token": null,
-    "type": "dimension",
-    "value": "100px",
-    "description": "Minimum bar height and reserved page offset on large screens."
+    "token": "az.layout.height.fullscreen-navigation.lg"
   },
   {
     "contract": "fullscreen-navigation",
@@ -2085,10 +2106,7 @@
     "kind": "state",
     "condition": "focus-visible",
     "property": "ring.width",
-    "token": null,
-    "type": "dimension",
-    "value": "2px",
-    "description": "Thickness of the visible outline around the menu control."
+    "token": "az.focus-ring.width.md"
   },
   {
     "contract": "fullscreen-navigation",
@@ -2158,6 +2176,24 @@
     "condition": "active",
     "property": "color",
     "token": "az.color.brand.rain"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "dialog.sections",
+    "kind": "default",
+    "condition": null,
+    "property": "padding.x",
+    "token": "az.spacing.250"
+  },
+  {
+    "contract": "fullscreen-navigation",
+    "variant": null,
+    "part": "dialog.sections",
+    "kind": "breakpoint",
+    "condition": "lg",
+    "property": "padding.x",
+    "token": "az.spacing.150"
   },
   {
     "contract": "fullscreen-navigation",

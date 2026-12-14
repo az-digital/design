@@ -89,6 +89,17 @@ export const az = {
       "xxl": "var(--az-container-max-width-xxl)"
     }
   },
+  "layout": {
+    "height": {
+      "fullscreenNavigation": {
+        "belowLg": "var(--az-layout-height-fullscreen-navigation-below-lg)",
+        "lg": "var(--az-layout-height-fullscreen-navigation-lg)"
+      }
+    },
+    "scrollGap": {
+      "fixedTop": "var(--az-layout-scroll-gap-fixed-top)"
+    }
+  },
   "grid": {
     "columns": "var(--az-grid-columns)",
     "gutter": "var(--az-grid-gutter)"

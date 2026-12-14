@@ -54,6 +54,12 @@ Decisions every component that needs them shares, so they change in one place. E
 
 <TokenDisplay items={getTokenDisplayItems('az.focus-ring.', { order: 'source' })} layout="table" />
 
+## Layout values
+
+Space that fixed headers reserve at the top of the page: the fullscreen navigation bar's responsive heights, which its page-content offset shares, and the gap every fixed header keeps between itself and a linked section scrolled to.
+
+<TokenDisplay items={getTokenDisplayItems('az.layout.', { order: 'source' })} layout="table" />
+
 ## Components
 
 Each component's contract (`packages/contracts`) sets each of its parts' design properties: colors point at color tokens for what they color and where (`az.color.bg.button.red`, `az.color.fg.white`), shared decisions at their shared token, and everything specific to the component, such as its sizes and timings, is a value in the contract itself, with a description of what it's for. Its docs page shows the contract as an Anatomy table.

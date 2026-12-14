@@ -28,12 +28,8 @@ import {
   type TitleOnImageCardProps,
 } from '../src';
 
-/** The official white wordmark shipped with Arizona Bootstrap. */
-const WORDMARK_SRC = 'https://cdn.digital.arizona.edu/lib/arizona-bootstrap/5.3.0/css/img/arizona-bootstrap-logo-webheader-white.svg';
-
 /** The shared props a fullscreen navigation story passes to every library. */
-type FullscreenNavigationStoryProps = Omit<FullscreenNavigationProps, 'wordmarkSrc' | 'renderSearch'> & {
-  wordmark: boolean;
+type FullscreenNavigationStoryProps = Omit<FullscreenNavigationProps, 'renderSearch'> & {
   search: boolean;
 };
 
@@ -51,10 +47,9 @@ const siteSearch = (placement: FullscreenNavigationSearchPlacement) => {
 </form>`;
 };
 
-const fullscreenNavigationMarkup = ({ wordmark, search, ...props }: FullscreenNavigationStoryProps) =>
+const fullscreenNavigationMarkup = ({ search, ...props }: FullscreenNavigationStoryProps) =>
   renderFullscreenNavigation({
     ...props,
-    wordmarkSrc: wordmark ? WORDMARK_SRC : undefined,
     renderSearch: search ? siteSearch : undefined,
   });
 

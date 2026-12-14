@@ -1,4 +1,5 @@
 node_modules/
 packages/*/node_modules/
 packages/storybook/storybook-static/
+packages/components-react-bootstrap/dist/
 debug-storybook.log

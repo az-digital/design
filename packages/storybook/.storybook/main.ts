@@ -52,8 +52,12 @@ const config: StorybookConfig = {
       include: [
         ...(viteConfig.optimizeDeps?.include ?? []),
         'arizona-bootstrap/dist/js/arizona-bootstrap.bundle.js',
-        'react-bootstrap/Collapse',
-        'react-bootstrap/Modal',
+        'react-bootstrap',
+        'react-bootstrap/Button',
+        'react-bootstrap/Card',
+        'react-bootstrap/Col',
+        'react-bootstrap/Container',
+        'react-bootstrap/Row',
       ],
     },
     resolve: {

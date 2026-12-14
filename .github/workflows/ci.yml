@@ -57,7 +57,7 @@ jobs:
         env:
           # Link "View on GitHub" to the PR's branch (or the pushed branch).
           STORYBOOK_GIT_REF: ${{ github.head_ref || github.ref_name }}
-        run: npm run build:storybook
+        run: npm run build:components-react-bootstrap && npm run build:storybook
 
       - name: Save the Storybook build for deployment
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

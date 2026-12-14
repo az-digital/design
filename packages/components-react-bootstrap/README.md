@@ -4,11 +4,25 @@ Package: `@az-digital/components-react-bootstrap`.
 
 ## What it is / Best for
 
-React components implementing Arizona Digital patterns, with `react-bootstrap` used where it provides the required interactive behavior. Use it in React applications that need component APIs, React composition, and framework-level interaction.
+**You do not need this package to use React Bootstrap with Arizona Bootstrap styles.** For Button, Arizona Header, and the card patterns, use `react-bootstrap` directly and load Arizona Bootstrap's CSS. In Storybook, select **React Bootstrap** and open **Show code** to see those imports and examples.
+
+Install `@az-digital/components-react-bootstrap` only if you need a component it provides. Fullscreen Navigation is currently the only one.
 
 ## Install / use
 
-The package isn't published to a registry yet; see [issue #50](https://github.com/az-digital/design/issues/50) for release planning. It ships TypeScript source with no build step, so the consuming application's bundler must compile TypeScript and JSX. React and React DOM (18 or later) are peer dependencies.
+After the first release, install the package from GitHub Packages. Configure the `@az-digital` scope and authenticate with a token that can read packages:
+
+```ini
+# ~/.npmrc
+@az-digital:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+```sh
+npm install @az-digital/components-react-bootstrap
+```
+
+Keep the token out of source control. The application entry points ship ESM JavaScript and TypeScript declarations. React and React DOM (18 or later) are peer dependencies.
 
 Load Arizona Bootstrap's CSS in the application. The components render Arizona Bootstrap markup and don't include its styles.
 
@@ -60,11 +74,11 @@ Use the design tokens referenced by a component's contract for shared decisions,
 - Put each component in `src/components/<Component>/`, with its implementation and a barrel `index.ts`; export public components from `src/index.ts`.
 - Use PascalCase component names and keep prop behavior aligned with shared Storybook args and other in-scope implementations.
 - Preserve per-component entry points so components that do not need client-side behavior can remain server-safe.
-- Add or update the corresponding Storybook story and docs under `packages/storybook/stories/Primary/Components/`.
+- Add or update the corresponding Storybook story and docs in the [design repository](https://github.com/az-digital/design/tree/main/packages/storybook/stories/Primary/Components/).
 
 ### Build and lint
 
-The package has no build step; it exports its TypeScript source. Type-check and lint it with the rest of the design system's code.
+The package build compiles `src/` into `dist/` with TypeScript. The release workflow assigns the version and publishes the built package. The Storybook adapter remains separate from the application entry points.
 
 ### Platform-specific limits
 
@@ -76,4 +90,4 @@ React props should follow React conventions and may not map one-to-one to raw HT
 - [ ] Check server/client boundaries for components with hooks or browser-only behavior.
 - [ ] Exercise keyboard and pointer interactions, including React Bootstrap behavior, in Storybook.
 - [ ] Verify the rendered component with the consuming application's Arizona Bootstrap and token styles.
-- [ ] Follow the shared [component contribution and definition-of-done checklist](../storybook/stories/Primary/Components/Contributing.mdx).
+- [ ] Follow the shared [component contribution and definition-of-done checklist](https://digital.arizona.edu/design/latest/?path=/docs/primary-components-contributing--docs).

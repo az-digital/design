@@ -1,1 +1,1 @@
-export * from './components/FullscreenNavigation';
+export * from './components/FullscreenNavigation/index.js';

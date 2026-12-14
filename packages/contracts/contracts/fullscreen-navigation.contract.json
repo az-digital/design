@@ -12,31 +12,26 @@
   ],
   "anatomy": {
     "root": {
-      "description": "A fixed site bar and a separate, named fullscreen dialog. Reserve space above the page content for the fixed bar.",
+      "description": "A fixed site bar and a separate, named fullscreen dialog. Reserve space above the page content for the fixed bar, and stop linked sections below it when scrolled to.",
       "parts": {
         "bar": {
           "description": "The fixed bar containing the optional official wordmark, optional search and calls to action, and the menu button.",
           "tokens": {
             "fill": "{az.color.brand.blue}",
             "divider.color": "{az.color.brand.red}",
+            "padding.x": "{az.spacing.250}",
             "divider.width": {
               "$type": "dimension",
               "$value": { "value": 3, "unit": "px" },
               "$description": "Thickness of the red rule at the bottom of the closed site bar."
             },
-            "height.min": {
-              "$type": "dimension",
-              "$value": { "value": 69, "unit": "px" },
-              "$description": "Minimum bar height and the reserved page offset below the large breakpoint."
-            }
+            "height.min": "{az.layout.height.fullscreen-navigation.below-lg}",
+            "scroll-gap": "{az.layout.scroll-gap.fixed-top}"
           },
           "breakpoints": {
             "lg": {
-              "height.min": {
-                "$type": "dimension",
-                "$value": { "value": 100, "unit": "px" },
-                "$description": "Minimum bar height and reserved page offset on large screens."
-              }
+              "padding.x": "{az.spacing.150}",
+              "height.min": "{az.layout.height.fullscreen-navigation.lg}"
             }
           },
           "parts": {
@@ -75,11 +70,7 @@
                 "focus-visible": {
                   "fill": "{az.color.brand.sonoran-red}",
                   "ring.color": "{az.color.brand.rain}",
-                  "ring.width": {
-                    "$type": "dimension",
-                    "$value": { "value": 2, "unit": "px" },
-                    "$description": "Thickness of the visible outline around the menu control."
-                  },
+                  "ring.width": "{az.focus-ring.width.md}",
                   "ring.offset": {
                     "$type": "dimension",
                     "$value": { "value": 2, "unit": "px" },
@@ -121,6 +112,14 @@
             },
             "sections": {
               "description": "The primary, secondary and tertiary levels appear as adjacent columns on large screens. On smaller screens show one level at a time, with a named Back button after drilling in. A section with children has a separate submenu button; the label remains a destination link. On large screens, a branch containing the current location can start expanded.",
+              "tokens": {
+                "padding.x": "{az.spacing.250}"
+              },
+              "breakpoints": {
+                "lg": {
+                  "padding.x": "{az.spacing.150}"
+                }
+              },
               "parts": {
                 "primary-link": {
                   "description": "A top-level destination, styled in serif type. It is White on Blue at rest and Rain on Blue when active; hover turns it Rain from the large breakpoint up.",
