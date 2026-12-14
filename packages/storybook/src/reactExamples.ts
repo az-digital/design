@@ -8,7 +8,7 @@ import reactLibrary from './reactLibrary';
 type StoryModule = Record<string, unknown> & {
   default: { title?: string; tags?: string[]; args?: Record<string, unknown>; parameters?: Record<string, unknown> };
 };
-type StoryExport = { name?: string; args?: Record<string, unknown>; render?: unknown };
+type StoryExport = { args?: Record<string, unknown> };
 
 export type ReactExample = {
   /** The story file, relative to `packages/storybook/stories`. */
@@ -39,8 +39,10 @@ export async function reactExamples(): Promise<ReactExample[]> {
     if (!parameter || !meta.tags?.includes('lib:react')) return [];
     const adapter = adapters[parameter.component];
     if (!adapter?.source) return [];
+    // Every story, including one with its own render: the Code panel makes its
+    // Show code from the args all the same.
     return Object.entries(module)
-      .filter(([name, story]) => name !== 'default' && typeof story === 'object' && story !== null && !(story as StoryExport).render)
+      .filter(([name, story]) => name !== 'default' && typeof story === 'object' && story !== null)
       .map(([name, story]) => {
         const args = { ...meta.args, ...(story as StoryExport).args };
         return {

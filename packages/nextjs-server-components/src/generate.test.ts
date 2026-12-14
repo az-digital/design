@@ -7,6 +7,7 @@
 // It's a Vitest file so that it can load story files, which are TypeScript and JSX.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
+import { isComponent } from '../../storybook/src/reactComponents';
 import { reactExamples } from '../../storybook/src/reactExamples';
 
 vi.mock('@az-digital/storybook-addon-libraries', async () => (await import('../../storybook/src/storyModulesInNode')).libraryAddon);
@@ -52,12 +53,25 @@ it('writes a page for each React Bootstrap example', async () => {
   }
 });
 
-it('writes a page that checks every package export', () => {
+it('writes a page that checks every package export', async () => {
   const pkg = JSON.parse(readFileSync(new URL('../../components-react-bootstrap/package.json', import.meta.url), 'utf8'));
   const specifiers = Object.keys(pkg.exports)
     .filter((key) => key !== './package.json')
     .map((key) => (key === '.' ? pkg.name : `${pkg.name}/${key.slice(2)}`));
   expect(specifiers.length).toBeGreaterThan(0);
+
+  // The exports that aren't components, by entry point. On the server, an
+  // export of a 'use client' module is a client reference: fine for a
+  // component, which React renders on the client, but not for any other value,
+  // such as a class name, which a Server Component can't read or combine.
+  const nonComponents = Object.fromEntries(
+    await Promise.all(
+      specifiers.map(async (specifier) => [
+        specifier,
+        Object.entries(await import(specifier)).filter(([name, value]) => !isComponent(name, value)).map(([name]) => name),
+      ] as const),
+    ),
+  );
 
   const dir = new URL('exports/', app);
   rmSync(dir, { recursive: true, force: true });
@@ -68,14 +82,15 @@ const modules: Record<string, Record<string, unknown>> = {
 ${specifiers.map((specifier, i) => `  '${specifier}': module${i},`).join('\n')}
 };
 
-// On the server, an export of a 'use client' module is a client reference. That's
-// fine for a component, which React renders on the client, but any other value,
-// such as a class name, isn't itself: a Server Component can't read or combine it.
+// Each entry point's exports that aren't components, found when this page was
+// generated. None of them may be a client reference here.
+const nonComponents: Record<string, string[]> = ${JSON.stringify(nonComponents, null, 2)};
+
 const clientReference = Symbol.for('react.client.reference');
-const problems = Object.entries(modules).flatMap(([specifier, module]) =>
-  Object.entries(module)
-    .filter(([name, value]) => !/^[A-Z]/.test(name) && (value as { $$typeof?: symbol } | null)?.$$typeof === clientReference)
-    .map(([name]) => \`\${specifier}: \${name} is exported from a 'use client' module, so a Server Component gets a client reference, not its value.\`),
+const problems = Object.entries(nonComponents).flatMap(([specifier, names]) =>
+  names
+    .filter((name) => (modules[specifier][name] as { $$typeof?: symbol } | null)?.$$typeof === clientReference)
+    .map((name) => \`\${specifier}: \${name} is exported from a 'use client' module, so a Server Component gets a client reference, not its value.\`),
 );
 
 export default function Page() {
