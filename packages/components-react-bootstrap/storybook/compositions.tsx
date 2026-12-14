@@ -76,12 +76,12 @@ export function compositions(mount: (container: HTMLElement, children: ReactNode
             </Col>
             {headerButtons && (
               <Col xs="auto" className="d-lg-none d-flex px-0">
-                <Navbar as="div" expand="lg" className="p-0">
-                  <Navbar.Toggle className="btn btn-arizona-header" aria-controls="azMobileNavExample" label="Search">
+                <Navbar as="div" expand="lg" className="p-0 border-0">
+                  <Navbar.Toggle bsPrefix="btn" className="btn-arizona-header" aria-controls="azMobileNavExample" label="Search">
                     <span aria-hidden="true" className="icon material-symbols-rounded">search</span>
                     <span className="icon-text">Search</span>
                   </Navbar.Toggle>
-                  <Navbar.Toggle className="btn btn-arizona-header" aria-controls="azMobileNavExample" label="Menu">
+                  <Navbar.Toggle bsPrefix="btn" className="btn-arizona-header" aria-controls="azMobileNavExample" label="Menu">
                     <span aria-hidden="true" className="icon material-symbols-rounded">menu</span>
                     <span className="icon-text">Menu</span>
                   </Navbar.Toggle>
@@ -91,12 +91,12 @@ export function compositions(mount: (container: HTMLElement, children: ReactNode
                     placement="end"
                     className="mw-100 w-100 bg-white d-flex d-lg-none overflow-y-auto"
                   >
-                    <Offcanvas.Header className="sticky-top p-0 mb-2 text-bg-blue d-flex justify-content-between align-items-center">
+                    <Offcanvas.Header className={`sticky-top p-0 mb-2 ${variant === 'red' ? 'text-bg-red' : 'text-bg-blue'} d-flex justify-content-between align-items-center`}>
                       <a href="#" className="btn btn-arizona-header">
                         <span aria-hidden="true" className="icon material-symbols-rounded">home</span>
                         <span className="icon-text">Home</span>
                       </a>
-                      <Navbar.Toggle className="btn btn-arizona-header" aria-controls="azMobileNavExample" label="Close">
+                      <Navbar.Toggle bsPrefix="btn" className="btn-arizona-header" aria-controls="azMobileNavExample" label="Close">
                         <span aria-hidden="true" className="icon material-symbols-rounded">close</span>
                         <span className="icon-text">Close</span>
                       </Navbar.Toggle>

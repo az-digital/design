@@ -8,8 +8,8 @@ const headerButton = (icon: string, label: string, id = '') => `<button data-bs-
           <span class="icon-text">${label}</span>
         </button>`;
 
-const mobileMenu = `<div class="offcanvas offcanvas-end mw-100 w-100 bg-white d-flex d-lg-none overflow-y-auto" tabindex="-1" id="azMobileNavExample" aria-label="Mobile navigation">
-  <div class="offcanvas-header sticky-top p-0 mb-2 text-bg-blue d-flex justify-content-between align-items-center">
+const mobileMenu = (color: NonNullable<ArizonaHeaderProps['variant']>) => `<div class="offcanvas offcanvas-end mw-100 w-100 bg-white d-flex d-lg-none overflow-y-auto" tabindex="-1" id="azMobileNavExample" aria-label="Mobile navigation">
+  <div class="offcanvas-header sticky-top p-0 mb-2 text-bg-${color} d-flex justify-content-between align-items-center">
     <a href="#" class="btn btn-arizona-header">
       <span aria-hidden="true" class="icon material-symbols-rounded">home</span>
       <span class="icon-text">Home</span>
@@ -22,9 +22,9 @@ const mobileMenu = `<div class="offcanvas offcanvas-end mw-100 w-100 bg-white d-
 </div>`;
 
 export function renderArizonaHeader({ variant = 'blue', headerButtons = false }: ArizonaHeaderProps = {}): string {
-  const colorClass = variant === 'red' ? 'bg-red' : 'bg-blue';
+  const color = variant === 'red' ? 'red' : 'blue';
   const headerId = headerButtons ? 'header_arizona_example_1' : 'header_arizona';
-  return `<div class="arizona-header az-fixed-header-on-mobile ${colorClass}" id="${headerId}">
+  return `<div class="arizona-header az-fixed-header-on-mobile bg-${color}" id="${headerId}">
   <div class="container">
     <div class="row">
       <a class="arizona-logo col-auto" href="https://www.arizona.edu" title="The University of Arizona homepage">
@@ -35,7 +35,7 @@ export function renderArizonaHeader({ variant = 'blue', headerButtons = false }:
       <div class="d-lg-none d-flex col-auto px-0">
         ${headerButton('search', 'Search', 'jsAzSearch')}
         ${headerButton('menu', 'Menu')}
-        ${mobileMenu}
+        ${mobileMenu(color)}
       </div>`
           : ''
       }

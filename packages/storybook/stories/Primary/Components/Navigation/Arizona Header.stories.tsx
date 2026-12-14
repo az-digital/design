@@ -44,6 +44,9 @@ export const Default: Story = {
   globals: { viewport: { value: 'az-sm', isRotated: false } },
   play: async ({ canvas }) => {
     const searchButton = await canvas.findByRole('button', { name: 'Search' });
+    const header = searchButton.closest('.arizona-header');
+    if (!header) throw new Error('The Arizona Header search button must be inside the header bar.');
+    await expect(searchButton.getBoundingClientRect().bottom).toBeLessThanOrEqual(header.getBoundingClientRect().bottom);
     if (searchButton.hasAttribute('data-bs-toggle')) {
       await import('arizona-bootstrap/dist/js/arizona-bootstrap.bundle.js');
     }
@@ -61,6 +64,9 @@ export const Default: Story = {
     await waitFor(() => expect(openPanel()).toBeVisible());
     const panel = openPanel();
     if (!panel) throw new Error('The Arizona Header example did not render its mobile panel.');
+    await expect(panel.querySelector('.offcanvas-header')).toHaveStyle({
+      backgroundColor: getComputedStyle(header).backgroundColor,
+    });
     await userEvent.click(within(panel).getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(openPanel()).toBeNull());
   },
@@ -69,4 +75,14 @@ export const Default: Story = {
 export const ReactInteraction: Story = {
   ...Default,
   globals: { ...Default.globals, library: 'react' },
+};
+
+export const RedInteraction: Story = {
+  ...Default,
+  args: { Color: 'Red' },
+};
+
+export const ReactRedInteraction: Story = {
+  ...ReactInteraction,
+  args: { Color: 'Red' },
 };
