@@ -118,6 +118,11 @@ jobs:
       - name: Run Storybook tests
         run: npm run test:storybook
 
+      # Builds every React Bootstrap "Show code" example as a
+      # Next.js App Router Server Component; code that fails there fails the build.
+      - name: Check React code in Next.js Server Components
+        run: npm run test:nextjs
+
       # Fails on high or critical advisories. Low and moderate ones still show
       # in the log and are triaged through Dependabot alerts instead.
       - name: Check dependencies for high severity vulnerabilities

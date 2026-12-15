@@ -6,7 +6,7 @@ import storybook from 'eslint-plugin-storybook';
 
 export default defineConfig(
   {
-    ignores: ['**/storybook-static/', '**/dist/'],
+    ignores: ['**/storybook-static/', '**/dist/', '**/.next/', 'packages/nextjs-server-components/next-env.d.ts', 'packages/nextjs-server-components/app/examples/'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

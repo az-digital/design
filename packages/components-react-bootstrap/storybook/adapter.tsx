@@ -76,7 +76,9 @@ const fullscreenNavigation: ComponentAdapter<FullscreenNavigationStoryProps> = {
       utilityGroups?.length && `  utilityGroups={${json(utilityGroups, '  ')}}`,
       search && '  renderSearch={(placement) => <SiteSearch id={`site-search-${placement}`} />}',
     ].filter(Boolean).join('\n');
-    return `import { FullscreenNavigation } from '@az-digital/components-react-bootstrap/FullscreenNavigation';
+    // renderSearch is a function, which a Server Component can't pass to a client
+    // component, so an example with search is a client component, as in the README.
+    return `${search ? "'use client';\n\n" : ''}import { FullscreenNavigation } from '@az-digital/components-react-bootstrap/FullscreenNavigation';
 
 <FullscreenNavigation
 ${props}
