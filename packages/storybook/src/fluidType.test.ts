@@ -26,7 +26,7 @@ const THEME = `
   }
   .sample {
     font-size: var(--az-font-size-fluid-h1);
-    line-height: var(--az-line-height-h1);
+    line-height: var(--az-line-height-120);
   }
 `;
 
@@ -43,8 +43,8 @@ afterAll(async () => {
   await browser?.close();
 });
 
-/** H1's line height as a multiple of its font size: 52px over 44px. */
-const H1_RATIO = 1.1818;
+/** H1's line height as a multiple of its font size. */
+const H1_RATIO = 1.2;
 
 /** H1's fluid font size and line height, in px, at one viewport width. */
 async function measure(css: string, width: number) {

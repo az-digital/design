@@ -126,12 +126,12 @@ index 4581e70..219e063 100644
 -  4: (font-size: $az-font-size-fluid-h4, line-height: $az-line-height-fluid-h4, font-weight: 600, font-size-serif: $az-font-size-fluid-serif-h4, line-height-serif: $az-line-height-fluid-serif-h4),
 -  5: (font-size: $az-font-size-fluid-h5, line-height: $az-line-height-fluid-h5, font-weight: 600, font-size-serif: $az-font-size-fluid-serif-h5, line-height-serif: $az-line-height-fluid-serif-h5),
 -  6: (font-size: $az-font-size-fluid-h6, line-height: $az-line-height-fluid-h6, font-weight: 600, font-size-serif: $az-font-size-fluid-serif-h6, line-height-serif: $az-line-height-fluid-serif-h6)
-+  1: (font-size: $az-font-size-fluid-h1, line-height: $az-line-height-h1, font-weight: 600, font-size-serif: $az-font-size-fluid-serif-h1, line-height-serif: $az-line-height-serif-h1, margin-top: .667em),
-+  2: (font-size: $az-font-size-fluid-h2, line-height: $az-line-height-h2, font-weight: 600, font-size-serif: $az-font-size-fluid-serif-h2, line-height-serif: $az-line-height-serif-h2),
-+  3: (font-size: $az-font-size-fluid-h3, line-height: $az-line-height-h3, font-weight: 600, font-size-serif: $az-font-size-fluid-serif-h3, line-height-serif: $az-line-height-serif-h3),
-+  4: (font-size: $az-font-size-fluid-h4, line-height: $az-line-height-h4, font-weight: 600, font-size-serif: $az-font-size-fluid-serif-h4, line-height-serif: $az-line-height-serif-h4),
-+  5: (font-size: $az-font-size-fluid-h5, line-height: $az-line-height-h5, font-weight: 600, font-size-serif: $az-font-size-fluid-serif-h5, line-height-serif: $az-line-height-serif-h5),
-+  6: (font-size: $az-font-size-fluid-h6, line-height: $az-line-height-h6, font-weight: 600, font-size-serif: $az-font-size-fluid-serif-h6, line-height-serif: $az-line-height-serif-h6)
++  1: (font-size: $az-font-size-fluid-h1, line-height: $az-line-height-120, font-weight: 600, font-size-serif: $az-font-size-fluid-serif-h1, line-height-serif: $az-line-height-120, margin-top: .667em),
++  2: (font-size: $az-font-size-fluid-h2, line-height: $az-line-height-120, font-weight: 600, font-size-serif: $az-font-size-fluid-serif-h2, line-height-serif: $az-line-height-120),
++  3: (font-size: $az-font-size-fluid-h3, line-height: $az-line-height-125, font-weight: 600, font-size-serif: $az-font-size-fluid-serif-h3, line-height-serif: $az-line-height-125),
++  4: (font-size: $az-font-size-fluid-h4, line-height: $az-line-height-125, font-weight: 600, font-size-serif: $az-font-size-fluid-serif-h4, line-height-serif: $az-line-height-125),
++  5: (font-size: $az-font-size-fluid-h5, line-height: $az-line-height-133, font-weight: 600, font-size-serif: $az-font-size-fluid-serif-h5, line-height-serif: $az-line-height-133),
++  6: (font-size: $az-font-size-fluid-h6, line-height: $az-line-height-133, font-weight: 600, font-size-serif: $az-font-size-fluid-serif-h6, line-height-serif: $az-line-height-133)
  ) !default;
  
  /*

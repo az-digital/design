@@ -38,33 +38,32 @@ Headings are Semibold, in Proxima Nova or Garamond Premier Pro. Each level has a
 
 ## Line heights
 
-Every line height is a ratio of the font size, so one token works at any size. Choose it by what the text is, not by how big it is.
+Every line height is a ratio of the font size, so one token works at any size. The number in a token's name is the ratio as a percent: `az.line-height.120` is 120% of the font size. Choose it by what the text is, not by how big it is.
 
 <table>
   <tbody>
     <tr><th>Token</th><th>Use it for</th><th>Why</th></tr>
-    <tr><td style={{ whiteSpace: 'nowrap' }}><code>az.line-height.h1</code>–<code>h6</code></td><td>Proxima Nova headings, with the token for the same level as the font size</td><td>Big text needs less space between lines, compared with its size, than small text. So the ratio grows as the level drops, from 1.1818 for H1 to 1.4444 for H6.</td></tr>
-    <tr><td style={{ whiteSpace: 'nowrap' }}><code>az.line-height.serif.h1</code>–<code>h6</code></td><td>Garamond Premier Pro headings, the same way</td><td>Garamond headings are larger at each level, so their ratios are a little tighter.</td></tr>
-    <tr><td style={{ whiteSpace: 'nowrap' }}><Token data={getTokenData('az.line-height.base')} /></td><td>Body copy and any text that wraps to several lines</td><td>1.5 keeps paragraphs easy to read, and matches the spacing <a href="https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html" target="_top">WCAG's text spacing guidance</a> uses for readable text.</td></tr>
-    <tr><td style={{ whiteSpace: 'nowrap' }}><Token data={getTokenData('az.line-height.sm')} /></td><td>Short text in tight spaces that rarely wraps, such as labels and captions</td><td>It keeps small blocks compact while leaving room for a second line.</td></tr>
-    <tr><td style={{ whiteSpace: 'nowrap' }}><Token data={getTokenData('az.line-height.medium')} /></td><td>Large text that isn't a heading level, such as display text or a statistic</td><td>It sits close to the heading ratios, so large text looks like part of the same scale.</td></tr>
+    <tr><td style={{ whiteSpace: 'nowrap' }}><Token data={getTokenData('az.line-height.120')} /></td><td>H1 and H2 headings, and small and large button labels</td><td>Big text needs less space between lines, compared with its size, than small text.</td></tr>
+    <tr><td style={{ whiteSpace: 'nowrap' }}><Token data={getTokenData('az.line-height.125')} /></td><td>H3 and H4 headings</td><td>A little more space, as the text gets smaller.</td></tr>
+    <tr><td style={{ whiteSpace: 'nowrap' }}><Token data={getTokenData('az.line-height.133')} /></td><td>H5 and H6 headings, card titles and default button labels</td><td>Small headings often wrap, so they need more space. The value is 1.3333, which gives 24px on 18px text.</td></tr>
+    <tr><td style={{ whiteSpace: 'nowrap' }}><Token data={getTokenData('az.line-height.150')} /></td><td>Body copy, links and any text that wraps to several lines</td><td>1.5 keeps paragraphs easy to read, and matches the spacing <a href="https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html" target="_top">WCAG's text spacing guidance</a> uses for readable text.</td></tr>
   </tbody>
 </table>
 
 - **Use the token, not a pixel value.** A ratio is passed down as a ratio, so text inside the element gets the right spacing for its own size. A pixel line height is passed down as pixels and crowds or spreads larger and smaller text.
-- **Pair the heading tokens with their own level and typeface.** An H2 font size takes `az.line-height.h2`, and a Garamond H2 takes `az.line-height.serif.h2`, at every screen width.
+- **Use the same token in both typefaces and at every screen width.** An H2 takes `az.line-height.120` in Proxima Nova and in Garamond Premier Pro.
 - **Don't use line height to space blocks apart.** Use the spacing tokens between paragraphs, headings and components.
 
 ## Using the scales in code
 
-Font sizes are output in rem, so they follow the reader's browser text size. Line heights are ratios of the font size (`1.1818` is 118.18%), so one line height works at every size. Use the fluid font size for headings:
+Font sizes are output in rem, so they follow the reader's browser text size. Line heights are ratios of the font size (`1.2` is 120%), so one line height works at every size. Use the fluid font size for headings:
 
 ```css
 h1 {
   font-family: var(--az-font-family-sans-serif);
   font-weight: var(--az-font-weight-semibold);
   font-size: var(--az-font-size-fluid-h1);
-  line-height: var(--az-line-height-h1);
+  line-height: var(--az-line-height-120);
 }
 ```
 
@@ -75,7 +74,7 @@ Where a heading should switch sizes at a breakpoint instead of growing, use the 
 ```css
 h1 {
   font-size: var(--az-font-size-fluid-h1-min);
-  line-height: var(--az-line-height-h1);
+  line-height: var(--az-line-height-120);
 }
 
 @media (min-width: 1200px) {
@@ -102,7 +101,7 @@ A theme can change a heading's mobile or desktop size for part of a page, and th
 </section>
 ```
 
-Inside that section, `--az-font-size-fluid-h1` grows from 2.5rem at 576px wide to 3.75rem at 1200px, and is 3.125rem halfway, at 888px. The line height stays 1.1818 times whatever the size is. Headings outside it keep the standard scale. A theme can set its own line height, such as `--az-line-height-h1: 1.25`, on any element.
+Inside that section, `--az-font-size-fluid-h1` grows from 2.5rem at 576px wide to 3.75rem at 1200px, and is 3.125rem halfway, at 888px. The line height stays 1.2 times whatever the size is. Headings outside it keep the standard scale. To give a theme's headings a different line height, point the heading's `line-height` at another step, such as `var(--az-line-height-125)`. Don't change a token's value, because other text uses it and its name says what it is.
 
 - **Use the `data-az-theme` element.** The fluid font sizes are worked out again on every element with the attribute, from the values there. Sizes set on an element without it change its mobile and desktop tokens, but its fluid sizes keep the values from the nearest element above it that has the attribute.
 - **Change the mobile and desktop sizes, not the fluid ones.** The breakpoints stay `sm` and `xl`.

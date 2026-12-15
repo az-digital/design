@@ -3,6 +3,9 @@ import { getTokenData, Token } from '@az-digital/storybook-addon-tokens';
 
 const LEVELS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const;
 
+/** Each level's line-height step, the same in both typefaces. */
+const LINE_HEIGHT = { h1: 120, h2: 120, h3: 125, h4: 125, h5: 133, h6: 133 } as const;
+
 const TABLE_STYLE: CSSProperties = {
   borderCollapse: 'collapse',
   margin: '16px 0',
@@ -76,7 +79,7 @@ export function TypeScale({ family }: { family: 'sans' | 'serif' }) {
         </thead>
         {LEVELS.map((level) => {
           const size = `az.font-size.${part}${level}`;
-          const lineHeight = `az.line-height.${part}${level}`;
+          const lineHeight = `az.line-height.${LINE_HEIGHT[level]}`;
           const minSize = `az.font-size.fluid.${part}${level}-min`;
           const fluidSize = `az.font-size.fluid.${part}${level}`;
           const cssName = (token: string) => `var(--${token.replaceAll('.', '-')})`;

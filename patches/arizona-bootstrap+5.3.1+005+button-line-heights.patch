@@ -1,0 +1,43 @@
+diff --git a/node_modules/arizona-bootstrap/scss/override/_buttons.scss b/node_modules/arizona-bootstrap/scss/override/_buttons.scss
+index b23a094..24104d7 100644
+--- a/node_modules/arizona-bootstrap/scss/override/_buttons.scss
++++ b/node_modules/arizona-bootstrap/scss/override/_buttons.scss
+@@ -34,7 +34,7 @@
+ }
+ 
+ .btn-sm {
+-  --bs-btn-line-height: 1.4375rem;
++  --bs-btn-line-height: #{$btn-font-size-sm * $az-line-height-120}; // 19.2px at 16px
+ 
+   &:has(.spinner-border),
+   &:has(.spinner-grow),
+@@ -44,13 +44,13 @@
+ }
+ 
+ .btn-lg {
+-  --bs-btn-line-height: 1.6875rem;
++  --bs-btn-line-height: #{$btn-font-size-lg * $az-line-height-120}; // 26.4px at 22px
+   letter-spacing: .18px;
+ 
+   &:has(.spinner-border),
+   &:has(.spinner-grow),
+   &.placeholder {
+-    min-height: 55px;
++    min-height: 54.4px;
+   }
+ }
+ 
+diff --git a/node_modules/arizona-bootstrap/scss/override/_variables.scss b/node_modules/arizona-bootstrap/scss/override/_variables.scss
+index e47746a..8d19136 100644
+--- a/node_modules/arizona-bootstrap/scss/override/_variables.scss
++++ b/node_modules/arizona-bootstrap/scss/override/_variables.scss
+@@ -118,7 +118,8 @@ $btn-padding-y: 9px !default;
+ $btn-padding-x: 28px !default;
+ // inspect() keeps the quotes that Bootstrap's interpolation would strip.
+ $btn-font-family: inspect(join(proxima-nova-condensed, $font-family-sans-serif, comma)) !default;
+-$btn-line-height: 24px !default;
++// A length, not a ratio, so an icon inside the button doesn't make it taller.
++$btn-line-height: $font-size-base * $az-line-height-133 !default; // 24px at 18px
+ $btn-padding-y-sm: 4px !default;
+ $btn-padding-x-sm: 14px !default;
+ $btn-font-size-sm: 1rem !default;

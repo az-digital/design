@@ -116,23 +116,10 @@ export const az: {
     "bold": string
   },
   "lineHeight": {
-    "base": string,
-    "sm": string,
-    "medium": string,
-    "h1": string,
-    "h2": string,
-    "h3": string,
-    "h4": string,
-    "h5": string,
-    "h6": string,
-    "serif": {
-      "h1": string,
-      "h2": string,
-      "h3": string,
-      "h4": string,
-      "h5": string,
-      "h6": string
-    }
+    "120": string,
+    "125": string,
+    "133": string,
+    "150": string
   },
   "fontSize": {
     "root": string,

@@ -5,7 +5,8 @@ import type { ButtonColor } from './types';
 // `<az-button>`'s shadow styles, from the button contract
 // (`packages/contracts/contracts/button.contract.json`). Its design tokens come from
 // @az-digital/tokens' CSS variables, so the page has to load tokens.css; its own
-// values are written here.
+// values are written here. Line heights are worked out from the button's own text size
+// (1em), so an icon inside it, at any size, doesn't make it taller.
 
 const bg = az.color.bg.button;
 const fg = az.color.fg;
@@ -74,7 +75,7 @@ export const buttonStyles = unsafeCSS(`
     font-family: proxima-nova-condensed, "Proxima Nova Condensed", proxima-nova, calibri, sans-serif;
     font-size: 18px;
     font-weight: 700;
-    line-height: 24px;
+    line-height: calc(1em * ${az.lineHeight['133']});
     letter-spacing: 0.14px;
     text-align: center;
     cursor: pointer;
@@ -104,13 +105,13 @@ export const buttonStyles = unsafeCSS(`
   :host([size="small"]) button {
     padding: 3px 11px;
     font-size: 16px;
-    line-height: 19px;
+    line-height: calc(1em * ${az.lineHeight['120']});
   }
 
   :host([size="large"]) button {
     padding: 12px 34px;
     font-size: 22px;
-    line-height: 27px;
+    line-height: calc(1em * ${az.lineHeight['120']});
     letter-spacing: 0.18px;
   }
 ${Object.entries(colors)

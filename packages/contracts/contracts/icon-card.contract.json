@@ -7,7 +7,7 @@
     "az-digital/arizona-bootstrap#2365 (design-reviewed): 16px corners, 24px card padding, the 8px space below the title, the 16px space below the text, the Cloud fill and Tinta text",
     "az-digital/arizona-bootstrap#2365 (design-reviewed): the 60px icon and the 16px space below it",
     "az-digital/arizona-bootstrap#2273 (closes #2271): 18px body text; az-digital/arizona-bootstrap#2286: its 28px line height",
-    "Arizona Bootstrap 5.2: the title's 30px line height (.h5)",
+    "Figma Card/heading text style: the title's 133.33% line height, the same as an H5's",
     "az-digital/arizona-bootstrap#2365 (design-reviewed): .card.bg-cloud.hover: the hover colors, and their 300ms ease-out fade",
     "The AZ Digital UX Design System Figma file's Card component (2026-10-29): Style Cloud, with Default and Hover states"
   ],
@@ -96,11 +96,7 @@
               "$description": "Card title text size."
             },
             "font.weight": "{az.font-weight.bold}",
-            "line-height": {
-              "$type": "number",
-              "$value": 1.3636,
-              "$description": "Card title line height, as a multiple of its text size (30px at 22px). The space below the title is measured from this line."
-            },
+            "line-height": "{az.line-height.133}",
             "margin-bottom": "{az.spacing.100}"
           },
           "states": {
@@ -127,7 +123,7 @@
               "$description": "Card text size: the same as body text."
             },
             "font.weight": "{az.font-weight.normal}",
-            "line-height": "{az.line-height.base}",
+            "line-height": "{az.line-height.150}",
             "margin-bottom": "{az.spacing.200}"
           },
           "states": {

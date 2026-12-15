@@ -8,7 +8,7 @@
     "az-digital/arizona-bootstrap#2365 (design-reviewed): .card.bg-cloud.hover: the 300ms ease-out color fade, used here for the title so the cards match",
     "az-digital/arizona-bootstrap#2365 (design-reviewed): the square image, the title's blue gradient over its bottom half, and the title's 24px padding",
     "az-digital/arizona-bootstrap#2365 (design-reviewed): the image's 8% zoom over 250ms",
-    "Arizona Bootstrap 5.2: the title's 30px line height (.h5)"
+    "Figma Card/heading text style: the title's 133.33% line height, the same as an H5's"
   ],
   "anatomy": {
     "root": {
@@ -87,11 +87,7 @@
               "$description": "Card title text size."
             },
             "font.weight": "{az.font-weight.bold}",
-            "line-height": {
-              "$type": "number",
-              "$value": 1.3636,
-              "$description": "Card title line height, as a multiple of its text size (30px at 22px). The space below the title is measured from this line."
-            },
+            "line-height": "{az.line-height.133}",
             "gradient.color": "{az.color.brand.blue}",
             "height": {
               "$type": "number",

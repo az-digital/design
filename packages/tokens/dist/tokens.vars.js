@@ -116,23 +116,10 @@ export const az = {
     "bold": "var(--az-font-weight-bold)"
   },
   "lineHeight": {
-    "base": "var(--az-line-height-base)",
-    "sm": "var(--az-line-height-sm)",
-    "medium": "var(--az-line-height-medium)",
-    "h1": "var(--az-line-height-h1)",
-    "h2": "var(--az-line-height-h2)",
-    "h3": "var(--az-line-height-h3)",
-    "h4": "var(--az-line-height-h4)",
-    "h5": "var(--az-line-height-h5)",
-    "h6": "var(--az-line-height-h6)",
-    "serif": {
-      "h1": "var(--az-line-height-serif-h1)",
-      "h2": "var(--az-line-height-serif-h2)",
-      "h3": "var(--az-line-height-serif-h3)",
-      "h4": "var(--az-line-height-serif-h4)",
-      "h5": "var(--az-line-height-serif-h5)",
-      "h6": "var(--az-line-height-serif-h6)"
-    }
+    "120": "var(--az-line-height-120)",
+    "125": "var(--az-line-height-125)",
+    "133": "var(--az-line-height-133)",
+    "150": "var(--az-line-height-150)"
   },
   "fontSize": {
     "root": "var(--az-font-size-root)",

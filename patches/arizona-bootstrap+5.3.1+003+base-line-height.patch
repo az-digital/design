@@ -13,7 +13,7 @@ index 7c8f3ad..0c1cba0 100644
  $az-color-brand-tinta: #03132e;
  $az-color-brand-azurite: #1e5288;
  $az-color-brand-arroyo-blue: #106ab1;
-@@ -16,4 +16,137 @@ $az-color-brand-brick: #85372b;
+@@ -16,4 +16,126 @@ $az-color-brand-brick: #85372b;
  $az-color-brand-cloud: #e5eff7;
  $az-color-brand-caliche: #f2efea;
  $az-color-brand-white: #ffffff;
@@ -71,21 +71,10 @@ index 7c8f3ad..0c1cba0 100644
 +$az-font-weight-medium: 500;
 +$az-font-weight-semibold: 600;
 +$az-font-weight-bold: 700;
-+$az-line-height-base: 1.5; // Line height, as a multiple of the font size, for body copy and any text that wraps to several lines.
-+$az-line-height-sm: 1.25; // Line height, as a multiple of the font size, for short text in tight spaces that rarely wraps, such as labels and captions.
-+$az-line-height-medium: 1.2; // Line height, as a multiple of the font size, for large text that isn't a heading level, such as display text or a statistic.
-+$az-line-height-h1: 1.1818; // Line height, as a multiple of the font size, for the primary page heading (H1) using Proxima Nova, at every screen width.
-+$az-line-height-h2: 1.2105; // Line height, as a multiple of the font size, for the secondary heading (H2) for major content sections using Proxima Nova, at every screen width.
-+$az-line-height-h3: 1.25; // Line height, as a multiple of the font size, for the third-level heading (H3) for subsections within content sections using Proxima Nova, at every screen width.
-+$az-line-height-h4: 1.2857; // Line height, as a multiple of the font size, for the fourth-level heading (H4) for nested subsections using Proxima Nova, at every screen width.
-+$az-line-height-h5: 1.3636; // Line height, as a multiple of the font size, for the fifth-level heading (H5) for content subdivisions within H4 sections using Proxima Nova, at every screen width.
-+$az-line-height-h6: 1.4444; // Line height, as a multiple of the font size, for the sixth-level heading (H6) for content subdivisions within H5 sections using Proxima Nova, at every screen width.
-+$az-line-height-serif-h1: 1.1667; // Line height, as a multiple of the font size, for the primary page heading (H1) using Garamond Premier Pro, at every screen width.
-+$az-line-height-serif-h2: 1.1905; // Line height, as a multiple of the font size, for the secondary heading (H2) for major content sections using Garamond Premier Pro, at every screen width.
-+$az-line-height-serif-h3: 1.2222; // Line height, as a multiple of the font size, for the third-level heading (H3) for subsections within content sections using Garamond Premier Pro, at every screen width.
-+$az-line-height-serif-h4: 1.2667; // Line height, as a multiple of the font size, for the fourth-level heading (H4) for nested subsections using Garamond Premier Pro, at every screen width.
-+$az-line-height-serif-h5: 1.3333; // Line height, as a multiple of the font size, for the fifth-level heading (H5) for content subdivisions within H4 sections using Garamond Premier Pro, at every screen width.
-+$az-line-height-serif-h6: 1.4; // Line height, as a multiple of the font size, for the sixth-level heading (H6) for content subdivisions within H5 sections using Garamond Premier Pro, at every screen width.
++$az-line-height-120: 1.2; // Line height, as a multiple of the font size, for the largest headings (H1, H2), at every screen width, and for small and large button labels.
++$az-line-height-125: 1.25; // Line height, as a multiple of the font size, for third- and fourth-level headings (H3, H4), at every screen width.
++$az-line-height-133: 1.3333; // Line height, as a multiple of the font size, for fifth- and sixth-level headings (H5, H6), at every screen width, and for card titles and default button labels. The exact ratio is four thirds.
++$az-line-height-150: 1.5; // Line height, as a multiple of the font size, for body copy, links and any text that wraps to several lines.
 +$az-font-size-root: 1rem;
 +$az-font-size-sm: 0.875rem;
 +$az-font-size-lg: 1.25rem;
@@ -160,7 +149,7 @@ index 7686f19..62bb614 100644
  */
  $font-size-base: 1.125rem !default;
 -$line-height-base: 1.5556 !default; // 28px at $font-size-base (18px)
-+$line-height-base: $az-line-height-base !default; // 27px at $font-size-base (18px)
++$line-height-base: $az-line-height-150 !default; // 27px at $font-size-base (18px)
  $link-color: $red !default;
  // fusv-disable
  $link-hover-color: $sonoran-red !default;
