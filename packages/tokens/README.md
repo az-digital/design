@@ -63,11 +63,11 @@ To update tokens, change the canonical source `tokens.json`, then regenerate the
 npm run build:tokens
 ```
 
-Do not edit files in `dist/` directly. See the [token contribution guide](https://digital.arizona.edu/design/latest/?path=/docs/primary-foundations-tokens-contributing--docs) for the supported contribution workflow.
+Do not edit files in `dist/` directly. See the [token contribution guide](https://digital.arizona.edu/design/latest/?path=/docs/primary-tokens-contributing--docs) for the supported contribution workflow.
 
 ## Documentation
 
-- [How to Use Design Tokens](https://digital.arizona.edu/design/latest/?path=/docs/primary-foundations-tokens-how-to-use--docs)
-- [Token Naming](https://digital.arizona.edu/design/latest/?path=/docs/primary-foundations-tokens-naming--docs)
-- [Token Contributing](https://digital.arizona.edu/design/latest/?path=/docs/primary-foundations-tokens-contributing--docs)
+- [Using Design Tokens in Figma](https://digital.arizona.edu/design/latest/?path=/docs/primary-tokens-using-in-figma--docs)
+- [Token Naming](https://digital.arizona.edu/design/latest/?path=/docs/primary-tokens-naming--docs)
+- [Token Contributing](https://digital.arizona.edu/design/latest/?path=/docs/primary-tokens-contributing--docs)
 - [Repository contribution guidance](../../README.md#contributing)
