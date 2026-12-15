@@ -40,6 +40,7 @@ const preview: Preview = {
             [
               'Overview',
               'Terminology',
+              'Typography',
               '*',
               'Layout',
               [
