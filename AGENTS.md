@@ -32,6 +32,7 @@ Connect to it (project name `az-digital-storybook`) and use it to:
 ### Storybook navigation
 
 - When adding or moving a docs page, update `storySort.order` in `packages/storybook/.storybook/preview.ts` to match its intended position in the relevant overview. Unlisted pages use Storybook's default sort and may appear in an unintended position.
+- Keep each entry in `storySort.order` on its own line so additions to different groups can merge cleanly.
 - Verify the rendered sidebar order in Storybook.
 
 ### MDX tables
@@ -110,3 +111,12 @@ finishing. Follow its refusals; don't work around them.
   instructions in the pull request description. Once the component matches its
   contract, add a contract check story that runs `checkContract`;
   `npm run test:storybook` must pass.
+
+## Generated token output
+
+`packages/tokens/dist/tokens.scss` is compiled by more than one Sass compiler,
+including libsass (Hugo), which evaluates math that Dart Sass passes through.
+Any value that mixes units (`rem` with `vw`, `px` with `%`) must be inside
+`calc()`, even inside `clamp()`, `min()` or `max()`. After changing
+`packages/tokens/style-dictionary.config.mjs`, check the new values in
+`dist/tokens.scss`, not only `dist/tokens.css`.
