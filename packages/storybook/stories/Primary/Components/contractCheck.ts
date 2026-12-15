@@ -230,7 +230,7 @@ function ring(style: CSSStyleDeclaration, cssProperty: string) {
  *   where its parts meet.
  */
 export type ContractTarget = {
-  parts: { root: HTMLElement } & Record<string, HTMLElement>;
+  parts: { root: HTMLElement } & Record<string, HTMLElement | undefined>;
   focus?: HTMLElement;
   hover?: Record<string, string> | 'focus-visible';
   sizeAsFontSize?: string[];
@@ -314,7 +314,7 @@ export function checkContract(target: HTMLElement | ContractTarget, contract: st
   for (const row of contractRowsFor.filter((r) => !CSS[r.property] && !isShape(r) && !isOpacityRow(r))) {
     mismatches.push(`${name} › ${row.part} › ${row.property}: no CSS property to check it with`);
   }
-  const checkable = (row: Row) => CSS[row.property] && !isOpacityRow(row) && (row.condition !== 'focus-visible' || !row.property.startsWith('ring.') || parts[row.part].contains(focus));
+  const checkable = (row: Row) => CSS[row.property] && !isOpacityRow(row) && (row.condition !== 'focus-visible' || !row.property.startsWith('ring.') || parts[row.part]!.contains(focus));
 
   // Sets a form control's state without its transitions, so its colors change at
   // once instead of fading in while they're read.
@@ -334,7 +334,7 @@ export function checkContract(target: HTMLElement | ContractTarget, contract: st
   if (input) setState(input, resting);
 
   for (const row of contractRowsFor.filter((r) => r.kind === 'default')) {
-    const element = parts[row.part];
+    const element = parts[row.part]!;
     // A margin is the space between a part and the one beside it, so it's checked
     // only where there is one: a last paragraph's bottom margin is 0.
     if (row.property === 'margin-bottom' && !element.nextElementSibling) continue;
@@ -355,7 +355,7 @@ export function checkContract(target: HTMLElement | ContractTarget, contract: st
     for (const row of contractRowsFor.filter((r) => r.condition === 'hover' && CSS[r.property])) {
       // One hover color covers every side, so it's read once.
       const drawnFrom = hover[`${row.part} ${row.property}`];
-      const read = (cssProperty: string) => (drawnFrom ? computed(cssProperty, drawnFrom, parts.root) : getComputedStyle(parts[row.part]).getPropertyValue(cssProperty));
+      const read = (cssProperty: string) => (drawnFrom ? computed(cssProperty, drawnFrom, parts.root) : getComputedStyle(parts[row.part]!).getPropertyValue(cssProperty));
       compare(row, read, [CSS[row.property]]);
     }
   }
@@ -374,7 +374,7 @@ export function checkContract(target: HTMLElement | ContractTarget, contract: st
       for (const row of focusRows) {
         // A focus ring is drawn on the element with focus.
         const isRing = row.property.startsWith('ring.');
-        const style = getComputedStyle(isRing ? focus : parts[row.part]);
+        const style = getComputedStyle(isRing ? focus : parts[row.part]!);
         compare(row, (cssProperty) => (isRing ? ring(style, cssProperty) : style.getPropertyValue(cssProperty)));
       }
     }
@@ -395,7 +395,7 @@ export function checkContract(target: HTMLElement | ContractTarget, contract: st
     if (!stateRows.length) continue;
     setState(stateControl, { ...resting, ...set });
     for (const row of stateRows) {
-      const style = getComputedStyle(parts[row.part]);
+      const style = getComputedStyle(parts[row.part]!);
       compare(row, (cssProperty) => style.getPropertyValue(cssProperty));
     }
     setState(stateControl, resting);
