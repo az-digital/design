@@ -41,16 +41,6 @@ const preview: Preview = {
               'Overview',
               'Terminology',
               'Typography',
-              '*',
-              'Layout',
-              [
-                'Overview',
-                'Breakpoints',
-                'Grid',
-                'Spacing',
-                '*',
-              ],
-              'Terminology',
               'Accessibility',
               [
                 '*',
@@ -63,6 +53,14 @@ const preview: Preview = {
               [
                 '*',
               ],
+              'Layout',
+              [
+                'Overview',
+                'Breakpoints',
+                'Grid',
+                'Spacing',
+                '*',
+              ],
               'Usability',
               [
                 '*',
@@ -72,6 +70,7 @@ const preview: Preview = {
             'Components',
             [
               'Overview',
+              'Contributing',
               'Buttons',
               [
                 'Docs',
