@@ -95,14 +95,14 @@ const preview: Preview = {
                 ],
                 'Table',
                 'Tabs',
-                'Inputs',
-                [
-                  '*',
-                ],
-                'Indicators',
-                [
-                  '*',
-                ],
+              ],
+              'Inputs',
+              [
+                '*',
+              ],
+              'Indicators',
+              [
+                '*',
               ],
               'Navigation',
               [
