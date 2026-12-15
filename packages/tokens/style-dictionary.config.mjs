@@ -229,13 +229,6 @@ export default {
           destination: 'tokens.css',
           format: 'css/variables-themed',
           options: {
-            tokenReference: (token) => `var(--${token.name})`,
-            tokenValue: (token) => {
-              const value = token.original.$value;
-              return typeof value === 'string' && value.includes('{')
-                ? value.replace(/\{([^}]+)\}/g, (_, reference) => `var(--${reference.replaceAll('.', '-')})`)
-                : token.$value;
-            },
             selector: ':root',
             showFileHeader: false,
             // A custom format, so tell @az-digital/storybook-addon-tokens how each
