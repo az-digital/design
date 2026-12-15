@@ -160,9 +160,9 @@
   }
 }
 
-/* Without progress(), a nested theme gets its mobile value, then its desktop value from 1200px. */
+/* Without progress(), a [data-az-theme] element gets its mobile value, then its desktop value from 1200px. */
 @supports not (width: calc(1px * progress(1, 0, 2))) {
-  [data-az-theme]:not(:root) {
+  [data-az-theme] {
     --az-font-size-fluid-serif-h1: var(--az-font-size-fluid-serif-h1-min);
     --az-font-size-fluid-serif-h2: var(--az-font-size-fluid-serif-h2-min);
     --az-font-size-fluid-serif-h3: var(--az-font-size-fluid-serif-h3-min);
@@ -178,7 +178,7 @@
   }
 
   @media (min-width: 1200px) {
-    [data-az-theme]:not(:root) {
+    [data-az-theme] {
       --az-font-size-fluid-serif-h1: var(--az-font-size-serif-h1);
       --az-font-size-fluid-serif-h2: var(--az-font-size-serif-h2);
       --az-font-size-fluid-serif-h3: var(--az-font-size-serif-h3);

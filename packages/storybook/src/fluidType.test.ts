@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Browser } from 'playwright';
+import { compile, Logger } from 'sass-embedded';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 /**
@@ -14,6 +15,13 @@ const tokensCss = readFileSync(
   fileURLToPath(new URL('../../tokens/dist/tokens.css', import.meta.url)),
   'utf8',
 );
+
+/** Arizona Bootstrap compiled on its own, with this repo's patches and no tokens.css. */
+const modules = fileURLToPath(new URL('../../../node_modules', import.meta.url));
+const arizonaBootstrapCss = compile(`${modules}/arizona-bootstrap/scss/arizona-bootstrap.scss`, {
+  loadPaths: [modules],
+  logger: Logger.silent,
+}).css;
 
 const SUPPORTS = '(width: calc(1px * progress(1, 0, 2)))';
 /** tokens.css as a browser without progress() reads it. */
@@ -46,12 +54,12 @@ afterAll(async () => {
 /** H1's line height as a multiple of its font size. */
 const H1_RATIO = 1.2;
 
-/** H1's fluid font size and line height, in px, at one viewport width. */
-async function measure(css: string, width: number) {
+/** H1's fluid font size and line height, in px, at one viewport width, with an optional theme on `<html>`. */
+async function measure(css: string, width: number, rootTheme?: string) {
   const page = await browser.newPage({ viewport: { width, height: 600 } });
   try {
     await page.setContent(
-      `<!doctype html><html data-az-theme="default"><head><style>${css}${THEME}</style></head><body>${BODY}</body></html>`,
+      `<!doctype html><html${rootTheme ? ` data-az-theme="${rootTheme}"` : ''}><head><style>${css}${THEME}</style></head><body>${BODY}</body></html>`,
     );
     return await page.evaluate(() => {
       const read = (id: string) => {
@@ -95,6 +103,43 @@ describe('fluid type scale', () => {
     const result = await measure(withoutProgress, width);
     expectH1(result.root, root, 0);
     expectH1(result.theme, theme, 1);
+  }, 30_000);
+
+  it.each([
+    [576, 40],
+    [888, 50],
+    [1200, 60],
+  ])('at %ipx follows a theme on <html>', async (width, size) => {
+    const result = await measure(tokensCss, width, 'test');
+    expectH1(result.root, size, 1);
+  }, 30_000);
+
+  it.each([
+    [576, 40],
+    [1199, 40],
+    [1200, 60],
+  ])('without progress(), at %ipx follows a theme on <html>', async (width, size) => {
+    const result = await measure(withoutProgress, width, 'test');
+    expectH1(result.root, size, 1);
+  }, 30_000);
+
+  it.each([
+    // width, then H1 to H6 (px)
+    [400, [36, 32, 28, 26, 22, 18]],
+    [888, [40, 35, 30, 27, 22, 18]],
+    [1600, [44, 38, 32, 28, 22, 18]],
+  ])('in Arizona Bootstrap without tokens.css, at %ipx headings keep their sizes', async (width, sizes) => {
+    const page = await browser.newPage({ viewport: { width, height: 600 } });
+    try {
+      const headings = sizes.map((_, index) => `<h${index + 1}>Heading</h${index + 1}>`).join('');
+      await page.setContent(`<!doctype html><html><head><style>${arizonaBootstrapCss}</style></head><body>${headings}</body></html>`);
+      const measured = await page.evaluate(() =>
+        [...document.querySelectorAll('h1, h2, h3, h4, h5, h6')].map((heading) => parseFloat(getComputedStyle(heading).fontSize)),
+      );
+      measured.forEach((size, index) => expect(size).toBeCloseTo(sizes[index], 1));
+    } finally {
+      await page.close();
+    }
   }, 30_000);
 
   it('tests the same support condition tokens.css uses', () => {

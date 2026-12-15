@@ -148,9 +148,9 @@ const SUPPORTS_PROGRESS = '(width: calc(1px * progress(1, 0, 2)))';
  * that overrides the mobile (`*-min`) or desktop token: they're worked out again
  * from that element's values, on the same breakpoints.
  *
- * Browsers without `progress()` keep the `:root` value, so outside a theme
- * nothing changes. Inside a nested theme they get its mobile value, then its
- * desktop value from the `xl` breakpoint.
+ * Browsers without `progress()` keep the `:root` value on a page with no theme.
+ * On a `[data-az-theme]` element, `<html>` included, they get the theme's mobile
+ * value, then its desktop value from the `xl` breakpoint.
  */
 const cssVariablesThemed = async (args) => {
   const base = await StyleDictionary.hooks.formats['css/variables'](args);
@@ -173,14 +173,14 @@ ${declare('    ', ({ min, max }) => `calc(${cssVar(min)} + (${cssVar(max)} - ${c
   }
 }
 
-/* Without progress(), a nested theme gets its mobile value, then its desktop value from ${toWidth}. */
+/* Without progress(), a [data-az-theme] element gets its mobile value, then its desktop value from ${toWidth}. */
 @supports not ${SUPPORTS_PROGRESS} {
-  [data-az-theme]:not(:root) {
+  [data-az-theme] {
 ${declare('    ', ({ min }) => cssVar(min))}
   }
 
   @media (min-width: ${toWidth}) {
-    [data-az-theme]:not(:root) {
+    [data-az-theme] {
 ${declare('      ', ({ max }) => cssVar(max))}
     }
   }
@@ -204,13 +204,14 @@ export default {
         transform: (token) => pxToRem(Number(PX.exec(String(token.$value ?? token.value))[1])),
       },
       // In Sass, a fluid token is its CSS custom property, so it follows themes
-      // the same way (see css/variables-themed). Needs tokens.css on the page.
+      // the same way (see css/variables-themed). On a page without tokens.css the
+      // property isn't defined, so its value is the fallback: the standard fluid size.
       'scss/fluid-as-custom-property': {
         type: 'value',
         // Runs on tokens with references too, after they're resolved.
         transitive: true,
         filter: (token) => Boolean(fluidEnds(token)),
-        transform: (token) => `var(--${token.path.join('-')})`,
+        transform: (token) => `var(--${token.path.join('-')}, ${token.$value ?? token.value})`,
       },
     },
     formats: {
