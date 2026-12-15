@@ -8,14 +8,14 @@
     "Arizona Bootstrap 5.3.x buttons, from az-digital/arizona-bootstrap#2281 (2026 brand buttons, which match the approved Adobe XD designs) and #2339",
     "az-digital/arizona-bootstrap#2378: small buttons use 16px text",
     "Figma Buttons component: the colors for each background and state (hover, focus, active)",
-    "az-digital/design#89: where the sources differ, Arizona Bootstrap wins, except for colors, which follow Figma; colors use the current palette's names and values"
+    "az-digital/design#89: where the sources differ, Arizona Bootstrap wins, except for colors and line heights, which follow Figma (line heights use the line-height tokens, as Figma's Button text styles do); colors use the current palette's names and values"
   ],
   "variants": {
     "size": {
       "description": "The button's size. With none chosen, it's the default size.",
       "options": {
         "small": {
-          "description": "A small button, 29px tall.",
+          "description": "A small button, about 29px tall (29.2px).",
           "anatomy": {
             "root": {
               "tokens": {
@@ -47,14 +47,7 @@
                       },
                       "$description": "Small button label text size."
                     },
-                    "line-height": {
-                      "$type": "dimension",
-                      "$value": {
-                        "value": 19,
-                        "unit": "px"
-                      },
-                      "$description": "Small button label line height."
-                    }
+                    "line-height": "{az.line-height.120}"
                   }
                 }
               }
@@ -62,7 +55,7 @@
           }
         },
         "large": {
-          "description": "A large button, 55px tall.",
+          "description": "A large button, about 54px tall (54.4px).",
           "anatomy": {
             "root": {
               "tokens": {
@@ -94,14 +87,7 @@
                       },
                       "$description": "Large button label text size."
                     },
-                    "line-height": {
-                      "$type": "dimension",
-                      "$value": {
-                        "value": 27,
-                        "unit": "px"
-                      },
-                      "$description": "Large button label line height."
-                    },
+                    "line-height": "{az.line-height.120}",
                     "letter-spacing": {
                       "$type": "dimension",
                       "$value": {
@@ -608,11 +594,7 @@
               ],
               "$description": "Button label typeface: Proxima Nova Condensed."
             },
-            "font.weight": {
-              "$type": "fontWeight",
-              "$value": 700,
-              "$description": "Button label weight (Bold)."
-            },
+            "font.weight": "{az.font-weight.bold}",
             "font.size": {
               "$type": "dimension",
               "$value": {
@@ -621,14 +603,7 @@
               },
               "$description": "Button label text size."
             },
-            "line-height": {
-              "$type": "dimension",
-              "$value": {
-                "value": 24,
-                "unit": "px"
-              },
-              "$description": "Button label line height."
-            },
+            "line-height": "{az.line-height.133}",
             "letter-spacing": {
               "$type": "dimension",
               "$value": {
