@@ -74,7 +74,7 @@ export const buttonStyles = unsafeCSS(`
     color: var(--label);
     font-family: proxima-nova-condensed, "Proxima Nova Condensed", proxima-nova, calibri, sans-serif;
     font-size: 18px;
-    font-weight: 700;
+    font-weight: ${az.fontWeight.bold};
     line-height: calc(1em * ${az.lineHeight['133']});
     letter-spacing: 0.14px;
     text-align: center;

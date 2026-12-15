@@ -28,10 +28,10 @@ index b23a094..24104d7 100644
  }
  
 diff --git a/node_modules/arizona-bootstrap/scss/override/_variables.scss b/node_modules/arizona-bootstrap/scss/override/_variables.scss
-index e47746a..8d19136 100644
+index e47746a..f1a8a29 100644
 --- a/node_modules/arizona-bootstrap/scss/override/_variables.scss
 +++ b/node_modules/arizona-bootstrap/scss/override/_variables.scss
-@@ -118,7 +118,8 @@ $btn-padding-y: 9px !default;
+@@ -118,14 +118,15 @@ $btn-padding-y: 9px !default;
  $btn-padding-x: 28px !default;
  // inspect() keeps the quotes that Bootstrap's interpolation would strip.
  $btn-font-family: inspect(join(proxima-nova-condensed, $font-family-sans-serif, comma)) !default;
@@ -41,3 +41,11 @@ index e47746a..8d19136 100644
  $btn-padding-y-sm: 4px !default;
  $btn-padding-x-sm: 14px !default;
  $btn-font-size-sm: 1rem !default;
+ $btn-padding-y-lg: 12px !default;
+ $btn-padding-x-lg: 34px !default;
+ $btn-font-size-lg: 1.375rem !default;
+-$btn-font-weight: 700 !default;
++$btn-font-weight: $az-font-weight-bold !default;
+ $btn-border-width: 2px !default;
+ $btn-border-radius: 256px !default;
+ $btn-border-radius-sm: 48px !default;

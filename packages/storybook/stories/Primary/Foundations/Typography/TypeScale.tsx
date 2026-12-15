@@ -94,7 +94,7 @@ export function TypeScale({ family }: { family: 'sans' | 'serif' }) {
                     style={{
                       display: 'block',
                       fontFamily,
-                      fontWeight: 600,
+                      fontWeight: cssName('az.font-weight.semibold'),
                       fontSize: cssName(fluidSize),
                       lineHeight: cssName(lineHeight),
                     }}

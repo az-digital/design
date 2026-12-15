@@ -450,10 +450,7 @@
     "kind": "default",
     "condition": null,
     "property": "font.weight",
-    "token": null,
-    "type": "fontWeight",
-    "value": "700",
-    "description": "Button label weight (Bold)."
+    "token": "az.font-weight.bold"
   },
   {
     "contract": "button",
