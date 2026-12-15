@@ -22,12 +22,12 @@ Load Arizona Bootstrap's CSS and JavaScript from its CDN. There's nothing to ins
        <meta charset="utf-8">
        <meta name="viewport" content="width=device-width, initial-scale=1">
        <title>Arizona Bootstrap page</title>
-       <link href="https://cdn.digital.arizona.edu/lib/arizona-bootstrap/5.3.0/css/arizona-bootstrap.min.css" rel="stylesheet" integrity="sha384-3a/0mSJKLzVJ6s85vKWp6N/Y27OXYl+yYndDPxDNjieM9tqNfXDxGsNV+YQChTjO" crossorigin="anonymous">
+       <link href="https://cdn.digital.arizona.edu/lib/arizona-bootstrap/5.3.1/css/arizona-bootstrap.min.css" rel="stylesheet" integrity="sha384-CEyCt0/8iSZQpfQ3acjOoJ3uVwf8YrKwXhr95bOSMFPPeTSxq7bF4L9rx6QGhQ6F" crossorigin="anonymous">
      </head>
      <body>
        <button type="button" class="btn btn-red">Apply to Arizona</button>
 
-       <script src="https://cdn.digital.arizona.edu/lib/arizona-bootstrap/5.3.0/js/arizona-bootstrap.bundle.min.js" integrity="sha384-5PUbfpkJJdMfgwsZwvIHCn71U0L6GF89cbs3FIag+PZ+dRz60ODDHuToK1hUGvih" crossorigin="anonymous"></script>
+       <script src="https://cdn.digital.arizona.edu/lib/arizona-bootstrap/5.3.1/js/arizona-bootstrap.bundle.min.js" integrity="sha384-sMiwAwZyoXpp0o47kHOgmbWUiiNKhWtJkn+o4o1vJuTyHskk/lJLJDr4KMmDBX4Z" crossorigin="anonymous"></script>
      </body>
    </html>
    ```
@@ -36,18 +36,18 @@ Load Arizona Bootstrap's CSS and JavaScript from its CDN. There's nothing to ins
 
 ### CDN links
 
-These pin Arizona Bootstrap 5.3.0, the release shown in this Storybook:
+These pin Arizona Bootstrap 5.3.1, the release shown in this Storybook:
 
 **CSS:**
 
 ```text
-https://cdn.digital.arizona.edu/lib/arizona-bootstrap/5.3.0/css/arizona-bootstrap.min.css
+https://cdn.digital.arizona.edu/lib/arizona-bootstrap/5.3.1/css/arizona-bootstrap.min.css
 ```
 
 **JavaScript:**
 
 ```text
-https://cdn.digital.arizona.edu/lib/arizona-bootstrap/5.3.0/js/arizona-bootstrap.bundle.min.js
+https://cdn.digital.arizona.edu/lib/arizona-bootstrap/5.3.1/js/arizona-bootstrap.bundle.min.js
 ```
 
 The JavaScript bundle includes Popper. Buttons and cards only need the CSS. Interactive components need the JavaScript too: accordions, collapse, dropdowns, modals, the navbar, offcanvas, tabs, toasts, tooltips and popovers.

@@ -21,10 +21,10 @@
         "min-height": {
           "$type": "dimension",
           "$value": {
-            "value": 28,
+            "value": 27,
             "unit": "px"
           },
-          "$description": "At least one line of label text tall: 28px."
+          "$description": "At least one line of label text tall: 27px."
         },
         "margin.bottom": "{az.spacing.025}"
       },
@@ -54,7 +54,7 @@
             "margin.top": {
               "$type": "dimension",
               "$value": {
-                "value": 5,
+                "value": 4.5,
                 "unit": "px"
               },
               "$description": "Space above the box, so it lines up with the first line of its label."
@@ -108,11 +108,7 @@
           "description": "The checkbox's label, to its right.",
           "tokens": {
             "font.size": "{az.font-size.base}",
-            "line-height": {
-              "$type": "number",
-              "$value": 1.5556,
-              "$description": "Label line height: 28px on 18px text."
-            },
+            "line-height": "{az.line-height.150}",
             "color": "{az.color.brand.gray.900}"
           },
           "states": {

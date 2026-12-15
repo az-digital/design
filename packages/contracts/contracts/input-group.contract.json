@@ -171,7 +171,7 @@
             "line-height": {
               "$type": "number",
               "$value": 1.5556,
-              "$description": "Line height of the field's and add-ons' text: 28px on 18px text."
+              "$description": "Line height of the field's text: 28px on 18px text."
             },
             "color": "{az.color.brand.gray.900}",
             "border.width": "{az.border.width.sm}",
@@ -223,11 +223,7 @@
             "padding.x": "{az.spacing.150}",
             "font.size": "{az.font-size.base}",
             "font.weight": "{az.font-weight.normal}",
-            "line-height": {
-              "$type": "number",
-              "$value": 1.5556,
-              "$description": "Line height of the field's and add-ons' text: 28px on 18px text."
-            },
+            "line-height": "{az.line-height.150}",
             "color": "{az.color.brand.gray.900}",
             "border.width": "{az.border.width.sm}",
             "border.color": "{az.color.brand.gray.600}",

@@ -82,11 +82,7 @@
           "tokens": {
             "font.size": "{az.font-size.base}",
             "font.weight": "{az.font-weight.bold}",
-            "line-height": {
-              "$type": "number",
-              "$value": 1.5556,
-              "$description": "Label line height: 28px on 18px text."
-            },
+            "line-height": "{az.line-height.150}",
             "color": "{az.color.brand.gray.900}",
             "margin.bottom": "{az.spacing.100}"
           }
@@ -150,11 +146,7 @@
           "description": "Optional help text below the field, such as a format hint.",
           "tokens": {
             "font.size": "{az.font-size.root}",
-            "line-height": {
-              "$type": "number",
-              "$value": 1.5556,
-              "$description": "Help text line height: about 25px on 16px text."
-            },
+            "line-height": "{az.line-height.150}",
             "color": "{az.color.brand.gray.900}",
             "color.opacity": {
               "$type": "number",

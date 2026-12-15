@@ -261,14 +261,17 @@ export function checkContract(target: HTMLElement | ContractTarget, contract: st
   const compare = (row: Row, read: (cssProperty: string) => string, cssProperties?: string[]) => {
     const element = parts[row.part];
     const fontSize = element ? getComputedStyle(element).fontSize : undefined;
+    // A line height is a ratio of the part's own font size, so resolve it inside
+    // the part: 1.3333 on an 18px label is 24px.
+    const scope = row.property === 'line-height' ? element : document.body;
     const opacity = contractRowsFor.find((r) => r.part === row.part && r.condition === row.condition && r.property === OPACITY_OF[row.property]);
     const properties = cssProperties ?? (row.property === 'size'
       ? sizeAsFontSize.includes(row.part) ? ['font-size'] : ['width', 'height']
       : SIDES[row.property] ?? [CSS[row.property]]);
     for (const cssProperty of properties) {
-      let expected = normalize(cssProperty, computed(cssProperty, expression(row), document.body, fontSize));
+      let expected = normalize(cssProperty, computed(cssProperty, expression(row), scope, fontSize));
       if (opacity) expected = withAlpha(expected, Number(computed('opacity', expression(opacity))));
-      const drawn = normalize(cssProperty, computed(cssProperty, read(cssProperty), document.body, fontSize));
+      const drawn = normalize(cssProperty, computed(cssProperty, read(cssProperty), scope, fontSize));
       // A fully round corner (az.radius.pill) is any radius of at least half the
       // part's shorter side, such as a radio's 50% or a switch's 36px.
       if (row.token === 'az.radius.pill' && element) {

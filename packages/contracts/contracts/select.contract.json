@@ -81,11 +81,7 @@
         },
         "font.size": "{az.font-size.base}",
         "font.weight": "{az.font-weight.normal}",
-        "line-height": {
-          "$type": "number",
-          "$value": 1.5556,
-          "$description": "Select text line height: 28px on 18px text."
-        },
+        "line-height": "{az.line-height.150}",
         "color": "{az.color.brand.gray.900}",
         "fill": "{az.color.brand.white}",
         "border.width": "{az.border.width.sm}",
