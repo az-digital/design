@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 /**
  * The fluid type scale in the built tokens.css, measured in Chromium at the `sm`
  * (576px) and `xl` (1200px) breakpoints, their midpoint (888px), and outside them.
- * A theme on a [data-bs-theme] element overrides H1's mobile and desktop font
+ * A theme on a [data-az-theme] element overrides H1's mobile and desktop font
  * sizes; its fluid font size must run between those values instead of the root's.
  * The line height is a ratio of the font size, so it follows whatever size applies.
  */
@@ -20,7 +20,7 @@ const SUPPORTS = '(width: calc(1px * progress(1, 0, 2)))';
 const withoutProgress = tokensCss.replaceAll(SUPPORTS, '(not-a-property: none)');
 
 const THEME = `
-  [data-bs-theme="test"] {
+  [data-az-theme="test"] {
     --az-font-size-fluid-h1-min: 2.5rem; /* 40px */
     --az-font-size-h1: 3.75rem; /* 60px */
   }
@@ -32,7 +32,7 @@ const THEME = `
 
 const BODY = `
   <p class="sample" id="root">Root</p>
-  <section data-bs-theme="test"><div><p class="sample" id="theme">Theme</p></div></section>
+  <section data-az-theme="test"><div><p class="sample" id="theme">Theme</p></div></section>
 `;
 
 let browser: Browser;
@@ -51,7 +51,7 @@ async function measure(css: string, width: number) {
   const page = await browser.newPage({ viewport: { width, height: 600 } });
   try {
     await page.setContent(
-      `<!doctype html><html data-bs-theme="light"><head><style>${css}${THEME}</style></head><body>${BODY}</body></html>`,
+      `<!doctype html><html data-az-theme="default"><head><style>${css}${THEME}</style></head><body>${BODY}</body></html>`,
     );
     return await page.evaluate(() => {
       const read = (id: string) => {

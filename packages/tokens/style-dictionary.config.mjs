@@ -85,7 +85,7 @@ const pxToRem = (px) => `${round(px / BASE_FONT_SIZE)}rem`;
  * That value is worked out once, where `:root` declares it, so it can't follow a
  * theme that overrides either end further down the page. Each fluid token also
  * records its two ends in `$extensions['az.fluid']`, and the `css/variables-themed`
- * format below uses them to declare it again on every `[data-bs-theme]` element.
+ * format below uses them to declare it again on every `[data-az-theme]` element.
  */
 const addFluidType = (dictionary) => {
   const set = dictionary.az;
@@ -142,7 +142,7 @@ const SUPPORTS_PROGRESS = '(width: calc(1px * progress(1, 0, 2)))';
 
 /**
  * `css/variables`, then the fluid type scale declared again on `:root` and on
- * every `[data-bs-theme]` element (Arizona Bootstrap's theme hook, which can be on
+ * every `[data-az-theme]` element (the design system's theme hook, which can be on
  * `<html>` or on any element inside the page). A custom property's value is worked
  * out where it's declared, so this is what lets the fluid tokens follow a theme
  * that overrides the mobile (`*-min`) or desktop token: they're worked out again
@@ -162,25 +162,25 @@ const cssVariablesThemed = async (args) => {
   const progress = `clamp(0, progress(100vw, ${cssVar(['breakpoint', 'sm'])}, ${cssVar(['breakpoint', 'xl'])}), 1)`;
   return `${base}
 /*
- * The fluid type scale again, on every [data-bs-theme] element, so it follows a
+ * The fluid type scale again, on every [data-az-theme] element, so it follows a
  * theme that overrides the mobile (*-min) or desktop token: from the mobile value
  * at ${fromWidth} wide to the desktop value at ${toWidth}.
  */
 @supports ${SUPPORTS_PROGRESS} {
   :root,
-  [data-bs-theme] {
+  [data-az-theme] {
 ${declare('    ', ({ min, max }) => `calc(${cssVar(min)} + (${cssVar(max)} - ${cssVar(min)}) * ${progress})`)}
   }
 }
 
 /* Without progress(), a nested theme gets its mobile value, then its desktop value from ${toWidth}. */
 @supports not ${SUPPORTS_PROGRESS} {
-  [data-bs-theme]:not(:root) {
+  [data-az-theme]:not(:root) {
 ${declare('    ', ({ min }) => cssVar(min))}
   }
 
   @media (min-width: ${toWidth}) {
-    [data-bs-theme]:not(:root) {
+    [data-az-theme]:not(:root) {
 ${declare('      ', ({ max }) => cssVar(max))}
     }
   }
@@ -229,8 +229,22 @@ export default {
           destination: 'tokens.css',
           format: 'css/variables-themed',
           options: {
+            tokenReference: (token) => `var(--${token.name})`,
+            tokenValue: (token) => {
+              const value = token.original.$value;
+              return typeof value === 'string' && value.includes('{')
+                ? value.replace(/\{([^}]+)\}/g, (_, reference) => `var(--${reference.replaceAll('.', '-')})`)
+                : token.$value;
+            },
             selector: ':root',
             showFileHeader: false,
+            // A custom format, so tell @az-digital/storybook-addon-tokens how each
+            // token is referenced and written, references included, as css/variables does.
+            tokenReference: (token) => `var(--${token.name})`,
+            tokenValue: (token) => {
+              const source = String(token.original?.$value ?? '');
+              return /\{[^}]+\}/.test(source) ? source.replace(/\{([^}]+)\}/g, (_, path) => `var(--${path.split('.').join('-')})`) : token.$value;
+            },
             // Keep aliases as var() references, so the alias chain from tokens.json
             // survives into the CSS and overriding one variable updates its dependents.
             outputReferences: true,

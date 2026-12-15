@@ -87,24 +87,24 @@ h1 {
 
 ### Themes
 
-A theme can change a heading's mobile or desktop size for part of a page, and the fluid font size follows. Set the new values on an element with a `data-bs-theme` attribute, Arizona Bootstrap's theme hook. It can be on `<html>` or on any element inside the page:
+A theme can change a heading's mobile or desktop size for part of a page, and the fluid font size follows. Set the new values on an element with a `data-az-theme` attribute. It can be on `<html>` or on any element inside the page:
 
 ```css
-[data-bs-theme="spotlight"] {
+[data-az-theme="spotlight"] {
   --az-font-size-fluid-h1-min: 2.5rem;
   --az-font-size-h1: 3.75rem;
 }
 ```
 
 ```html
-<section data-bs-theme="spotlight">
+<section data-az-theme="spotlight">
   <h1>Arizona’s Rich Past</h1>
 </section>
 ```
 
 Inside that section, `--az-font-size-fluid-h1` grows from 2.5rem at 576px wide to 3.75rem at 1200px, and is 3.125rem halfway, at 888px. The line height stays 1.1818 times whatever the size is. Headings outside it keep the standard scale. A theme can set its own line height, such as `--az-line-height-h1: 1.25`, on any element.
 
-- **Use the `data-bs-theme` element.** The fluid font sizes are worked out again on every element with the attribute, from the values there. Sizes set on an element without it change its mobile and desktop tokens, but its fluid sizes keep the values from the nearest element above it that has the attribute.
+- **Use the `data-az-theme` element.** The fluid font sizes are worked out again on every element with the attribute, from the values there. Sizes set on an element without it change its mobile and desktop tokens, but its fluid sizes keep the values from the nearest element above it that has the attribute.
 - **Change the mobile and desktop sizes, not the fluid ones.** The breakpoints stay `sm` and `xl`.
 - **Older browsers.** This uses the CSS `progress()` function, in every major browser since Firefox 155 (September 2026). Browsers without it show the standard fluid scale outside themes. Inside a nested theme they show its mobile size, then its desktop size from 1200px.
 - **Sass.** The fluid Sass variables, such as `$az-font-size-fluid-h1`, are the custom properties (`var(--az-font-size-fluid-h1)`), so they follow themes too. Load `tokens.css` on any page that uses them.

@@ -149,13 +149,13 @@
 }
 
 /*
- * The fluid type scale again, on every [data-bs-theme] element, so it follows a
+ * The fluid type scale again, on every [data-az-theme] element, so it follows a
  * theme that overrides the mobile (*-min) or desktop token: from the mobile value
  * at 576px wide to the desktop value at 1200px.
  */
 @supports (width: calc(1px * progress(1, 0, 2))) {
   :root,
-  [data-bs-theme] {
+  [data-az-theme] {
     --az-font-size-fluid-serif-h1: calc(var(--az-font-size-fluid-serif-h1-min) + (var(--az-font-size-serif-h1) - var(--az-font-size-fluid-serif-h1-min)) * clamp(0, progress(100vw, var(--az-breakpoint-sm), var(--az-breakpoint-xl)), 1));
     --az-font-size-fluid-serif-h2: calc(var(--az-font-size-fluid-serif-h2-min) + (var(--az-font-size-serif-h2) - var(--az-font-size-fluid-serif-h2-min)) * clamp(0, progress(100vw, var(--az-breakpoint-sm), var(--az-breakpoint-xl)), 1));
     --az-font-size-fluid-serif-h3: calc(var(--az-font-size-fluid-serif-h3-min) + (var(--az-font-size-serif-h3) - var(--az-font-size-fluid-serif-h3-min)) * clamp(0, progress(100vw, var(--az-breakpoint-sm), var(--az-breakpoint-xl)), 1));
@@ -173,7 +173,7 @@
 
 /* Without progress(), a nested theme gets its mobile value, then its desktop value from 1200px. */
 @supports not (width: calc(1px * progress(1, 0, 2))) {
-  [data-bs-theme]:not(:root) {
+  [data-az-theme]:not(:root) {
     --az-font-size-fluid-serif-h1: var(--az-font-size-fluid-serif-h1-min);
     --az-font-size-fluid-serif-h2: var(--az-font-size-fluid-serif-h2-min);
     --az-font-size-fluid-serif-h3: var(--az-font-size-fluid-serif-h3-min);
@@ -189,7 +189,7 @@
   }
 
   @media (min-width: 1200px) {
-    [data-bs-theme]:not(:root) {
+    [data-az-theme]:not(:root) {
       --az-font-size-fluid-serif-h1: var(--az-font-size-serif-h1);
       --az-font-size-fluid-serif-h2: var(--az-font-size-serif-h2);
       --az-font-size-fluid-serif-h3: var(--az-font-size-serif-h3);
