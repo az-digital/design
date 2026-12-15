@@ -29,6 +29,7 @@ Only the namespace and category are required. Leave out any part that doesn't ap
 
 - **Don't repeat a word.** If a part already says it, the next part doesn't say it again: `az.spacing.100`, not `az.spacing.spacing-100`; `az.color.bg.button.red`, not `az.color.bg.bg-button-red`.
 - **Join a state to the part before it.** A state is written after a hyphen, not as its own part, and the resting value has none: `az.color.bg.button.red`, `az.color.bg.button.red-hover`, `az.opacity.button-disabled`. That keeps `red` a single token; it couldn't also be the start of `red.hover`.
+- **Other hyphenated qualifiers are rare.** Use one only where a separate part would make the token a group as well as a value, and document it. The fluid type scale uses `-min` for a heading's smallest size: `az.font-size.fluid.h1-min`.
 - **Use lowercase words or numbers.** Join words inside one part with a hyphen: `arroyo-blue`.
 - **Shared decisions take Bootstrap 6's name.** A decision many components share, such as the focus ring or a border, is named the way Bootstrap 6 names it, with Arizona's value and a size step: `az.focus-ring.width.md` for `--focus-ring-width`, `az.border.width.sm` and `.md` for `--border-width`.
 - **No role names yet.** Don't name tokens after roles such as `primary` or `accent`. Red and Blue are both primary colors, and which role each one plays hasn't been decided.

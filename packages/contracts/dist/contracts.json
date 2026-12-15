@@ -328,9 +328,9 @@
     "condition": null,
     "property": "line-height",
     "token": null,
-    "type": "dimension",
-    "value": "10px",
-    "description": "Header button label line height."
+    "type": "number",
+    "value": "1",
+    "description": "Header button label line height, as a multiple of its text size (10px at 10px)."
   },
   {
     "contract": "brand-header",
@@ -504,10 +504,7 @@
     "kind": "default",
     "condition": null,
     "property": "font.weight",
-    "token": null,
-    "type": "fontWeight",
-    "value": "700",
-    "description": "Button label weight (Bold)."
+    "token": "az.font-weight.bold"
   },
   {
     "contract": "button",
@@ -528,10 +525,7 @@
     "kind": "default",
     "condition": null,
     "property": "line-height",
-    "token": null,
-    "type": "dimension",
-    "value": "24px",
-    "description": "Button label line height."
+    "token": "az.line-height.133"
   },
   {
     "contract": "button",
@@ -588,10 +582,7 @@
     "kind": "default",
     "condition": null,
     "property": "line-height",
-    "token": null,
-    "type": "dimension",
-    "value": "19px",
-    "description": "Small button label line height."
+    "token": "az.line-height.120"
   },
   {
     "contract": "button",
@@ -636,10 +627,7 @@
     "kind": "default",
     "condition": null,
     "property": "line-height",
-    "token": null,
-    "type": "dimension",
-    "value": "27px",
-    "description": "Large button label line height."
+    "token": "az.line-height.120"
   },
   {
     "contract": "button",
@@ -1755,10 +1743,7 @@
     "kind": "default",
     "condition": null,
     "property": "line-height",
-    "token": null,
-    "type": "dimension",
-    "value": "30px",
-    "description": "Card title line height. The space below the title is measured from this line."
+    "token": "az.line-height.133"
   },
   {
     "contract": "call-to-action-card",
@@ -1806,10 +1791,7 @@
     "kind": "default",
     "condition": null,
     "property": "line-height",
-    "token": null,
-    "type": "dimension",
-    "value": "28px",
-    "description": "Card text line height: the same as body text."
+    "token": "az.line-height.150"
   },
   {
     "contract": "call-to-action-card",
@@ -1914,10 +1896,7 @@
     "kind": "default",
     "condition": null,
     "property": "line-height",
-    "token": null,
-    "type": "dimension",
-    "value": "30px",
-    "description": "Card title line height. The space below the title is measured from this line."
+    "token": "az.line-height.133"
   },
   {
     "contract": "card",
@@ -1965,10 +1944,7 @@
     "kind": "default",
     "condition": null,
     "property": "line-height",
-    "token": null,
-    "type": "dimension",
-    "value": "28px",
-    "description": "Card text line height: the same as body text."
+    "token": "az.line-height.150"
   },
   {
     "contract": "card",
@@ -2172,10 +2148,7 @@
     "kind": "default",
     "condition": null,
     "property": "line-height",
-    "token": null,
-    "type": "dimension",
-    "value": "30px",
-    "description": "Card title line height. The space below the title is measured from this line."
+    "token": "az.line-height.133"
   },
   {
     "contract": "icon-card",
@@ -2259,10 +2232,7 @@
     "kind": "default",
     "condition": null,
     "property": "line-height",
-    "token": null,
-    "type": "dimension",
-    "value": "28px",
-    "description": "Card text line height: the same as body text."
+    "token": "az.line-height.150"
   },
   {
     "contract": "icon-card",
@@ -2490,10 +2460,7 @@
     "kind": "default",
     "condition": null,
     "property": "line-height",
-    "token": null,
-    "type": "dimension",
-    "value": "30px",
-    "description": "Card title line height. The space below the title is measured from this line."
+    "token": "az.line-height.133"
   },
   {
     "contract": "image-card",
@@ -2577,10 +2544,7 @@
     "kind": "default",
     "condition": null,
     "property": "line-height",
-    "token": null,
-    "type": "dimension",
-    "value": "28px",
-    "description": "Card text line height: the same as body text."
+    "token": "az.line-height.150"
   },
   {
     "contract": "image-card",
@@ -2736,10 +2700,7 @@
     "kind": "default",
     "condition": null,
     "property": "line-height",
-    "token": null,
-    "type": "dimension",
-    "value": "30px",
-    "description": "Card title line height. The space below the title is measured from this line."
+    "token": "az.line-height.133"
   },
   {
     "contract": "link-card",
@@ -2823,10 +2784,7 @@
     "kind": "default",
     "condition": null,
     "property": "line-height",
-    "token": null,
-    "type": "dimension",
-    "value": "28px",
-    "description": "Card text line height: the same as body text."
+    "token": "az.line-height.150"
   },
   {
     "contract": "link-card",
@@ -2940,10 +2898,7 @@
     "kind": "default",
     "condition": null,
     "property": "line-height",
-    "token": null,
-    "type": "dimension",
-    "value": "30px",
-    "description": "Card title line height. The space below the title is measured from this line."
+    "token": "az.line-height.133"
   },
   {
     "contract": "quick-links-card",
@@ -2991,10 +2946,7 @@
     "kind": "default",
     "condition": null,
     "property": "line-height",
-    "token": null,
-    "type": "dimension",
-    "value": "28px",
-    "description": "Card text line height: the same as body text."
+    "token": "az.line-height.150"
   },
   {
     "contract": "quick-links-card",
@@ -3042,10 +2994,7 @@
     "kind": "default",
     "condition": null,
     "property": "line-height",
-    "token": null,
-    "type": "dimension",
-    "value": "28px",
-    "description": "Card link line height."
+    "token": "az.line-height.150"
   },
   {
     "contract": "quick-links-card",
@@ -3186,10 +3135,7 @@
     "kind": "default",
     "condition": null,
     "property": "line-height",
-    "token": null,
-    "type": "dimension",
-    "value": "30px",
-    "description": "Card title line height. The space below the title is measured from this line."
+    "token": "az.line-height.133"
   },
   {
     "contract": "title-on-image-card",
