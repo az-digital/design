@@ -100,6 +100,12 @@ $az-font-size-fluid-serif-h5-min: 1.5rem; // Font size for the fifth-level headi
 $az-font-size-fluid-serif-h6-min: 1.25rem; // Font size for the sixth-level heading (H6) for content subdivisions within H5 sections in mobile layouts using Garamond Premier Pro.
 $az-border-width-sm: 1px;
 $az-border-width-md: 2px;
+$az-size-base-pattern-tile: 300px;
+$az-size-base-pattern-band-min: 75px;
+$az-size-base-pattern-band-max: 200px;
+$az-proportion-base-pattern-band: 0.2;
+$az-opacity-base-pattern: 0.4;
+$az-opacity-base-text-backdrop: 0.7;
 $az-opacity-button-disabled: 0.65;
 $az-focus-ring-width-sm: 1px;
 $az-focus-ring-width-md: 2px; // Width of the keyboard focus ring, everywhere one is drawn, such as links and buttons.
@@ -134,3 +140,9 @@ $az-font-size-fluid-h3: var(--az-font-size-fluid-h3, clamp(1.75rem, calc(1.5192r
 $az-font-size-fluid-h4: var(--az-font-size-fluid-h4, clamp(1.625rem, calc(1.5096rem + 0.3205vw), 1.75rem)); // Fluid type scale: 26px at 576px wide to 28px at 1200px.
 $az-font-size-fluid-h5: var(--az-font-size-fluid-h5, 1.375rem); // Fluid type scale: the same at every width (22px).
 $az-font-size-fluid-h6: var(--az-font-size-fluid-h6, 1.125rem); // Fluid type scale: the same at every width (18px).
+$az-size-pattern-monsoon-rain-tile: $az-size-base-pattern-tile; // Size of the repeating Monsoon Rain tile. Source: az-digital/arizona-bootstrap#2111.
+$az-size-pattern-monsoon-rain-band-min: $az-size-base-pattern-band-min; // Minimum width of the Monsoon Rain edge band. Source: az-digital/arizona-bootstrap#2308.
+$az-size-pattern-monsoon-rain-band-max: $az-size-base-pattern-band-max; // Maximum width of the Monsoon Rain edge band. Source: az-digital/arizona-bootstrap#2308.
+$az-proportion-pattern-monsoon-rain-band: $az-proportion-base-pattern-band; // Fraction of the section width occupied by the Monsoon Rain edge band, before its minimum and maximum are applied. Source: az-digital/arizona-bootstrap#2308.
+$az-opacity-pattern-monsoon-rain: $az-opacity-base-pattern; // Opacity of the Monsoon Rain image, without fading section content. Source: az-digital/arizona-bootstrap#2111.
+$az-opacity-pattern-text-backdrop: $az-opacity-base-text-backdrop; // Opacity of the section-color backdrop behind text on a patterned section. Source: az-digital/arizona-bootstrap#2111.
