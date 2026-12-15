@@ -54,7 +54,7 @@ async function checkTabs(list: HTMLElement, typefaceOptions: string[] = []) {
     );
   }
 
-  return { tabs, mismatches };
+  return { tabs, checkable, mismatches };
 }
 
 const meta = {
@@ -74,8 +74,9 @@ export const UnderlineTabs: Story = {
     await expect(list).not.toBeNull();
     if (!list) return;
 
-    const { tabs, mismatches } = await checkTabs(list);
+    const { tabs, checkable, mismatches } = await checkTabs(list);
     await expect(tabs).toHaveLength(3);
+    await expect(checkable).toHaveLength(2);
     await expect(mismatches).toEqual([]);
 
     // The disabled state, which checkContract doesn't cover: a Gray 600 label

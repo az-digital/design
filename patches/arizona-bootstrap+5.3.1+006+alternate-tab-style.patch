@@ -1,5 +1,5 @@
 diff --git a/node_modules/arizona-bootstrap/scss/override/_nav.scss b/node_modules/arizona-bootstrap/scss/override/_nav.scss
-index b827160..eec429c 100644
+index b827160..ae0db4a 100644
 --- a/node_modules/arizona-bootstrap/scss/override/_nav.scss
 +++ b/node_modules/arizona-bootstrap/scss/override/_nav.scss
 @@ -43,14 +43,74 @@
@@ -26,7 +26,7 @@ index b827160..eec429c 100644
 +    // A tab's label is normal weight at rest and bold when it's the current
 +    // one, so the row's own weight replaces the generic nav link's.
 +    font-weight: $az-font-weight-normal;
-+    line-height: $az-line-height-base;
++    line-height: $az-line-height-150;
 +    border-bottom-width: 4px;
 +
 +    &.active,
@@ -86,10 +86,10 @@ index b827160..eec429c 100644
  }
  
 diff --git a/node_modules/arizona-bootstrap/scss/override/_variables.scss b/node_modules/arizona-bootstrap/scss/override/_variables.scss
-index 7686f19..ed31a28 100644
+index f1a8a29..cace40d 100644
 --- a/node_modules/arizona-bootstrap/scss/override/_variables.scss
 +++ b/node_modules/arizona-bootstrap/scss/override/_variables.scss
-@@ -187,7 +187,9 @@ $nav-tabs-link-active-border-color: $nav-tabs-border-color $nav-tabs-border-colo
+@@ -188,7 +188,9 @@ $nav-tabs-link-active-border-color: $nav-tabs-border-color $nav-tabs-border-colo
  $nav-pills-link-active-color: var(--bs-tinta) !default;
  $nav-pills-link-active-bg: var(--bs-gray-200) !default;
  
