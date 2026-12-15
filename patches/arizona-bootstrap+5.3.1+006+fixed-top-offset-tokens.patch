@@ -1,0 +1,94 @@
+diff --git a/node_modules/arizona-bootstrap/scss/_design-tokens.scss b/node_modules/arizona-bootstrap/scss/_design-tokens.scss
+index 930c95d..1231345 100644
+--- a/node_modules/arizona-bootstrap/scss/_design-tokens.scss
++++ b/node_modules/arizona-bootstrap/scss/_design-tokens.scss
+@@ -53,6 +53,8 @@ $az-container-max-width-md: 720px; // Maximum container width from the md breakp
+ $az-container-max-width-lg: 960px; // Maximum container width from the lg breakpoint. Source: current implementation (5.2.2).
+ $az-container-max-width-xl: 1140px; // Maximum container width from the xl breakpoint. Source: current implementation (5.2.2).
+ $az-container-max-width-xxl: 1320px; // Maximum container width from the xxl breakpoint. Source: current implementation (5.2.2).
++$az-layout-height-fullscreen-navigation-below-lg: 69px; // Fullscreen navigation bar height and matching page-content offset below the lg breakpoint.
++$az-layout-height-fullscreen-navigation-lg: 100px; // Fullscreen navigation bar height and matching page-content offset from the lg breakpoint up.
+ $az-grid-columns: 12; // Number of columns in the shared page grid. Source: current implementation (5.2.2).
+ $az-radius-0: 0px;
+ $az-radius-1: 4px;
+@@ -125,6 +127,7 @@ $az-color-fg-blue: $az-color-brand-blue;
+ $az-color-fg-tinta: $az-color-brand-tinta;
+ $az-color-fg-red: $az-color-brand-red;
+ $az-color-fg-rain: $az-color-brand-rain;
++$az-layout-scroll-gap-fixed-top: $az-spacing-100; // Space kept between the bottom of a fixed header and a linked section scrolled to, so the header doesn't cover it.
+ $az-grid-gutter: $az-spacing-300; // Space between grid columns, 12px on each side of a column. Source: current implementation (5.2.2).
+ $az-font-size-fluid-serif-h1: var(--az-font-size-fluid-serif-h1, clamp(2.5rem, calc(2.0385rem + 1.2821vw), 3rem)); // Fluid type scale: 40px at 576px wide to 48px at 1200px.
+ $az-font-size-fluid-serif-h2: var(--az-font-size-fluid-serif-h2, clamp(2.25rem, calc(1.9038rem + 0.9615vw), 2.625rem)); // Fluid type scale: 36px at 576px wide to 42px at 1200px.
+diff --git a/node_modules/arizona-bootstrap/scss/custom/_arizona-header.scss b/node_modules/arizona-bootstrap/scss/custom/_arizona-header.scss
+index 7e61310..1020a1a 100644
+--- a/node_modules/arizona-bootstrap/scss/custom/_arizona-header.scss
++++ b/node_modules/arizona-bootstrap/scss/custom/_arizona-header.scss
+@@ -17,7 +17,7 @@
+ 
+ @media screen and (max-width: 992px) {
+   body:has(.az-fixed-header-on-mobile) {
+-    --az-scroll-margin-top: 58px;
++    --az-scroll-margin-top: calc(var(--az-fixed-top-inset) + #{50px + $az-layout-scroll-gap-fixed-top});
+     padding-top: 50px;
+   }
+   .arizona-header {
+@@ -25,7 +25,7 @@
+ 
+     &.az-fixed-header-on-mobile {
+       position: fixed;
+-      top: 0;
++      top: var(--az-fixed-top-inset);
+       right: 0;
+       left: 0;
+       z-index: 100;
+diff --git a/node_modules/arizona-bootstrap/scss/custom/_navbar-fullscreen.scss b/node_modules/arizona-bootstrap/scss/custom/_navbar-fullscreen.scss
+index d34e364..8e043c8 100644
+--- a/node_modules/arizona-bootstrap/scss/custom/_navbar-fullscreen.scss
++++ b/node_modules/arizona-bootstrap/scss/custom/_navbar-fullscreen.scss
+@@ -1,6 +1,6 @@
+ // scss-docs-start navbar-az-fullscreen-css-vars
+ :root {
+-  --az-navbar-fullscreen-height: 100px;
++  --az-navbar-fullscreen-height: #{$az-layout-height-fullscreen-navigation-lg};
+   --az-navbar-fullscreen-mobile-padding-xy: 20px;
+ }
+ 
+@@ -104,6 +104,15 @@
+   padding-top: var(--az-navbar-fullscreen-height);
+ }
+ 
++.navbar-az-fullscreen.fixed-top {
++  top: var(--az-fixed-top-inset);
++}
++
++// Stop linked sections below the fixed navbar, as the fixed Arizona Header does.
++body:has(.navbar-az-fullscreen.fixed-top) {
++  --az-scroll-margin-top: calc(var(--az-fixed-top-inset) + var(--az-navbar-fullscreen-height) + #{$az-layout-scroll-gap-fixed-top});
++}
++
+ .navbar-az-fullscreen-actions {
+   // scss-docs-start navbar-az-fullscreen-actions-css-vars
+   --az-navbar-fullscreen-actions-font-weight: bold;
+@@ -763,7 +772,7 @@
+ /* Mobile Nav styling */
+ @include media-breakpoint-down(lg) {
+   :root {
+-    --az-navbar-fullscreen-height: 69px;
++    --az-navbar-fullscreen-height: #{$az-layout-height-fullscreen-navigation-below-lg};
+   }
+ 
+   .navbar-az-fullscreen {
+diff --git a/node_modules/arizona-bootstrap/scss/custom/_scrolling.scss b/node_modules/arizona-bootstrap/scss/custom/_scrolling.scss
+index 62bfd83..ea03aaa 100644
+--- a/node_modules/arizona-bootstrap/scss/custom/_scrolling.scss
++++ b/node_modules/arizona-bootstrap/scss/custom/_scrolling.scss
+@@ -5,6 +5,9 @@
+   --az-scroll-behavior: smooth;
+   --az-scroll-margin-top: 0px;
+   --az-scroll-margin-bottom: 0px;
++  // Height of any interface the platform fixes above the page, such as a CMS
++  // admin toolbar. Fixed headers sit below it and add it to their scroll margin.
++  --az-fixed-top-inset: 0px;
+ }
+ 
+ :target {

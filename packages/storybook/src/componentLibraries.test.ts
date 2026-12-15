@@ -47,6 +47,14 @@ describe('component libraries', () => {
     expect(storyFiles.length).toBeGreaterThan(0);
   });
 
+  it('offers React Bootstrap examples for the same components as Arizona Bootstrap', () => {
+    const components = (key: string) => storyFiles
+      .filter(({ tags }) => tags.includes(key))
+      .map(({ component }) => component)
+      .sort();
+    expect(components('react')).toEqual(expect.arrayContaining(components('html')));
+  });
+
   it.each(storyFiles.map((file) => [file.path, file] as const))('%s: every lib:* tag has the component', (_path, { component, tags }) => {
     expect(tags.length, 'list the libraries the component has as lib:* tags').toBeGreaterThan(0);
     for (const key of tags) {

@@ -4,21 +4,71 @@ Package: `@az-digital/components-react-bootstrap`.
 
 ## What it is / Best for
 
-React components implementing Arizona Digital patterns, with `react-bootstrap` used where it provides the required interactive behavior. Use it in React applications that need component APIs, React composition, and framework-level interaction.
+**You do not need this package to use React Bootstrap with Arizona Bootstrap styles.** For Button, Arizona Header, and card patterns, use `react-bootstrap` directly and load Arizona Bootstrap's CSS. In Storybook, select **React Bootstrap** and open **Show code** to see the imports and examples.
+
+Install `@az-digital/components-react-bootstrap` only if you need a component it provides. Fullscreen Navigation is currently the only one.
 
 ## Install / use
 
-Until a package release is documented, use the package from a checkout that includes it: run `npm install` from the repository root, then import from the public component subpath. For example:
+After the first release, install the package from GitHub Packages. Configure the `@az-digital` scope and authenticate with a token that can read packages:
+
+```ini
+# ~/.npmrc
+@az-digital:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+```sh
+npm install @az-digital/components-react-bootstrap
+```
+
+Keep the token out of source control. The application entry points ship ESM JavaScript and TypeScript declarations. React and React DOM (18 or later) are peer dependencies.
+
+Load Arizona Bootstrap's CSS in the application. The components render Arizona Bootstrap markup and don't include its styles.
+
+### Fullscreen navigation
+
+To match Storybook's fixed positioning below an admin toolbar and its anchor-scroll
+spacing, use Arizona Bootstrap CSS that includes the fixed-top offset patch. The
+unpatched 5.3.0 CDN stylesheet does not include that behavior.
 
 ```tsx
-import { Button } from '@az-digital/components-react-bootstrap/Button';
+'use client';
 
-export function Example() {
-  return <Button href="/apply">Apply to Arizona</Button>;
+import type { ReactNode } from 'react';
+import {
+  FullscreenNavigation,
+  fullscreenNavigationOffsetClassName,
+} from '@az-digital/components-react-bootstrap/FullscreenNavigation';
+
+export function SiteLayout({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <FullscreenNavigation
+        wordmarkSrc="https://cdn.digital.arizona.edu/lib/arizona-bootstrap/5.3.0/css/img/arizona-bootstrap-logo-webheader-white.svg"
+        links={[
+          {
+            label: 'Admissions',
+            href: '/admissions',
+            children: [{ label: 'Undergraduate Students', href: '/admissions/undergraduate' }],
+          },
+          { label: 'About', href: '/about', current: true },
+        ]}
+        actions={[{ label: 'Apply', href: '/apply' }]}
+        renderSearch={(placement) => <SiteSearch id={`site-search-${placement}`} />}
+      />
+      <main className={fullscreenNavigationOffsetClassName}>{children}</main>
+    </>
+  );
 }
 ```
 
-The package declares React and React DOM as peer dependencies. Load the Arizona Bootstrap styles and design-token CSS required by the components. Do not assume the package has been published to a registry; see [issue #50](https://github.com/az-digital/design/issues/50) for release planning.
+- Use one instance per page. It's the site's header, not a menu added to the Arizona Header.
+- The bar is fixed to the top of the page. Put `fullscreenNavigationOffsetClassName` on the element after it, so the page content starts below the bar.
+- `wordmarkSrc` must be the official white University wordmark, used unaltered.
+- If you use `renderSearch` in a Next.js App Router site, render `<SiteLayout>{children}</SiteLayout>` from your server layout. Define the callback in `SiteLayout`, as above: a server component cannot pass it directly to `FullscreenNavigation`. The callback runs for both the bar and the menu, so give each form its own IDs. Omit it for a site without search.
+- Set `current: true` by matching each link's `href` to the current pathname (for example, from `usePathname()` in a Next.js client component). The matching link gets `aria-current="page"`, and its parent sections start expanded. Links are standard anchors, not framework router links.
+- The menu is a React Bootstrap `Modal`. Escape closes it, and focus returns to the button that opened it. On small screens, opening a submenu moves focus to its heading, and Back returns focus to the submenu's toggle.
 
 ## How it consumes design tokens
 
@@ -31,11 +81,11 @@ Use the design tokens referenced by a component's contract for shared decisions,
 - Put each component in `src/components/<Component>/`, with its implementation and a barrel `index.ts`; export public components from `src/index.ts`.
 - Use PascalCase component names and keep prop behavior aligned with shared Storybook args and other in-scope implementations.
 - Preserve per-component entry points so components that do not need client-side behavior can remain server-safe.
-- Add or update the corresponding Storybook story and docs under `packages/storybook/stories/Primary/Components/`.
+- Add or update the corresponding Storybook story and docs in the [design repository](https://github.com/az-digital/design/tree/main/packages/storybook/stories/Primary/Components/).
 
 ### Build and lint
 
-Run `npm run build -w @az-digital/components-react-bootstrap`, `npm run lint -w @az-digital/components-react-bootstrap`, and `npm run typecheck -w @az-digital/components-react-bootstrap`. Wire the package build into the root `build:all` command when the package is integrated.
+The package build compiles `src/` into `dist/` with TypeScript. The release workflow assigns the version and publishes the built package. The private Storybook workspace registers the React adapter; the adapter and uncompiled source are not published.
 
 ### Platform-specific limits
 
@@ -43,8 +93,8 @@ React props should follow React conventions and may not map one-to-one to raw HT
 
 ## Verification
 
-- [ ] Run the package build, lint, and typecheck scripts.
+- [ ] In a checkout of the [design repository](https://github.com/az-digital/design#available-scripts), run `npm run lint` and `npm run build:components-react-bootstrap` from the repository root. The build type-checks the package source.
 - [ ] Check server/client boundaries for components with hooks or browser-only behavior.
 - [ ] Exercise keyboard and pointer interactions, including React Bootstrap behavior, in Storybook.
 - [ ] Verify the rendered component with the consuming application's Arizona Bootstrap and token styles.
-- [ ] Follow the shared [component contribution and definition-of-done checklist](../storybook/stories/Primary/Components/Contributing.mdx).
+- [ ] Follow the shared [component contribution and definition-of-done checklist](https://digital.arizona.edu/design/latest/?path=/docs/primary-components-contributing--docs).

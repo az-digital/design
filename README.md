@@ -9,8 +9,9 @@ This is an npm workspaces monorepo:
 ```text
 ├── packages/
 │   ├── components-html/          # @az-digital/components-html — Arizona Bootstrap markup for Storybook (library `html`, not released)
-│   ├── components-react-bootstrap/ # contributor guide for the React Bootstrap implementation
+│   ├── components-react-bootstrap/ # @az-digital/components-react-bootstrap — React components and Storybook examples
 │   ├── components-web/           # @az-digital/components-web — custom elements (library `web`, preview)
+│   ├── nextjs-server-components/ # checks React code in Next.js Server Components (never released)
 │   ├── tokens/                 # @az-digital/tokens — design token source and build output
 │   │   ├── tokens.json         #   source DTCG token definitions
 │   │   ├── style-dictionary.config.mjs
@@ -46,7 +47,7 @@ This is an npm workspaces monorepo:
 └── .gitignore
 ```
 
-`components-html` and `components-web` are component libraries: each registers itself with an `azDesign.library` manifest in its `package.json` (see the [library addon's README](packages/storybook-addon-libraries/README.md)). `components-react-bootstrap` provides contributor documentation only; its source package is added with its implementation work.
+`components-html`, `components-web`, and `components-react-bootstrap` register with Storybook through an `azDesign.library` manifest in their `package.json` (see the [library addon's README](packages/storybook-addon-libraries/README.md)).
 
 | Package | Path | Purpose |
 |---------|------|---------|
@@ -56,7 +57,9 @@ This is an npm workspaces monorepo:
 | `@az-digital/storybook-addon-libraries` | `packages/storybook-addon-libraries/` | Storybook addon: the Library toolbar, which switches component stories between registered libraries, and the contract a library meets to register ([README](packages/storybook-addon-libraries/README.md)) |
 | `@az-digital/storybook-addon-build-info` | `packages/storybook-addon-build-info/` | Storybook addon: release/build metadata, revision-aware source links, and published package links ([README](packages/storybook-addon-build-info/README.md)) |
 | `@az-digital/components-html` | `packages/components-html/` | Arizona Bootstrap markup for each component, shown in Storybook; never released ([README](packages/components-html/README.md)) |
+| `@az-digital/components-react-bootstrap` | `packages/components-react-bootstrap/` | Fullscreen Navigation and Storybook examples using React Bootstrap directly ([README](packages/components-react-bootstrap/README.md)) |
 | `@az-digital/components-web` | `packages/components-web/` | Custom elements for each component, in preview and not published until a JavaScript release build is available ([README](packages/components-web/README.md)) |
+| `@az-digital/nextjs-server-components` | `packages/nextjs-server-components/` | Builds the React Bootstrap examples as Next.js Server Components; never released ([README](packages/nextjs-server-components/README.md)) |
 | `@az-digital/storybook` | `packages/storybook/` | Storybook UI for token review and documentation |
 
 ## Prerequisites
@@ -86,7 +89,9 @@ All scripts can be run from the repo root:
 | `npm run build:storybook` | Build Storybook for production output |
 | `npm run build:tokens` | Build token output using Style Dictionary |
 | `npm run build:contracts` | Check the component contracts against the tokens, and write their data for docs and contract checks |
+| `npm run build:components-react-bootstrap` | Compile the React Bootstrap package and generate its type declarations |
 | `npm run test:storybook` | Run the Storybook package tests, including every story in Chromium and any contract checks |
+| `npm run test:nextjs` | Build every React Bootstrap "Show code" example as a Next.js Server Component |
 | `npm run lint` | Run ESLint for every package |
 | `npm run lint:storybook` | Run ESLint for the Storybook package |
 | `npm run typecheck` | Type-check every package with TypeScript |

@@ -1,5 +1,5 @@
 import { Meta } from '@storybook/addon-docs/blocks';
-import { ComponentCoverage, LibraryComponents, LibraryPicker, LibraryReadme } from '@az-digital/storybook-addon-libraries';
+import { ComponentCoverage, ForLibrary, LibraryComponents, LibraryPicker, LibraryReadme } from '@az-digital/storybook-addon-libraries';
 
 <Meta title="Primary/Components/Overview" />
 
@@ -10,6 +10,10 @@ The Components section is the reusable library of interface patterns that teams 
 Arizona's products are built in many different ways, so each component can come in more than one library. All of them follow the same Figma designs and the same component contracts. Pick the library that fits your product to read how it works. Your choice also switches every component page and story to that library, the same as the **Library** menu in the toolbar.
 
 <LibraryPicker />
+
+<ForLibrary value="react">
+  <p><strong>You do not need our package for most React Bootstrap examples.</strong> Button, Arizona Header, and the cards use <code>react-bootstrap</code> directly with Arizona Bootstrap CSS. Install <code>@az-digital/components-react-bootstrap</code> only if you need Fullscreen Navigation, the only component it currently provides. Open <strong>Show code</strong> on a component page to see where to import it.</p>
+</ForLibrary>
 
 ## Components in this library
 

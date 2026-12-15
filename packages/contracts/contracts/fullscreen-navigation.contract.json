@@ -2,7 +2,7 @@
   "$schema": "../contract.schema.json",
   "id": "fullscreen-navigation",
   "name": "Fullscreen Navigation",
-  "description": "Use fullscreen navigation as the site's primary navigation in place of its standard header and menu. Keep the top-level links focused on major site sections. Use a separate control to reveal child links without taking away the parent link, and group utility links separately from the main hierarchy.",
+  "description": "Use fullscreen navigation as the site's primary navigation in place of its standard header and menu. Its Blue surfaces pair with White default text and Rain interactive link text. Keep the top-level links focused on major site sections. Use a separate control to reveal child links without taking away the parent link, and group utility links separately from the main hierarchy.",
   "sources": [
     "https://github.com/az-digital/az_quickstart/blob/59ebc7fe1cf90cd713bebc647a46cea7776a9033/themes/custom/az_barrio/components/az-navbar-fullscreen/az-navbar-fullscreen.twig — component anatomy, responsive content and active trail",
     "https://github.com/az-digital/az_quickstart/blob/59ebc7fe1cf90cd713bebc647a46cea7776a9033/themes/custom/az_barrio/templates/layout/page.html.twig — header replacement and page offset",
@@ -12,31 +12,26 @@
   ],
   "anatomy": {
     "root": {
-      "description": "A fixed site bar and a separate, named fullscreen dialog. Reserve space above the page content for the fixed bar.",
+      "description": "A fixed site bar and a separate, named fullscreen dialog. Reserve space above the page content for the fixed bar, and stop linked sections below it when scrolled to.",
       "parts": {
         "bar": {
           "description": "The fixed bar containing the optional official wordmark, optional search and calls to action, and the menu button.",
           "tokens": {
             "fill": "{az.color.brand.blue}",
             "divider.color": "{az.color.brand.red}",
+            "padding.x": "{az.spacing.250}",
             "divider.width": {
               "$type": "dimension",
               "$value": { "value": 3, "unit": "px" },
               "$description": "Thickness of the red rule at the bottom of the closed site bar."
             },
-            "height.min": {
-              "$type": "dimension",
-              "$value": { "value": 69, "unit": "px" },
-              "$description": "Minimum bar height and the reserved page offset below the large breakpoint."
-            }
+            "height.min": "{az.layout.height.fullscreen-navigation.below-lg}",
+            "scroll-gap": "{az.layout.scroll-gap.fixed-top}"
           },
           "breakpoints": {
             "lg": {
-              "height.min": {
-                "$type": "dimension",
-                "$value": { "value": 100, "unit": "px" },
-                "$description": "Minimum bar height and reserved page offset on large screens."
-              }
+              "padding.x": "{az.spacing.150}",
+              "height.min": "{az.layout.height.fullscreen-navigation.lg}"
             }
           },
           "parts": {
@@ -75,11 +70,7 @@
                 "focus-visible": {
                   "fill": "{az.color.brand.sonoran-red}",
                   "ring.color": "{az.color.brand.rain}",
-                  "ring.width": {
-                    "$type": "dimension",
-                    "$value": { "value": 2, "unit": "px" },
-                    "$description": "Thickness of the visible outline around the menu control."
-                  },
+                  "ring.width": "{az.focus-ring.width.md}",
                   "ring.offset": {
                     "$type": "dimension",
                     "$value": { "value": 2, "unit": "px" },
@@ -100,7 +91,7 @@
           }
         },
         "dialog": {
-          "description": "The site menu fills the viewport when open. Its header repeats the optional wordmark and replaces the opener with a close control. The menu body can scroll independently of the page.",
+          "description": "The site menu fills the viewport when open. Its Blue surface pairs with White default text and Rain interactive link text. The header repeats the optional wordmark and replaces the opener with a close control. The menu body can scroll independently of the page.",
           "tokens": {
             "fill": "{az.color.brand.blue}"
           },
@@ -109,7 +100,7 @@
               "description": "If configured, expose search inside the dialog. At large widths an inline search can also appear in the closed bar. Below that breakpoint the bar's optional search button opens the same dialog."
             },
             "actions": {
-              "description": "Optional calls to action appear above the main links on smaller screens and in the bar and dialog header on large screens.",
+              "description": "Optional calls to action are White on Blue at rest and Rain on Blue on hover and while active. They appear above the main links on smaller screens and in the bar and dialog header on large screens.",
               "tokens": {
                 "color": "{az.color.fg.white}",
                 "font.weight": "{az.font-weight.semibold}"
@@ -121,9 +112,17 @@
             },
             "sections": {
               "description": "The primary, secondary and tertiary levels appear as adjacent columns on large screens. On smaller screens show one level at a time, with a named Back button after drilling in. A section with children has a separate submenu button; the label remains a destination link. On large screens, a branch containing the current location can start expanded.",
+              "tokens": {
+                "padding.x": "{az.spacing.250}"
+              },
+              "breakpoints": {
+                "lg": {
+                  "padding.x": "{az.spacing.150}"
+                }
+              },
               "parts": {
                 "primary-link": {
-                  "description": "A top-level destination, styled in serif type. Distinguish the active destination from the other links. On smaller screens the links stay white on hover; from the large breakpoint up they turn Rain.",
+                  "description": "A top-level destination, styled in serif type. It is White on Blue at rest and Rain on Blue when active; hover turns it Rain from the large breakpoint up.",
                   "tokens": {
                     "color": "{az.color.fg.white}",
                     "font.family": "{az.font-family.serif}",
@@ -164,7 +163,7 @@
                   }
                 },
                 "child-links": {
-                  "description": "Secondary and tertiary destinations in bold condensed sans serif. Give submenu buttons an accessible name that identifies the parent section. On smaller screens the links stay white on hover; from the large breakpoint up they turn Rain.",
+                  "description": "Secondary and tertiary destinations are White on Blue at rest and Rain on Blue on hover from the large breakpoint up. They use bold condensed sans serif. Give submenu buttons an accessible name that identifies the parent section.",
                   "tokens": {
                     "color": "{az.color.fg.white}",
                     "font.weight": "{az.font-weight.bold}",

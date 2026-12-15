@@ -59,7 +59,7 @@ jobs:
           STORYBOOK_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           STORYBOOK_GIT_REF: ${{ github.head_ref || github.ref_name }}
           STORYBOOK_PR_NUMBER: ${{ github.event.pull_request.number || '' }}
-        run: npm run build:storybook
+        run: npm run build:components-react-bootstrap && npm run build:storybook
 
       - name: Save the Storybook build for deployment
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -119,6 +119,11 @@ jobs:
 
       - name: Run Storybook tests
         run: npm run test:storybook
+
+      # Builds every React Bootstrap "Show code" example as a
+      # Next.js App Router Server Component; code that fails there fails the build.
+      - name: Check React code in Next.js Server Components
+        run: npm run test:nextjs
 
       # Fails on high or critical advisories. Low and moderate ones still show
       # in the log and are triaged through Dependabot alerts instead.

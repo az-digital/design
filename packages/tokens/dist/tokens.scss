@@ -49,6 +49,8 @@ $az-container-max-width-md: 720px; // Maximum container width from the md breakp
 $az-container-max-width-lg: 960px; // Maximum container width from the lg breakpoint. Source: current implementation (5.2.2).
 $az-container-max-width-xl: 1140px; // Maximum container width from the xl breakpoint. Source: current implementation (5.2.2).
 $az-container-max-width-xxl: 1320px; // Maximum container width from the xxl breakpoint. Source: current implementation (5.2.2).
+$az-layout-height-fullscreen-navigation-below-lg: 69px; // Fullscreen navigation bar height and matching page-content offset below the lg breakpoint.
+$az-layout-height-fullscreen-navigation-lg: 100px; // Fullscreen navigation bar height and matching page-content offset from the lg breakpoint up.
 $az-grid-columns: 12; // Number of columns in the shared page grid. Source: current implementation (5.2.2).
 $az-radius-0: 0px;
 $az-radius-1: 4px;
@@ -121,6 +123,7 @@ $az-color-fg-blue: $az-color-brand-blue;
 $az-color-fg-tinta: $az-color-brand-tinta;
 $az-color-fg-red: $az-color-brand-red;
 $az-color-fg-rain: $az-color-brand-rain;
+$az-layout-scroll-gap-fixed-top: $az-spacing-100; // Space kept between the bottom of a fixed header and a linked section scrolled to, so the header doesn't cover it.
 $az-grid-gutter: $az-spacing-300; // Space between grid columns, 12px on each side of a column. Source: current implementation (5.2.2).
 $az-font-size-fluid-serif-h1: var(--az-font-size-fluid-serif-h1, clamp(2.5rem, calc(2.0385rem + 1.2821vw), 3rem)); // Fluid type scale: 40px at 576px wide to 48px at 1200px.
 $az-font-size-fluid-serif-h2: var(--az-font-size-fluid-serif-h2, clamp(2.25rem, calc(1.9038rem + 0.9615vw), 2.625rem)); // Fluid type scale: 36px at 576px wide to 42px at 1200px.

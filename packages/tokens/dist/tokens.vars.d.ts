@@ -89,6 +89,17 @@ export const az: {
       "xxl": string
     }
   },
+  "layout": {
+    "height": {
+      "fullscreenNavigation": {
+        "belowLg": string,
+        "lg": string
+      }
+    },
+    "scrollGap": {
+      "fixedTop": string
+    }
+  },
   "grid": {
     "columns": string,
     "gutter": string

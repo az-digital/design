@@ -22,7 +22,7 @@
           },
           "$description": "Header height: its minimum height at every screen size, and its fixed height below 992px."
         },
-        "fixed-on-mobile.scroll-gap": "{az.spacing.100}"
+        "fixed-on-mobile.scroll-gap": "{az.layout.scroll-gap.fixed-top}"
       },
       "parts": {
         "logo": {
@@ -180,7 +180,7 @@
           }
         },
         "offcanvas": {
-          "description": "The panel the header buttons open on small screens.",
+          "description": "The panel the header buttons open on small screens. Its header uses the same fill as the header bar: Blue by default, or Red for the original red header.",
           "tokens": {
             "transition.duration": {
               "$type": "duration",
