@@ -1,4 +1,3 @@
-import { page } from '@vitest/browser/context';
 import rows from '@contracts/dist/contracts.json';
 
 // Each contract's variant defaults, such as the button's color default (red), by contract id.
@@ -228,17 +227,12 @@ export async function checkContract(target: HTMLElement | ContractTarget, contra
   const name = [contract, ...options].join(' › ');
 
   // Compares a row with the value read for each CSS property it's drawn with.
-  // `within` resolves the expected value in the part's own context, so a
-  // unitless line-height (a ratio of its own font-size) compares correctly;
-  // it defaults to document.body, which is what every other property wants.
-  const compare = (
-    row: Row,
-    read: (cssProperty: string) => string,
-    cssProperties = SIDES[row.property] ?? [CSS[row.property]],
-    within?: Element,
-  ) => {
+  const compare = (row: Row, read: (cssProperty: string) => string, cssProperties = SIDES[row.property] ?? [CSS[row.property]]) => {
+    // A line height is a ratio of the part's own font size, so it's resolved inside
+    // the part: 1.3333 on an 18px label is 24px.
+    const scope = row.property === 'line-height' ? parts[row.part] : undefined;
     for (const cssProperty of cssProperties) {
-      const expected = normalize(cssProperty, computed(cssProperty, expression(row), within));
+      const expected = normalize(cssProperty, computed(cssProperty, expression(row), scope));
       const drawn = normalize(cssProperty, computed(cssProperty, read(cssProperty)));
       if (!same(expected, drawn)) {
         const where = [row.part, row.condition].filter(Boolean).join(' › ');
@@ -288,11 +282,12 @@ export async function checkContract(target: HTMLElement | ContractTarget, contra
       const space = gapOf(element, parts.root);
       if (space !== null) compare(row, () => space, ['row-gap']);
     } else if (CSS[row.property]) {
-      compare(row, (cssProperty) => getComputedStyle(element).getPropertyValue(cssProperty), undefined, element);
+      compare(row, (cssProperty) => getComputedStyle(element).getPropertyValue(cssProperty));
     }
   }
 
   if (hover === 'real') {
+    const { page } = await import('@vitest/browser/context');
     // No resting value to read a hover color from (a plain `:hover` rule, not
     // a CSS variable it also sets at rest), so each part with a hover row is
     // actually hovered, read, then unhovered before the next part, so hovering

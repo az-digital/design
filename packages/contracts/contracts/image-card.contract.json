@@ -8,7 +8,7 @@
     "az-digital/arizona-bootstrap#2365 (design-reviewed): the image's 8% zoom over 250ms",
     "The arizona.edu desktop XD mockup that az-digital/arizona-bootstrap#2365 implements: the 5:3 photo",
     "az-digital/arizona-bootstrap#2273 (closes #2271): 18px body text; az-digital/arizona-bootstrap#2286: its 28px line height",
-    "Arizona Bootstrap 5.2: the title's 30px line height (.h5)",
+    "Figma Card/heading text style: the title's 133.33% line height, the same as an H5's",
     "az-digital/arizona-bootstrap#2365 (design-reviewed): .card.bg-cloud.hover: the hover colors, and their 300ms ease-out fade",
     "The AZ Digital UX Design System Figma file's Card component (2026-10-29): Style Cloud, with Default and Hover states"
   ],
@@ -123,14 +123,7 @@
               "$description": "Card title text size."
             },
             "font.weight": "{az.font-weight.bold}",
-            "line-height": {
-              "$type": "dimension",
-              "$value": {
-                "value": 30,
-                "unit": "px"
-              },
-              "$description": "Card title line height. The space below the title is measured from this line."
-            },
+            "line-height": "{az.line-height.133}",
             "margin-bottom": "{az.spacing.100}"
           },
           "states": {
@@ -157,14 +150,7 @@
               "$description": "Card text size: the same as body text."
             },
             "font.weight": "{az.font-weight.normal}",
-            "line-height": {
-              "$type": "dimension",
-              "$value": {
-                "value": 28,
-                "unit": "px"
-              },
-              "$description": "Card text line height: the same as body text."
-            },
+            "line-height": "{az.line-height.150}",
             "margin-bottom": "{az.spacing.200}"
           },
           "states": {

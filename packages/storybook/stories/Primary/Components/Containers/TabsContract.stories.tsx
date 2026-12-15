@@ -47,21 +47,20 @@ export const UnderlineTabs: Story = {
     // The root's rule and the list's gap are read from the list itself; each
     // tab and its label are read from its link, whose text is the label, and
     // whose focus-visible ring is read from itself, not the shared root.
-    const mismatches = (
-      await Promise.all(
-        checkable.map((tab) =>
-          checkContract(
-            {
-              parts: { root: list, list, tab, 'tab.label': tab },
-              focus: tab,
-              hover: 'real',
-            },
-            'tabs',
-            tab.classList.contains('active') ? ['state.current'] : [],
-          ),
-        ),
-      )
-    ).flat();
+    const mismatches: string[] = [];
+    for (const tab of checkable) {
+      mismatches.push(
+        ...(await checkContract(
+          {
+            parts: { root: list, list, tab, 'tab.label': tab },
+            focus: tab,
+            hover: 'real',
+          },
+          'tabs',
+          tab.classList.contains('active') ? ['state.current'] : [],
+        )),
+      );
+    }
 
     await expect(mismatches).toEqual([]);
 
