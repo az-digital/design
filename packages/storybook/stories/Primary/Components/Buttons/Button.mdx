@@ -14,7 +14,7 @@ shape.
 
 <Controls of={ButtonStories.Default} />
 
-The button above is Arizona Bootstrap v5.3.0, compiled from its Sass with the white buttons patch in this repo's `patches/` folder. It doesn't match every value on this page yet, such as small buttons' line (23px, not 19px) and the outline Red and Blue buttons' hover fill (their own color, not the darker one in the table below, which follows the Figma designs).
+The button above is Arizona Bootstrap v5.3.1, compiled from its Sass with the button patches in this repo's `patches/` folder. It doesn't match every value on this page yet, such as small buttons' padding (4px above and below and 14px to each side, not 3px and 11px) and the outline Red and Blue buttons' hover fill (their own color, not the darker one in the table below, which follows the Figma designs).
 
 ## Colors
 
@@ -141,11 +141,11 @@ isn't in the original XD designs.
 
 ## Size
 
-- **Default:** 46px tall: 18px text on a 24px line, with 9px of padding above and below
+- **Default:** 46px tall: 18px text with a line height of <Token data={getTokenData('az.line-height.133')} /> (24px), with 9px of padding above and below
   and 28px to each side.
-- **Small:** 29px tall: 16px text on a 19px line, with 3px above and below and 11px to
+- **Small:** 29.2px tall: 16px text with a line height of <Token data={getTokenData('az.line-height.120')} /> (19.2px), with 3px above and below and 11px to
   each side.
-- **Large:** 55px tall: 22px text on a 27px line, with 12px above and below and 34px to
+- **Large:** 54.4px tall: 22px text with a line height of <Token data={getTokenData('az.line-height.120')} /> (26.4px), with 12px above and below and 34px to
   each side, and 0.18px letter spacing instead of 0.14px.
 
 Every size has a 2px border, so outline and solid buttons line up, and fully rounded ends.

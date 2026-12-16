@@ -3,7 +3,7 @@ import { componentStories, LibraryCanvas } from '@az-digital/storybook-addon-lib
 import type { ButtonColor, ButtonProps, ButtonSize } from '@az-digital/components-html';
 
 // The button in whichever component library the toolbar selects, drawn with
-// Arizona Bootstrap v5.3.0, compiled from its Sass with the patches in the
+// Arizona Bootstrap v5.3.1, compiled from its Sass with the patches in the
 // repo's patches/ folder (see .storybook/arizona-bootstrap.scss). The controls
 // copy the Figma Buttons component's
 // properties: Color, Size, Style and Label. Hover and focus come from the

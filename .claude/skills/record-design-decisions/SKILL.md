@@ -224,7 +224,7 @@ Storybook overrides its values.
    out of date if the declarations change. Once the tokens are on `main` and before
    handing the patch to Arizona Bootstrap, update the link to a `main` commit whose
    `packages/tokens/dist/tokens.scss` matches the copied declarations (check with
-   `git show <sha>:packages/tokens/dist/tokens.scss`). The installed v5.3.0
+   `git show <sha>:packages/tokens/dist/tokens.scss`). The installed v5.3.1
    entrypoint already imports this file before its variables; don't add a
    component-level import. Use its variables for the design
    tokens this PR adds or changes (`$az-color-bg-button-white-hover`, not `$gray-200`).
@@ -244,7 +244,7 @@ against the branch the work is landing on (step 1):
 - First, list the Arizona Bootstrap PRs that already cover part of it (merged, or
   approved and open), and what each covers. An approved or merged PR isn't necessarily
   in the installed tag. Where the installed Sass still differs from the contract
-  (the small button's 19px line height from #2378, say), keep a local patch until a
+  (the small button's 1.1875 line height, 19px, from #2378, say), keep a local patch until a
   release includes it. Patch only what the installed tag lacks, and don't ask upstream
   again for what a PR already covers.
 - Then link the patches, and name the design tokens each one now uses. Its maintainers
