@@ -4,7 +4,7 @@ Package: `@az-digital/components-web`. Status: **preview**.
 
 ## What it is / Best for
 
-Custom elements for the design system's components, such as `<az-button>`, built with [Lit](https://lit.dev/). Each element draws itself in its shadow root with its own styles, from the component's contract, so it works on any page, with or without a framework, and doesn't need Arizona Bootstrap. Use them where a page can't take on Arizona Bootstrap, or where writing `<az-button>` is simpler than writing a component's markup.
+Custom elements for the design system's components, such as `<az-button>`, built with [Lit](https://lit.dev/). Each element draws itself in its shadow root with its own styles, from the component's contract. This is the contract-matched visual reference in Storybook; it works on any page, with or without a framework, and doesn't need Arizona Bootstrap. Use it where a page can't take on Arizona Bootstrap, or where writing `<az-button>` is simpler than writing a component's markup.
 
 They stay in preview until they're verified on a real site.
 
@@ -13,13 +13,20 @@ They stay in preview until they're verified on a real site.
 The package isn't released yet ([issue #50](https://github.com/az-digital/design/issues/50) plans releases).
 
 1. Load the design tokens' CSS variables (`@az-digital/tokens`' `dist/tokens.css`) and Proxima Nova on the page. The elements take their colors and focus ring width from design tokens, so without `tokens.css` they're drawn without them.
-2. Import the package once to register its elements:
+2. After `tokens.css`, import whichever page stylesheets you need. Neither is required by the custom elements:
+
+   ```js
+   import '@az-digital/components-web/layout.css';
+   import '@az-digital/components-web/typography.css';
+   ```
+
+3. Import the package once to register its elements:
 
    ```js
    import '@az-digital/components-web';
    ```
 
-3. Use the elements in markup:
+4. Use the elements in markup:
 
    ```html
    <az-button color="outline-red" size="large">Apply to Arizona</az-button>
@@ -27,9 +34,58 @@ The package isn't released yet ([issue #50](https://github.com/az-digital/design
 
 Attributes take the component contract's option names. The element's content is its label. Copy an element's markup from its page here: choose **Web Components** in the **Library** menu, then open **Show code** or the **Code** panel.
 
+### Page template
+
+A starting page that uses everything above. `main.js` is bundled by your build tool, which resolves the package imports:
+
+```html
+<!doctype html>
+<html lang="en" class="az-headings-sans">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Page title | The University of Arizona</title>
+    <!-- Proxima Nova and Garamond Premier Pro, from the Adobe Fonts kit Storybook uses. -->
+    <link rel="stylesheet" href="https://use.typekit.net/sgx0zzg.css" crossorigin="anonymous">
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <main class="az-container">
+      <h1>Page title</h1>
+      <p>Body text uses the sans-serif typeface and the root font size.</p>
+
+      <section class="az-headings-serif">
+        <h2>A section with serif headings</h2>
+        <h3 class="az-headings-sans">One sans-serif heading inside it</h3>
+      </section>
+
+      <az-button color="red">Apply to Arizona</az-button>
+    </main>
+  </body>
+</html>
+```
+
+```js
+// main.js
+import '@az-digital/tokens/dist/tokens.css';
+import '@az-digital/components-web/layout.css';
+import '@az-digital/components-web/typography.css';
+import '@az-digital/components-web';
+```
+
+### Heading mode
+
+`typography.css` draws headings in one of two modes: `az-headings-sans` (the default) or `az-headings-serif`, which switches the typeface and the serif type scale. Put the class on `<html>` for the whole page, on any element for everything inside it, or on a single heading. The nearest class wins.
+
+The class sets custom properties that headings read, such as `--az-heading-font-family` and `--az-heading-h1-font-size`. Custom properties inherit into shadow roots, so an element can follow the mode too.
+
+Both page stylesheets put their rules in cascade layers (`az.layout`, `az.typography`) with zero-specificity `:where()` selectors, so any of your own CSS outside a layer overrides them without `!important` or higher specificity.
+
 ## How it consumes design tokens
 
-Each element's styles follow its contract in `packages/contracts/contracts/`. Where the contract points at a design token, the styles use that design token's CSS variable from `@az-digital/tokens` (imported through `dist/tokens.vars.js`, so a misspelled design token is a type error). Where the contract sets the component's own value, such as the button's 9px padding, the styles write that value. A contract check story compares each element with its contract, so the two can't drift apart.
+The optional page stylesheets use design tokens. Each element's styles follow its contract in `packages/contracts/contracts/`. Where the contract points at a design token, the styles use that design token's CSS variable from `@az-digital/tokens` (imported through `dist/tokens.vars.js`, so a misspelled design token is a type error). Where the contract sets the component's own value, such as the button's 9px padding or typeface, the styles write that value.
+
+The element's shadow-root styles provide all of its component styling, including typography. They don't depend on Arizona Bootstrap or styles from the page. The page must load `tokens.css` and the font assets the contract names; those shared resources don't provide component styles. A contract-check story compares each element with its contract, so the two can't drift apart.
 
 ## Contribute to it
 

@@ -40,7 +40,6 @@ This is an npm workspaces monorepo:
 │       ├── stories/           #   Storybook stories
 │       ├── .storybook/       #   Storybook config
 │       └── package.json
-├── patches/                   # changes to Arizona Bootstrap's source, one per pull request for it
 ├── package.json               # workspace root
 ├── README.md                  # this file
 └── .gitignore
@@ -187,28 +186,11 @@ To check the labels and links, run `npm run test:storybook` and inspect the
 toolbar in the Storybook review site. For a release, also check its versioned
 URL and the `latest` or `next` alias after publication.
 
-### Patching Arizona Bootstrap
+### Arizona Bootstrap in Storybook
 
-Storybook styles its components with Arizona Bootstrap compiled from its own Sass source, installed from GitHub at a release's tag, now `v5.3.1` (`packages/storybook/.storybook/arizona-bootstrap.scss`). Nothing in this repo overrides Arizona Bootstrap's values or adds CSS rules to it. When a contract needs Arizona Bootstrap to change, the change is a patch to its source that its maintainers can apply as a pull request.
+Storybook compiles Arizona Bootstrap from the Sass source at the release tag in `packages/storybook/package.json`. It uses that release unmodified: this repository does not patch its source or override its styles. Its background images (`url("img/...")`) do not load from Sass because Arizona Bootstrap ships them beside its released CSS, not its Sass.
 
-[patch-package](https://github.com/ds300/patch-package) keeps each patch in `patches/arizona-bootstrap+<version>+<number>+<name>.patch`, one per change, and the root `postinstall` script applies them in order on every `npm install`. `<version>` is the version in Arizona Bootstrap's `package.json`: the release the patch was made against.
-
-To make a patch:
-
-1. Run `npm run build:tokens`. If the Arizona Bootstrap version being patched still uses a copied `node_modules/arizona-bootstrap/scss/_design-tokens.scss` (the package integration is proposed in [az-digital/arizona-bootstrap#2443](https://github.com/az-digital/arizona-bootstrap/pull/2443)), refresh its declarations from `packages/tokens/dist/tokens.scss`. Preserve the file's header and `// fusv-disable`/`// fusv-enable` guards. Leave the existing `Source:` link unchanged during development; it will be out of date if the declarations change. Once the tokens are on `main` and before handing the patch to Arizona Bootstrap, update the link to a `main` commit whose `packages/tokens/dist/tokens.scss` matches the copied declarations (check with `git show <sha>:packages/tokens/dist/tokens.scss`). The installed v5.3.1 entrypoint already imports this file before its variables, so don't add a component-level import. Use its variables for the design tokens the pull request adds or changes (`$az-color-bg-button-white-hover`, not `$gray-200`), and Arizona Bootstrap's own variable only for a value that has no token.
-2. From the repo root, run `npx patch-package arizona-bootstrap --append <name>`, where `<name>` says what the change is, such as `white-buttons-hover-and-active`. To change the newest patch instead, run `npx patch-package arizona-bootstrap` without `--append`.
-3. Restart Storybook and check the component.
-4. Commit the patch with the contract change it supports. In the pull request, say which Arizona Bootstrap issue or pull request it's for.
-
-Each patch is a diff of Arizona Bootstrap's own files, so a maintainer applies it to a branch from that release with:
-
-```bash
-git apply -p3 arizona-bootstrap+5.3.1+001+white-buttons-hover-and-active.patch
-```
-
-Once an Arizona Bootstrap release includes a change, point `packages/storybook/package.json` at that release's tag, run `npm install`, and delete the patch. `npm install` fails if a patch no longer applies to the new release: redo the change on the new source and make the patch again, with the new version in its name.
-
-The background images that Arizona Bootstrap's Sass refers to (`url("img/...")`) don't load in Storybook: the package ships them only beside its released CSS, not its Sass.
+The Web Components implementation is the visual reference for the component contract. Its styles use the contract's values and design tokens, and a contract check verifies them. Arizona Bootstrap examples show what the released implementation actually does. When it differs from a contract, document the difference on the component page rather than patching or restyling Arizona Bootstrap in Storybook.
 
 ### Storybook MCP for AI Agents
 

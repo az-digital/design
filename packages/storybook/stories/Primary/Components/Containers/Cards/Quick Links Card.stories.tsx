@@ -7,7 +7,7 @@ import { Frame } from './cards';
 // are the card's props: Links is a list of links, each a label and the page it
 // goes to. Arizona Bootstrap gives a Cloud card its title and text colors only
 // with .hover, so utility classes set them here, and the links' color, weight and
-// font. There's no utility for the 12px between links.
+// font. The released stylesheet has no utility for the 12px gap between links.
 
 type QuickLink = { label: string; link: string };
 

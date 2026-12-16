@@ -34,7 +34,6 @@ const config: StorybookConfig = {
       options: {
         order: ["html", "web"],
         default: "html",
-        overrides: { html: { stylesheets: [] } },
       },
     },
     getAbsolutePath("@storybook/addon-vitest")
@@ -61,7 +60,7 @@ const config: StorybookConfig = {
       ...viteConfig.build,
       assetsInlineLimit: 0,
     },
-    // Arizona Bootstrap compiled from its Sass source (arizona-bootstrap.scss).
+    // Arizona Bootstrap's Sass is loaded only when its library is selected.
     css: {
       ...viteConfig.css,
       preprocessorOptions: {

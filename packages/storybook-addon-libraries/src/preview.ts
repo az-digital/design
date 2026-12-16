@@ -1,7 +1,9 @@
 // Preview annotation (loaded by Storybook from this package's `./preview`
 // export): declares the `library` global, shows the selected library's source
 // in the Code panel, and loads the selected library's stylesheets.
-import type { DecoratorFunction, ProjectAnnotations, Renderer } from 'storybook/internal/types';
+import { GLOBALS_UPDATED, SET_GLOBALS } from 'storybook/internal/core-events';
+import type { ProjectAnnotations, Renderer } from 'storybook/internal/types';
+import { addons } from 'storybook/preview-api';
 import { GLOBAL, PARAMETER } from './constants';
 import { defaultLibrary, getLibrary, libraries, taggedLibraries } from './registry';
 import type { LibrariesParameter, LibrarySummary } from './types';
@@ -26,10 +28,7 @@ function loadLibraryStylesheets(key: unknown) {
   }
 }
 
-const withLibraryStylesheets: DecoratorFunction = (Story, context) => {
-  loadLibraryStylesheets(context.globals[GLOBAL]);
-  return Story();
-};
+type GlobalsEvent = { globals: Record<string, unknown>; userGlobals?: Record<string, unknown> };
 
 /** The Code panel's source: the selected library's code for the story's args. */
 function librarySource(code: string, context: { globals: Record<string, unknown>; args: Record<string, unknown>; parameters: Record<string, unknown>; tags?: string[] }) {
@@ -53,7 +52,18 @@ const preview: ProjectAnnotations<Renderer> = {
     // needs each story's `lib:*` tags. The tool reads `libraries` from here.
     [GLOBAL]: { description: 'Component library', libraries: summaries } as never,
   },
-  decorators: [withLibraryStylesheets],
+  beforeAll: () => {
+    const channel = addons.getChannel();
+    const updateStylesheets = ({ globals, userGlobals }: GlobalsEvent) => {
+      loadLibraryStylesheets((userGlobals ?? globals)[GLOBAL] ?? defaultLibrary);
+    };
+    channel.on(SET_GLOBALS, updateStylesheets);
+    channel.on(GLOBALS_UPDATED, updateStylesheets);
+    return () => {
+      channel.off(SET_GLOBALS, updateStylesheets);
+      channel.off(GLOBALS_UPDATED, updateStylesheets);
+    };
+  },
   parameters: {
     docs: {
       source: { transform: librarySource },

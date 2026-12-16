@@ -11,6 +11,8 @@
   },
   "exports": {
     ".": "./src/index.ts",
+    "./layout.css": "./src/layout.css",
+    "./typography.css": "./src/typography.css",
     "./storybook": "./storybook/adapter.ts",
     "./package.json": "./package.json"
   },
@@ -31,6 +33,10 @@
       "status": "preview",
       "codeLanguage": "html",
       "readme": "./README.md",
+      "stylesheets": [
+        "./src/layout.css",
+        "./src/typography.css"
+      ],
       "adapter": "./storybook"
     }
   },
