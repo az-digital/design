@@ -1,8 +1,8 @@
 diff --git a/node_modules/arizona-bootstrap/scss/override/_nav.scss b/node_modules/arizona-bootstrap/scss/override/_nav.scss
-index b827160..6572b2c 100644
+index b827160..bc78610 100644
 --- a/node_modules/arizona-bootstrap/scss/override/_nav.scss
 +++ b/node_modules/arizona-bootstrap/scss/override/_nav.scss
-@@ -43,14 +43,132 @@
+@@ -43,14 +43,139 @@
    }
  }
  
@@ -14,11 +14,19 @@ index b827160..6572b2c 100644
 -    // generic `.nav-link.active` rule paints, so this has to override it.
 -    background-color: $nav-tabs-link-active-bg;
 -    @include border-radius(revert);
-+.nav.nav-underline {
-+  // A rule the full width of the row, with each tab's own underline on top of
-+  // it, so the current tab reads as joined to its panel.
++.nav-underline-wrapper {
++  // The rule the full width of the row, with each tab's own underline (on
++  // the .nav-underline list inside) on top of it, so the current tab reads
++  // as joined to its panel. Drawn on this wrapper, not the list itself: the
++  // list needs padding and a matching negative margin to give a focused
++  // tab's ring room on every side (below), which would otherwise shift a
++  // border-bottom on the same element away from the tabs it's meant to sit
++  // under. The wrapper never gets that padding, so its border always stays
++  // exactly where the tabs are.
 +  border-bottom: $az-border-width-md solid $az-color-brand-gray-400;
++}
 +
++.nav.nav-underline {
 +  // A row that doesn't fit scrolls horizontally rather than wrapping (the
 +  // generic .nav rule's flex-wrap: wrap), so the next tab stays partly
 +  // visible at the edge as a cue that there's more, instead of pushing onto
@@ -26,18 +34,17 @@ index b827160..6572b2c 100644
 +  flex-wrap: nowrap;
 +  overflow-x: auto;
 +  // Setting overflow-x also clips overflow-y (the CSS spec computes both
-+  // together), which would cut off the top/left/right of a focused tab's
-+  // ring where it extends past the row via its offset. Only those three
-+  // sides need room: the bottom already has it, between the tab's own
-+  // underline and the row's rule below, so padding there would only open a
-+  // gap between them. This padding (and the matching negative margin, so
-+  // the row's own position is unchanged) gives the ring room without
-+  // moving any tab or the rule.
++  // together), which would otherwise cut off the top/left/right of a
++  // focused tab's ring where it extends past the row via its offset.
++  // overflow-clip-margin, the property made for this, can't be used instead:
++  // Chromium (and the spec) only honors it when every axis is clip, not when
++  // overflow-x is a scrolling value like auto. This padding (and the
++  // matching negative margin, so the row's own position and width are
++  // unchanged, and the wrapper's rule above stays flush with the tabs) gives
++  // the ring room on every side without moving any tab.
 +  $az-tab-focus-ring-clearance: $az-focus-ring-width-md + 2px;
-+  padding: $az-tab-focus-ring-clearance $az-tab-focus-ring-clearance 0;
-+  // Each side its own parenthesized negation: a bare `-$a -$b` parses as
-+  // subtraction (one value, $a - $b), not two separate negative values.
-+  margin: (-$az-tab-focus-ring-clearance) (-$az-tab-focus-ring-clearance) 0;
++  padding: $az-tab-focus-ring-clearance;
++  margin: -$az-tab-focus-ring-clearance;
 +
 +  .nav-link {
 +    padding: 8px 12px;

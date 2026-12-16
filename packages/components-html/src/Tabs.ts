@@ -49,11 +49,17 @@ function renderTab(tab: Tab) {
 export function renderTabs({ tabs, label = 'Sections', size = 'large' }: TabsProps) {
   const requested = tabs.findIndex((tab) => tab.current && !tab.disabled);
   const current = requested >= 0 ? requested : tabs.findIndex((tab) => !tab.disabled);
-  // No class for the default large, so markup for every caller that doesn't
-  // pass size is unchanged. Below 768px every row renders small regardless
-  // of this class — see the patch's mobile-first base rule.
+  // No class for the default large, so the size choice only adds a class
+  // for small. Below 768px every row renders small regardless of this
+  // class — see the patch's mobile-first base rule.
   const classes = ['nav', 'nav-underline', size === 'small' && 'nav-underline--size-small'].filter(Boolean).join(' ');
-  return `<ul class="${classes}" role="tablist" aria-label="${escapeHtml(label)}">
+  // The outer div draws the rule beneath the row, at its own untouched
+  // edges; the ul is the one that scrolls and is padded for the focus
+  // ring's clearance, so the two can't drift apart the way they would if
+  // one element tried to do both (patch's override/_nav.scss).
+  return `<div class="nav-underline-wrapper">
+  <ul class="${classes}" role="tablist" aria-label="${escapeHtml(label)}">
 ${tabs.map((tab, index) => renderTab({ ...tab, current: index === current })).join('\n')}
-</ul>`;
+  </ul>
+</div>`;
 }

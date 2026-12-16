@@ -28,6 +28,14 @@ const smallMarkup = renderTabs({
 // anatomy plus state.current for whichever tab is marked .active, and
 // whatever size options this row's size calls for at the current viewport.
 //
+// `root` is the wrapper div, which draws the contract's root-level rule
+// (border.bottom), not the ul: the ul needs padding and a matching negative
+// margin so a focused tab's ring has room on every side (the patch's
+// override/_nav.scss), which would shift a border-bottom on the same
+// element away from the tabs it's meant to sit under — so the rule moved
+// to the wrapper, which never gets that padding. `.nav-link` elements are
+// still found through it, since they're its descendants either way.
+//
 // `list` is deliberately left out of `parts`: the contract's list.gap row is
 // a fixed 44px (the large size's value), since gap narrows at three tiers
 // that aren't part of the size variant — it varies by viewport width alone,
@@ -92,11 +100,13 @@ export const UnderlineTabsLarge: Story = {
   play: async ({ canvasElement }) => {
     await page.viewport(1024, 400);
     await document.fonts.ready;
+    const root = canvasElement.querySelector<HTMLElement>('.nav-underline-wrapper');
     const list = canvasElement.querySelector<HTMLElement>('ul.nav-underline');
+    await expect(root).not.toBeNull();
     await expect(list).not.toBeNull();
-    if (!list) return;
+    if (!root || !list) return;
 
-    const { tabs, checkable, mismatches } = await checkTabs(list);
+    const { tabs, checkable, mismatches } = await checkTabs(root);
     await expect(tabs).toHaveLength(3);
     await expect(checkable).toHaveLength(2);
     await expect(mismatches).toEqual([]);
@@ -120,11 +130,13 @@ export const UnderlineTabsLargeBelowMd: Story = {
   play: async ({ canvasElement }) => {
     await page.viewport(700, 400);
     await document.fonts.ready;
+    const root = canvasElement.querySelector<HTMLElement>('.nav-underline-wrapper');
     const list = canvasElement.querySelector<HTMLElement>('ul.nav-underline');
+    await expect(root).not.toBeNull();
     await expect(list).not.toBeNull();
-    if (!list) return;
+    if (!root || !list) return;
 
-    const { mismatches } = await checkTabs(list, ['size.small']);
+    const { mismatches } = await checkTabs(root, ['size.small']);
     await expect(mismatches).toEqual([]);
     await expect(getComputedStyle(list).columnGap).toBe(expectedGap(700, 'small'));
   },
@@ -138,11 +150,13 @@ export const UnderlineTabsSmall: Story = {
   play: async ({ canvasElement }) => {
     await page.viewport(1024, 400);
     await document.fonts.ready;
+    const root = canvasElement.querySelector<HTMLElement>('.nav-underline-wrapper');
     const list = canvasElement.querySelector<HTMLElement>('ul.nav-underline');
+    await expect(root).not.toBeNull();
     await expect(list).not.toBeNull();
-    if (!list) return;
+    if (!root || !list) return;
 
-    const { tabs, mismatches } = await checkTabs(list, ['size.small']);
+    const { tabs, mismatches } = await checkTabs(root, ['size.small']);
     await expect(tabs).toHaveLength(2);
     await expect(mismatches).toEqual([]);
     await expect(getComputedStyle(list).columnGap).toBe(expectedGap(1024, 'small'));
