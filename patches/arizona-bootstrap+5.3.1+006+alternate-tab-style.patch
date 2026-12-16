@@ -1,8 +1,8 @@
 diff --git a/node_modules/arizona-bootstrap/scss/override/_nav.scss b/node_modules/arizona-bootstrap/scss/override/_nav.scss
-index b827160..c5c8df3 100644
+index b827160..e646d30 100644
 --- a/node_modules/arizona-bootstrap/scss/override/_nav.scss
 +++ b/node_modules/arizona-bootstrap/scss/override/_nav.scss
-@@ -43,14 +43,119 @@
+@@ -43,14 +43,127 @@
    }
  }
  
@@ -25,6 +25,14 @@ index b827160..c5c8df3 100644
 +  // a second line.
 +  flex-wrap: nowrap;
 +  overflow-x: auto;
++  // Setting overflow-x also clips overflow-y (the CSS spec computes both
++  // together), which would cut off the top/left/right of a focused tab's
++  // ring where it extends past the row via its offset — only the bottom
++  // survives, where the underline already reserves room. This padding (and
++  // the matching negative margin, so the row's own position is unchanged)
++  // gives the ring room on every side without moving any tab.
++  padding: $az-focus-ring-width-md + 2px;
++  margin: -($az-focus-ring-width-md + 2px);
 +
 +  .nav-link {
 +    padding: 8px 12px;
