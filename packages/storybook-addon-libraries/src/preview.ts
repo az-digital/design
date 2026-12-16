@@ -92,14 +92,14 @@ const afterEach: AfterEach<Renderer> = async ({ canvasElement, parameters, globa
   if (!testing && storyGlobals?.[GLOBAL] === undefined) return;
 
   const key = String(globals[GLOBAL]);
-  const drawn = canvasElement.querySelector<HTMLElement>('[data-az-library]');
-  if (!drawn || drawn.dataset.azLibrary !== key || !drawn.hasChildNodes()) {
+  const drawn = [...canvasElement.querySelectorAll<HTMLElement>('[data-az-library]')];
+  if (drawn.length === 0 || drawn.some((element) => element.dataset.azLibrary !== key || !element.hasChildNodes())) {
     throw new Error(
       `${id}: the "${key}" library didn't draw this component, so there is nothing to check. ` +
         `Add the component to that library's adapter, or tag the story with the libraries that have it (lib:*).`,
     );
   }
-  await whenElementsReady(drawn);
+  await Promise.all(drawn.map((element) => whenElementsReady(element)));
 };
 
 const summaries: LibrarySummary[] = libraries.map(({ key, title, status, ref }) => ({ key, title, status, ref }));
