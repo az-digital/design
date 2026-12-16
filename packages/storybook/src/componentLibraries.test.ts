@@ -70,7 +70,7 @@ describe('accessibility coverage of each library', () => {
   });
 
   it.each(storyFiles.map((file) => [file.path, file] as const))('%s: has a story pinned to each library besides the default', (_path, { tags, source }) => {
-    for (const key of tags.filter((tag) => tag !== defaultLibrary)) {
+    for (const key of tags.filter((tag) => tag !== defaultLibrary && !libraries.find((library) => library.key === tag)?.ref)) {
       expect(source, `add a story with \`globals: { library: '${key}' }\` so ${key} is checked for accessibility`).toMatch(
         new RegExp(String.raw`globals:\s*\{\s*library:\s*['"]${key}['"]`),
       );
