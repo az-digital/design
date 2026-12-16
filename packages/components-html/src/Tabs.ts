@@ -15,8 +15,11 @@ export type TabsProps = {
   tabs: Tab[];
   /** Names the row for a screen reader, since a tab list has no visible label. */
   label?: string;
-  /** The label typeface, for every tab in the row. Defaults to serif. */
-  typeface?: 'serif' | 'sans-serif';
+  /**
+   * The row's size at az.breakpoint.md (768px) and up. Defaults to large.
+   * Below 768px every row is small regardless of this choice.
+   */
+  size?: 'large' | 'small';
 };
 
 // Arizona Bootstrap's classes for one tab's link, e.g. `nav-link active`.
@@ -43,12 +46,13 @@ function renderTab(tab: Tab) {
 }
 
 /** The alternate tab style as Arizona Bootstrap markup (`tabs.contract.json`). */
-export function renderTabs({ tabs, label = 'Sections', typeface = 'serif' }: TabsProps) {
+export function renderTabs({ tabs, label = 'Sections', size = 'large' }: TabsProps) {
   const requested = tabs.findIndex((tab) => tab.current && !tab.disabled);
   const current = requested >= 0 ? requested : tabs.findIndex((tab) => !tab.disabled);
-  // No class for the default serif, so markup for every caller that doesn't
-  // pass typeface is unchanged.
-  const classes = ['nav', 'nav-underline', typeface === 'sans-serif' && 'nav-underline--typeface-sans-serif'].filter(Boolean).join(' ');
+  // No class for the default large, so markup for every caller that doesn't
+  // pass size is unchanged. Below 768px every row renders small regardless
+  // of this class — see the patch's mobile-first base rule.
+  const classes = ['nav', 'nav-underline', size === 'small' && 'nav-underline--size-small'].filter(Boolean).join(' ');
   return `<ul class="${classes}" role="tablist" aria-label="${escapeHtml(label)}">
 ${tabs.map((tab, index) => renderTab({ ...tab, current: index === current })).join('\n')}
 </ul>`;

@@ -1,12 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
+import { page } from '@vitest/browser/context';
 import { renderTabs } from '@az-digital/components-html';
 import { checkContract } from '../contractCheck';
 
 // Checks Arizona Bootstrap's underline tabs against the tabs contract, in each
-// of a tab's states. It's a test, so it stays out of the sidebar and the docs.
+// of a tab's states, sizes and widths. It's a test, so it stays out of the
+// sidebar and the docs.
 
-const serifMarkup = renderTabs({
+const largeMarkup = renderTabs({
   tabs: [
     { label: 'Current', current: true },
     { label: 'At rest' },
@@ -14,8 +16,8 @@ const serifMarkup = renderTabs({
   ],
 });
 
-const sansSerifMarkup = renderTabs({
-  typeface: 'sans-serif',
+const smallMarkup = renderTabs({
+  size: 'small',
   tabs: [
     { label: 'Current', current: true },
     { label: 'At rest' },
@@ -24,9 +26,18 @@ const sansSerifMarkup = renderTabs({
 
 // A tab row's checkable (non-disabled) tabs, against the contract's default
 // anatomy plus state.current for whichever tab is marked .active, and
-// whatever typeface options this row's typeface calls for.
-async function checkTabs(list: HTMLElement, typefaceOptions: string[] = []) {
-  const tabs = [...list.querySelectorAll<HTMLElement>('.nav-link')];
+// whatever size options this row's size calls for at the current viewport.
+//
+// `list` is deliberately left out of `parts`: the contract's list.gap row is
+// a fixed 44px (the large size's value), since gap narrows at three tiers
+// that aren't part of the size variant — it varies by viewport width alone,
+// below 768px, independent of which size was chosen. Passing `list` would
+// make checkContract compare every width against that fixed 44px. Omitting
+// it skips the gap row entirely (checkContract filters rows to the parts
+// it's given); gap is asserted separately in each story below, against
+// whatever tier the current viewport width calls for.
+async function checkTabs(root: HTMLElement, sizeOptions: string[] = []) {
+  const tabs = [...root.querySelectorAll<HTMLElement>('.nav-link')];
   const checkable = tabs.filter((tab) => !tab.classList.contains('disabled'));
 
   // checkContract reads the resting rows, hover rows (really hovered, since
@@ -41,20 +52,29 @@ async function checkTabs(list: HTMLElement, typefaceOptions: string[] = []) {
   // shared pointer, so two tabs hovering concurrently race each other.
   const mismatches: string[] = [];
   for (const tab of checkable) {
-    // The root's rule and the list's gap are read from the list itself;
-    // each tab and its label are read from its link, whose text is the
-    // label, and whose focus-visible ring is read from itself, not the
-    // shared root.
+    // The root's rule is read from the row itself; each tab and its label
+    // are read from its link, whose text is the label, and whose
+    // focus-visible ring is read from itself, not the shared root.
     mismatches.push(
       ...(await checkContract(
-        { parts: { root: list, list, tab, 'tab.label': tab }, focus: tab, hover: 'real' },
+        { parts: { root, tab, 'tab.label': tab }, focus: tab, hover: 'real' },
         'tabs',
-        [...typefaceOptions, ...(tab.classList.contains('active') ? ['state.current'] : [])],
+        [...sizeOptions, ...(tab.classList.contains('active') ? ['state.current'] : [])],
       )),
     );
   }
 
   return { tabs, checkable, mismatches };
+}
+
+// Expected tiers for list.gap, intentionally outside the contract's size
+// variant (see checkTabs above): 12px below 576px; 32px from 576px up to
+// 768px, or at 768px and up when the small size holds; 44px at 768px and up
+// for the large size.
+function expectedGap(width: number, size: 'large' | 'small') {
+  if (width < 576) return '12px';
+  if (width < 768 || size === 'small') return '32px';
+  return '44px';
 }
 
 const meta = {
@@ -66,9 +86,11 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const UnderlineTabs: Story = {
-  render: () => <div dangerouslySetInnerHTML={{ __html: serifMarkup }} />,
+// Large chosen, 768px and up: the default anatomy, 44px gap.
+export const UnderlineTabsLarge: Story = {
+  render: () => <div dangerouslySetInnerHTML={{ __html: largeMarkup }} />,
   play: async ({ canvasElement }) => {
+    await page.viewport(1024, 400);
     await document.fonts.ready;
     const list = canvasElement.querySelector<HTMLElement>('ul.nav-underline');
     await expect(list).not.toBeNull();
@@ -78,6 +100,7 @@ export const UnderlineTabs: Story = {
     await expect(tabs).toHaveLength(3);
     await expect(checkable).toHaveLength(2);
     await expect(mismatches).toEqual([]);
+    await expect(getComputedStyle(list).columnGap).toBe(expectedGap(1024, 'large'));
 
     // The disabled state, which checkContract doesn't cover: a Gray 600 label
     // and no underline of its own.
@@ -90,16 +113,55 @@ export const UnderlineTabs: Story = {
   },
 };
 
-export const UnderlineTabsSansSerif: Story = {
-  render: () => <div dangerouslySetInnerHTML={{ __html: sansSerifMarkup }} />,
+// Large chosen, below 768px: every row is small regardless of that choice —
+// the one behavior that isn't a plain two-tier responsive scale.
+export const UnderlineTabsLargeBelowMd: Story = {
+  render: () => <div dangerouslySetInnerHTML={{ __html: largeMarkup }} />,
   play: async ({ canvasElement }) => {
+    await page.viewport(700, 400);
     await document.fonts.ready;
     const list = canvasElement.querySelector<HTMLElement>('ul.nav-underline');
     await expect(list).not.toBeNull();
     if (!list) return;
 
-    const { tabs, mismatches } = await checkTabs(list, ['typeface.sans-serif']);
+    const { mismatches } = await checkTabs(list, ['size.small']);
+    await expect(mismatches).toEqual([]);
+    await expect(getComputedStyle(list).columnGap).toBe(expectedGap(700, 'small'));
+  },
+};
+
+// Small chosen, 768px and up: stays small rather than upgrading to large —
+// the case that would silently regress without --size-small's own
+// media-breakpoint-up(md) block.
+export const UnderlineTabsSmall: Story = {
+  render: () => <div dangerouslySetInnerHTML={{ __html: smallMarkup }} />,
+  play: async ({ canvasElement }) => {
+    await page.viewport(1024, 400);
+    await document.fonts.ready;
+    const list = canvasElement.querySelector<HTMLElement>('ul.nav-underline');
+    await expect(list).not.toBeNull();
+    if (!list) return;
+
+    const { tabs, mismatches } = await checkTabs(list, ['size.small']);
     await expect(tabs).toHaveLength(2);
     await expect(mismatches).toEqual([]);
+    await expect(getComputedStyle(list).columnGap).toBe(expectedGap(1024, 'small'));
+  },
+};
+
+// Below 576px: the gap narrows further, regardless of size, tight enough
+// that the next tab is deliberately left partly visible as a scroll cue.
+export const UnderlineTabsBelowSm: Story = {
+  render: () => <div dangerouslySetInnerHTML={{ __html: largeMarkup }} />,
+  play: async ({ canvasElement }) => {
+    await page.viewport(400, 400);
+    await document.fonts.ready;
+    const list = canvasElement.querySelector<HTMLElement>('ul.nav-underline');
+    await expect(list).not.toBeNull();
+    if (!list) return;
+
+    await expect(getComputedStyle(list).columnGap).toBe(expectedGap(400, 'small'));
+    await expect(getComputedStyle(list).flexWrap).toBe('nowrap');
+    await expect(getComputedStyle(list).overflowX).toBe('auto');
   },
 };

@@ -2,21 +2,20 @@
   "$schema": "../contract.schema.json",
   "id": "tabs",
   "name": "Tabs",
-  "description": "A row of tabs that switch between panels of content in one place: a list of tab labels above a rule, with the current tab marked by a heavier underline and a bolder, darker label. This contract records the alternate tab style designed for az-digital/design#170, which gives the current tab stronger emphasis than Arizona Bootstrap's existing nav-tabs style. A tab is at rest, hovered, focused, current, or disabled.",
+  "description": "A row of tabs that switch between panels of content in one place: a list of tab labels above a rule, with the current tab marked by a heavier underline and a bolder, darker label. This contract records the alternate tab style designed for az-digital/design#170, which gives the current tab stronger emphasis than Arizona Bootstrap's existing nav-tabs style. A tab is at rest, hovered, focused, current, or disabled, at a large or small size.",
   "sources": [
     "az-digital/design#170: add an alternate tab style variant",
     "Figma branch tab-design-issue-170 of the AZ Digital UX Design System, Tabs page, Tabs component (node 6190:73): the alternate style's colors, type, spacing and underline weights",
-    "az-digital/arizona-bootstrap#2240 (approved): Garamond Premier Pro is the serif typeface, which the Figma design uses for the tab labels",
-    "uaz-web/az-storybook's Accordion (packages/components-sdc/components/accordion/accordion.component.yml): a typeface prop with the same serif/sans-serif options and serif default, which Tabs' typeface variant follows",
-    "Figma branch tab-design-issue-170, Tabs component set (node 6231:866): the Typeface variant (Garamond, Proxima Nova), added for the profile designs' sans-serif tab rows",
     "Arizona Bootstrap 5.3.x underline tabs (scss/override/_nav.scss, scss/override/_variables.scss): the resting and disabled label colors, which the Figma design matches",
-    "az-digital/design#194 review: the label's line-height is az.line-height.150 (42px), for consistency with the design system's shared tokens; the Figma design was updated to match",
+    "az-digital/design#194 review: the label's line-height is az.line-height.150 (42px) at the large size, for consistency with the design system's shared tokens; the Figma design was updated to match",
     "Figma branch tab-design-issue-170, \"Tab states (Hover, Focus)\" frame (nodes 6200:712, 6200:714), added for #194 review: hover matches the current tab's color and underline weight; focus reuses Button's shared ring (az.focus-ring.width.md, Bougainvillea, 2px offset)",
-    "The button contract's focus-visible state (ring.width, ring.offset): the same shared ring"
+    "The button contract's focus-visible state (ring.width, ring.offset): the same shared ring",
+    "Figma branch tab-design-issue-170, Tabs component set (node 6231:866): the Size variant (Large, Small), both Proxima Nova, replacing an earlier Typeface variant (Garamond, Proxima Nova) the design no longer uses",
+    "Figma branch tab-design-issue-170, \"Desktop\" and \"Mobile\" frames (nodes 6593:75, 6593:84): a row is always Small below az.breakpoint.md (768px) regardless of which size was chosen, and the gap between tabs narrows further below az.breakpoint.sm (576px) as a scroll affordance — the next tab is deliberately left partly visible"
   ],
   "anatomy": {
     "root": {
-      "description": "The tab set: the tab list and the rule beneath it. The rule runs the full width, and each tab's own underline sits on top of it, so the current tab reads as joined to its panel.",
+      "description": "The tab set: the tab list and the rule beneath it. The rule runs the full width, and each tab's own underline sits on top of it, so the current tab reads as joined to its panel. A row that doesn't fit its width scrolls horizontally rather than wrapping onto a second line, so a tab that's cut off at the edge is a deliberate cue that there's more to scroll to.",
       "tokens": {
         "border.bottom.width": "{az.border.width.md}",
         "border.bottom.color": "{az.color.brand.gray.400}"
@@ -31,7 +30,7 @@
                 "value": 44,
                 "unit": "px"
               },
-              "$description": "Space between tabs, so labels read as separate targets. Not a step on az.spacing: the scale has no 44px step."
+              "$description": "Space between tabs at the large size, from az.breakpoint.md (768px) up, so labels read as separate targets. Not a step on az.spacing: the scale has no 44px step. Narrower below 768px regardless of which size is chosen: 32px from az.breakpoint.sm (576px) up to 768px, or whenever the small size is in effect at 768px and up; 12px below 576px, tight enough that the next tab is deliberately left partly visible as a scroll cue. These narrower tiers apply to both sizes and aren't part of the size variant below, since the large size uses them too below 768px."
             }
           }
         },
@@ -100,16 +99,16 @@
           },
           "parts": {
             "label": {
-              "description": "The tab's text: a serif face, larger than body text, so the tab row reads as a heading-level wayfinding element.",
+              "description": "The tab's text: Proxima Nova, larger than body text, so the tab row reads as a heading-level wayfinding element. font.size and line-height below are the large size's values, from az.breakpoint.md (768px) up; below 768px, or at any width when the small size is chosen, they're the small size's values (az.line-height.125, below).",
               "tokens": {
-                "font.family": "{az.font-family.serif}",
+                "font.family": "{az.font-family.sans-serif}",
                 "font.size": {
                   "$type": "dimension",
                   "$value": {
                     "value": 28,
                     "unit": "px"
                   },
-                  "$description": "Tab label text size, kept as the component's own value because it is a tab's size, not a heading level."
+                  "$description": "Tab label text size at the large size, from az.breakpoint.md (768px) up, kept as the component's own value because it is a tab's size, not a heading level. Below 768px, or at any width when the small size is chosen, it's 18px (the small size's own value, below)."
                 },
                 "font.weight": "{az.font-weight.normal}",
                 "line-height": "{az.line-height.150}",
@@ -165,11 +164,11 @@
         }
       }
     },
-    "typeface": {
-      "description": "The tab label's typeface. With none chosen, it's serif.",
+    "size": {
+      "description": "The tab label's size, a choice at az.breakpoint.md (768px) and up only; below 768px a row is always this small, whichever size is chosen. With none chosen, it's large.",
       "options": {
-        "sans-serif": {
-          "description": "Proxima Nova, for a tab row that needs to match sans-serif surroundings, such as a profile page. Arizona Bootstrap: .nav-underline--typeface-sans-serif.",
+        "small": {
+          "description": "18px, for a tab row that needs to stay compact at desktop widths too. Below 768px every row is this size regardless, so choosing it only changes what a row looks like at 768px and up. Arizona Bootstrap: .nav-underline--size-small.",
           "anatomy": {
             "root": {
               "parts": {
@@ -177,7 +176,15 @@
                   "parts": {
                     "label": {
                       "tokens": {
-                        "font.family": "{az.font-family.sans-serif}"
+                        "font.size": {
+                          "$type": "dimension",
+                          "$value": {
+                            "value": 18,
+                            "unit": "px"
+                          },
+                          "$description": "Tab label text size at the small size, or at any size below az.breakpoint.md (768px)."
+                        },
+                        "line-height": "{az.line-height.125}"
                       }
                     }
                   }

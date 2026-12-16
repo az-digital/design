@@ -1,8 +1,8 @@
 diff --git a/node_modules/arizona-bootstrap/scss/override/_nav.scss b/node_modules/arizona-bootstrap/scss/override/_nav.scss
-index b827160..ae0db4a 100644
+index b827160..c5c8df3 100644
 --- a/node_modules/arizona-bootstrap/scss/override/_nav.scss
 +++ b/node_modules/arizona-bootstrap/scss/override/_nav.scss
-@@ -43,14 +43,74 @@
+@@ -43,14 +43,119 @@
    }
  }
  
@@ -19,14 +19,30 @@ index b827160..ae0db4a 100644
 +  // it, so the current tab reads as joined to its panel.
 +  border-bottom: $az-border-width-md solid $az-color-brand-gray-400;
 +
++  // A row that doesn't fit scrolls horizontally rather than wrapping (the
++  // generic .nav rule's flex-wrap: wrap), so the next tab stays partly
++  // visible at the edge as a cue that there's more, instead of pushing onto
++  // a second line.
++  flex-wrap: nowrap;
++  overflow-x: auto;
++
 +  .nav-link {
 +    padding: 8px 12px;
-+    font-family: $az-font-family-serif;
-+    font-size: 28px;
++    // A label stays on one line and keeps its full width, rather than
++    // wrapping onto a second line or being compressed by the row's flex
++    // layout — Figma's own text layers are sized to fit on one line
++    // (textAutoResize: WIDTH_AND_HEIGHT), never wrapped.
++    white-space: nowrap;
++    flex-shrink: 0;
++    // Mobile-first base: the small size's type. What every row shows below
++    // az.breakpoint.md (768px), whether the large size was chosen for
++    // desktop or not — size is only a real choice at 768px and up.
++    font-family: $az-font-family-sans-serif;
++    font-size: 18px;
 +    // A tab's label is normal weight at rest and bold when it's the current
 +    // one, so the row's own weight replaces the generic nav link's.
 +    font-weight: $az-font-weight-normal;
-+    line-height: $az-line-height-150;
++    line-height: $az-line-height-125;
 +    border-bottom-width: 4px;
 +
 +    &.active,
@@ -76,26 +92,59 @@ index b827160..ae0db4a 100644
 +    }
 +  }
 +
-+  // The label typeface for every tab in the row. No modifier for the serif
-+  // default, so it's set once above rather than per state; sans-serif only
-+  // overrides font-family, leaving every color/weight/underline/ring rule
-+  // above untouched in both typefaces.
-+  &--typeface-sans-serif .nav-link {
-+    font-family: $az-font-family-sans-serif;
++  // Gap between tabs, independent of which size is in effect: tight enough
++  // below az.breakpoint.sm (576px) that the next tab is deliberately left
++  // partly visible, a scroll cue; roomier from 576px up until a size
++  // upgrade (below) says otherwise.
++  --#{$prefix}nav-underline-gap: 12px;
++
++  @include media-breakpoint-up(sm) {
++    --#{$prefix}nav-underline-gap: 32px;
++  }
++
++  @include media-breakpoint-up(md) {
++    // The default, or an explicit large choice, upgrades from here up. No
++    // modifier for this — it's what a row shows unless --size-small (below)
++    // overrides it back down.
++    --#{$prefix}nav-underline-gap: 44px;
++
++    .nav-link {
++      font-size: 28px;
++      line-height: $az-line-height-150;
++    }
++  }
++
++  // An explicit small choice holds its type and gap at 768px and up too,
++  // overriding the default upgrade above back down — this is what makes
++  // choosing small actually stick at desktop widths, not just below 768px
++  // where every row is small regardless.
++  &--size-small {
++    @include media-breakpoint-up(md) {
++      --#{$prefix}nav-underline-gap: 32px;
++
++      .nav-link {
++        font-size: 18px;
++        line-height: $az-line-height-125;
++      }
++    }
    }
  }
  
 diff --git a/node_modules/arizona-bootstrap/scss/override/_variables.scss b/node_modules/arizona-bootstrap/scss/override/_variables.scss
-index f1a8a29..cace40d 100644
+index f1a8a29..6c17839 100644
 --- a/node_modules/arizona-bootstrap/scss/override/_variables.scss
 +++ b/node_modules/arizona-bootstrap/scss/override/_variables.scss
-@@ -188,7 +188,9 @@ $nav-tabs-link-active-border-color: $nav-tabs-border-color $nav-tabs-border-colo
+@@ -188,7 +188,13 @@ $nav-tabs-link-active-border-color: $nav-tabs-border-color $nav-tabs-border-colo
  $nav-pills-link-active-color: var(--bs-tinta) !default;
  $nav-pills-link-active-bg: var(--bs-gray-200) !default;
  
 -$nav-underline-link-active-color: var(--bs-tinta) !default;
 +$nav-underline-link-active-color: $az-color-brand-blue !default;
-+// Space between tabs, so their labels read as separate targets.
++// Space between tabs at the large size, 768px and up. Below that, and at
++// the small size, override/_nav.scss sets --bs-nav-underline-gap directly
++// to its own narrower tiers, so this value never actually reaches the page
++// below 768px — only here as the variable Bootstrap's own nav.scss reads
++// before that override applies.
 +$nav-underline-gap: 44px !default;
  // fusv-enable
  

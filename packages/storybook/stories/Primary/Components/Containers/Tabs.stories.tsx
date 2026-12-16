@@ -6,19 +6,21 @@ import type { TabsProps } from '@az-digital/components-html';
 // Arizona Bootstrap v5.3.0, compiled from its Sass with the patches in the
 // repo's patches/ folder (see .storybook/arizona-bootstrap.scss). The controls
 // copy the Figma Tabs component's properties: the labels, which tab is current,
-// whether the last one is disabled, and the row's typeface. Hover and keyboard
-// focus come from the pointer and keyboard.
+// whether the last one is disabled, and the row's size. Hover and keyboard
+// focus come from the pointer and keyboard. Size is only a real choice at
+// az.breakpoint.md (768px) and up; resize the preview below 768px to see
+// every row render small regardless of this control.
 
 type TabsArgs = {
   Labels: string;
   Current: number;
   'Last tab disabled': boolean;
-  Typeface: 'Serif' | 'Sans Serif';
+  Size: 'Large' | 'Small';
 };
 
-const typefaceOf: Record<TabsArgs['Typeface'], TabsProps['typeface']> = {
-  Serif: 'serif',
-  'Sans Serif': 'sans-serif',
+const sizeOf: Record<TabsArgs['Size'], TabsProps['size']> = {
+  Large: 'large',
+  Small: 'small',
 };
 
 // The labels, as typed in the control: one per line, blank lines dropped.
@@ -41,7 +43,7 @@ const meta = {
           current: index === (args.Current ?? 1) - 1,
           disabled: args['Last tab disabled'] && index === last,
         })),
-        typeface: typefaceOf[args.Typeface] ?? 'serif',
+        size: sizeOf[args.Size] ?? 'large',
       };
     },
   }),
@@ -58,13 +60,13 @@ const meta = {
     Labels: 'Active\nLink\nLink\nLink\nDisabled Link',
     Current: 1,
     'Last tab disabled': true,
-    Typeface: 'Serif',
+    Size: 'Large',
   },
   argTypes: {
     Labels: { control: 'text', description: 'One label per line.' },
     Current: { control: { type: 'number', min: 1 }, description: 'Which tab is the current one, counting from 1.' },
     'Last tab disabled': { control: 'boolean' },
-    Typeface: { control: 'select', options: ['Serif', 'Sans Serif'], description: "The row's label typeface." },
+    Size: { control: 'select', options: ['Large', 'Small'], description: "The row's size at 768px and up. Below 768px every row is small regardless." },
   },
 } satisfies Meta<TabsArgs>;
 
@@ -74,3 +76,12 @@ type Story = StoryObj<typeof meta>;
 
 // Shown on the Tabs docs page, not as its own page in the sidebar.
 export const Default: Story = { tags: ['!dev'] };
+
+/**
+ * Use this story for a tab row that should stay compact at desktop widths too,
+ * such as inside a narrower column. Below 768px this looks the same as Default.
+ */
+export const Small: Story = {
+  tags: ['!dev'],
+  args: { Size: 'Small' },
+};

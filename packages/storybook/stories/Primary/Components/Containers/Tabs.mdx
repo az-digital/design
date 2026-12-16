@@ -65,21 +65,49 @@ label weight sets current apart at rest.
 
 ## Size and type
 
-Labels are <Token data={getTokenData('az.font-family.serif')} /> at 28px on a
-<Token data={getTokenData('az.line-height.150')} /> line,
+Labels are <Token data={getTokenData('az.font-family.sans-serif')} />,
 <Token data={getTokenData('az.font-weight.normal')} /> at rest and
-<Token data={getTokenData('az.font-weight.bold')} /> for the current tab. A serif label at
+<Token data={getTokenData('az.font-weight.bold')} /> for the current tab. A label at
 heading size makes the row read as wayfinding rather than body text.
 
 Each tab has 8px of padding above and below and 12px to each side, with square corners,
-so the row reads as a flat strip rather than a set of buttons. Tabs sit 44px apart.
+so the row reads as a flat strip rather than a set of buttons.
 
-The row's labels are <Token data={getTokenData('az.font-family.serif')} /> unless the row
-sets its typeface to sans serif, which switches every tab's label to
-<Token data={getTokenData('az.font-family.sans-serif')} /> instead. Use sans serif for a tab
-row inside an already sans-serif section, such as a profile page, so the row doesn't
-introduce a second typeface the rest of the page doesn't use. Colors, weights, size, and the
-underline are the same in both; only the face changes.
+## Size
+
+A row is large or small, a choice that only applies from
+<Token data={getTokenData('az.breakpoint.md')} /> up. Below that width every row is small,
+whichever size was chosen — a row that chose large still becomes small on a narrow screen.
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Label size</th>
+      <th>Line height</th>
+      <th>When it applies</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Large</strong> (default)</td>
+      <td>28px</td>
+      <td><Token data={getTokenData('az.line-height.150')} /></td>
+      <td>768px and up, when chosen</td>
+    </tr>
+    <tr>
+      <td><strong>Small</strong></td>
+      <td>18px</td>
+      <td><Token data={getTokenData('az.line-height.125')} /></td>
+      <td>Below 768px always; 768px and up, when chosen</td>
+    </tr>
+  </tbody>
+</table>
+
+The gap between tabs narrows further on its own, independent of which size is chosen:
+44px at the large size (768px and up); 32px from <Token data={getTokenData('az.breakpoint.sm')} />
+up to 768px, or at 768px and up when small is chosen; 12px below 576px, tight enough that
+the next tab is deliberately left partly visible, a cue that the row scrolls.
 
 ## States and behavior
 
@@ -97,8 +125,9 @@ underline are the same in both; only the face changes.
 - **Keyboard operation:** only the current tab is reachable with Tab; the arrow keys move
   between tabs from there. That keeps a long row from trapping someone in a list of
   links.
-- **Responsive behavior** isn't settled yet. The row currently wraps onto more lines
-  on a narrow screen, which #170 lists as needing guidance.
+- **A row that doesn't fit its width scrolls horizontally**, rather than wrapping onto
+  a second line. A tab cut off at the edge is a deliberate cue that there's more to
+  scroll to, not a layout bug.
 
 ## Anatomy
 
@@ -112,8 +141,9 @@ What the current tab changes.
 
 <ContractAnatomy contract="tabs" variant="state.current" />
 
-### Sans Serif
+### Small
 
-What the sans-serif typeface changes.
+What the small size changes, at 768px and up (the only width it's a choice;
+below 768px every row uses these values regardless).
 
-<ContractAnatomy contract="tabs" variant="typeface.sans-serif" />
+<ContractAnatomy contract="tabs" variant="size.small" />

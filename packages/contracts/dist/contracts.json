@@ -2979,7 +2979,7 @@
     "token": null,
     "type": "dimension",
     "value": "44px",
-    "description": "Space between tabs, so labels read as separate targets. Not a step on az.spacing: the scale has no 44px step."
+    "description": "Space between tabs at the large size, from az.breakpoint.md (768px) up, so labels read as separate targets. Not a step on az.spacing: the scale has no 44px step. Narrower below 768px regardless of which size is chosen: 32px from az.breakpoint.sm (576px) up to 768px, or whenever the small size is in effect at 768px and up; 12px below 576px, tight enough that the next tab is deliberately left partly visible as a scroll cue. These narrower tiers apply to both sizes and aren't part of the size variant below, since the large size uses them too below 768px."
   },
   {
     "contract": "tabs",
@@ -3087,7 +3087,7 @@
     "kind": "default",
     "condition": null,
     "property": "font.family",
-    "token": "az.font-family.serif"
+    "token": "az.font-family.sans-serif"
   },
   {
     "contract": "tabs",
@@ -3099,7 +3099,7 @@
     "token": null,
     "type": "dimension",
     "value": "28px",
-    "description": "Tab label text size, kept as the component's own value because it is a tab's size, not a heading level."
+    "description": "Tab label text size at the large size, from az.breakpoint.md (768px) up, kept as the component's own value because it is a tab's size, not a heading level. Below 768px, or at any width when the small size is chosen, it's 18px (the small size's own value, below)."
   },
   {
     "contract": "tabs",
@@ -3187,12 +3187,24 @@
   },
   {
     "contract": "tabs",
-    "variant": "typeface.sans-serif",
+    "variant": "size.small",
     "part": "tab.label",
     "kind": "default",
     "condition": null,
-    "property": "font.family",
-    "token": "az.font-family.sans-serif"
+    "property": "font.size",
+    "token": null,
+    "type": "dimension",
+    "value": "18px",
+    "description": "Tab label text size at the small size, or at any size below az.breakpoint.md (768px)."
+  },
+  {
+    "contract": "tabs",
+    "variant": "size.small",
+    "part": "tab.label",
+    "kind": "default",
+    "condition": null,
+    "property": "line-height",
+    "token": "az.line-height.125"
   },
   {
     "contract": "title-on-image-card",
