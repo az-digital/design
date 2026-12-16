@@ -76,7 +76,10 @@ export const Default: Story = { tags: ['!dev'] };
 function AllButtons({ library, tags }: { library: unknown; tags: string[] }) {
   return (
     <>
-      {Object.entries(colors).map(([name, { surface, Solid, Outline }]) => (
+      {Object.entries({
+        ...colors,
+        Blue: { surface: 'white', Solid: 'blue', Outline: 'outline-blue' },
+      }).map(([name, { surface, Solid, Outline }]) => (
         <div key={name} style={{ backgroundColor: `var(--az-color-brand-${surface})`, padding: '1rem', display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center' }}>
           {([Solid, Outline] as ButtonColor[]).flatMap((color) =>
             Object.values(sizes).map((size) => (
