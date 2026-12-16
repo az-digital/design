@@ -1,8 +1,8 @@
 diff --git a/node_modules/arizona-bootstrap/scss/override/_nav.scss b/node_modules/arizona-bootstrap/scss/override/_nav.scss
-index b827160..e646d30 100644
+index b827160..6572b2c 100644
 --- a/node_modules/arizona-bootstrap/scss/override/_nav.scss
 +++ b/node_modules/arizona-bootstrap/scss/override/_nav.scss
-@@ -43,14 +43,127 @@
+@@ -43,14 +43,132 @@
    }
  }
  
@@ -27,12 +27,17 @@ index b827160..e646d30 100644
 +  overflow-x: auto;
 +  // Setting overflow-x also clips overflow-y (the CSS spec computes both
 +  // together), which would cut off the top/left/right of a focused tab's
-+  // ring where it extends past the row via its offset — only the bottom
-+  // survives, where the underline already reserves room. This padding (and
-+  // the matching negative margin, so the row's own position is unchanged)
-+  // gives the ring room on every side without moving any tab.
-+  padding: $az-focus-ring-width-md + 2px;
-+  margin: -($az-focus-ring-width-md + 2px);
++  // ring where it extends past the row via its offset. Only those three
++  // sides need room: the bottom already has it, between the tab's own
++  // underline and the row's rule below, so padding there would only open a
++  // gap between them. This padding (and the matching negative margin, so
++  // the row's own position is unchanged) gives the ring room without
++  // moving any tab or the rule.
++  $az-tab-focus-ring-clearance: $az-focus-ring-width-md + 2px;
++  padding: $az-tab-focus-ring-clearance $az-tab-focus-ring-clearance 0;
++  // Each side its own parenthesized negation: a bare `-$a -$b` parses as
++  // subtraction (one value, $a - $b), not two separate negative values.
++  margin: (-$az-tab-focus-ring-clearance) (-$az-tab-focus-ring-clearance) 0;
 +
 +  .nav-link {
 +    padding: 8px 12px;
