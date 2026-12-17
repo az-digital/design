@@ -1,20 +1,19 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { componentStories } from '@az-digital/storybook-addon-libraries';
-import type { TabsProps } from '@az-digital/components-html';
+import type { Tab, TabsProps } from '@az-digital/components-html';
 
 // The tabs in whichever component library the toolbar selects, drawn with
 // Arizona Bootstrap v5.3.0, compiled from its Sass with the patches in the
-// repo's patches/ folder (see .storybook/arizona-bootstrap.scss). The controls
-// copy the Figma Tabs component's properties: the labels, which tab is current,
-// whether the last one is disabled, and the row's size. Hover and keyboard
-// focus come from the pointer and keyboard. Size is only a real choice at
-// az.breakpoint.md (768px) and up; resize the preview below 768px to see
-// every row render small regardless of this control.
+// repo's patches/ folder (see .storybook/arizona-bootstrap.scss). The Tabs
+// control is the component's own data shape — a tab per row, each with its
+// label and current/disabled state — so it doubles as a model for a caller's
+// own data. Hover and keyboard focus come from the pointer and keyboard.
+// Size is only a real choice at az.breakpoint.md (768px) and up; resize the
+// preview below 768px to see every row render small regardless of this
+// control.
 
 type TabsArgs = {
-  Labels: string;
-  Current: number;
-  'Last tab disabled': boolean;
+  Tabs: Tab[];
   Size: 'Large' | 'Small';
 };
 
@@ -23,29 +22,14 @@ const sizeOf: Record<TabsArgs['Size'], TabsProps['size']> = {
   Small: 'small',
 };
 
-// The labels, as typed in the control: one per line, blank lines dropped.
-const labelsOf = (args: TabsArgs) =>
-  (args.Labels ?? '')
-    .split('\n')
-    .map((label) => label.trim())
-    .filter(Boolean);
-
 const meta = {
   title: 'Primary/Components/Containers/Tabs',
   tags: ['lib:html'],
   ...componentStories('tabs', {
-    props: (args: TabsArgs): TabsProps => {
-      const labels = labelsOf(args);
-      const last = labels.length - 1;
-      return {
-        tabs: labels.map((label, index) => ({
-          label,
-          current: index === (args.Current ?? 1) - 1,
-          disabled: args['Last tab disabled'] && index === last,
-        })),
-        size: sizeOf[args.Size] ?? 'large',
-      };
-    },
+    props: (args: TabsArgs): TabsProps => ({
+      tabs: args.Tabs,
+      size: sizeOf[args.Size] ?? 'large',
+    }),
   }),
   decorators: [
     // Tabs sit on White in the Figma design, and the row's labels are dark,
@@ -57,15 +41,25 @@ const meta = {
     ),
   ],
   args: {
-    Labels: 'Active\nLink\nLink\nLink\nDisabled Link',
-    Current: 1,
-    'Last tab disabled': true,
+    Tabs: [
+      { label: 'Active', current: true },
+      { label: 'Link' },
+      { label: 'Link' },
+      { label: 'Link' },
+      { label: 'Disabled Link', disabled: true },
+    ],
     Size: 'Large',
   },
   argTypes: {
-    Labels: { control: 'text', description: 'One label per line.' },
-    Current: { control: { type: 'number', min: 1 }, description: 'Which tab is the current one, counting from 1.' },
-    'Last tab disabled': { control: 'boolean' },
+    Tabs: {
+      control: 'object',
+      description: 'The row, in order. One tab is current; a disabled tab stays in the row but can\'t be chosen.',
+      type: {
+        name: 'array',
+        value: { name: 'object', value: { label: { name: 'string' }, current: { name: 'boolean' }, disabled: { name: 'boolean' } } },
+        required: true,
+      },
+    },
     Size: { control: 'select', options: ['Large', 'Small'], description: "The row's size at 768px and up. Below 768px every row is small regardless." },
   },
 } satisfies Meta<TabsArgs>;
