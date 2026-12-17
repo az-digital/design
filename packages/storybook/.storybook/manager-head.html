@@ -6,9 +6,9 @@
         --sidebar-bg: var(--az-color-brand-gray-100);
         --sidebar-text: var(--az-color-brand-tinta);
         --sidebar-hover-bg: var(--az-color-brand-arroyo-blue);
-        --sidebar-subheading-hover-bg: var(--az-color-brand-cloud);
+        --sidebar-subheading-bg-hover: var(--az-color-brand-cloud);
         --sidebar-hover-text: var(--az-color-fg-white);
-        --sidebar-subheading-hover-text: var(--az-color-brand-arroyo-blue);
+        --sidebar-subheading-text-hover: var(--az-color-brand-azurite);
         --sidebar-selected-bg: var(--az-color-brand-azurite);
     }
 
@@ -17,9 +17,9 @@
             --sidebar-bg: var(--az-color-brand-tinta);
             --sidebar-text: var(--az-color-brand-cloud);
             --sidebar-hover-bg: var(--az-color-brand-azurite);
-            --sidebar-subheading-hover-bg: var(--az-color-brand-cloud);
+            --sidebar-subheading-bg-hover: var(--az-color-brand-cloud);
             --sidebar-hover-text: var(--az-color-fg-white);
-            --sidebar-subheading-hover-text: var(--az-color-brand-arroyo-blue);
+            --sidebar-subheading-text-hover: var(--az-color-brand-arroyo-blue);
         }
     }
 
@@ -29,8 +29,8 @@
     }
 
     .sidebar-subheading>button:hover {
-        background-color: var(--sidebar-subheading-hover-bg) !important;
-        color: var(--sidebar-subheading-hover-text) !important;
+        background-color: var(--sidebar-subheading-bg-hover) !important;
+        color: var(--sidebar-subheading-text-hover) !important;
     }
 
     .sidebar-item:not([data-selected="true"]) > a,
@@ -159,6 +159,19 @@
         line-height: var(--az-line-height-120);
         margin-top: 5px;
     }
+
+    #storybook-docs {
+      font-size: var(--az-font-size-100) !important;
+    }
+
+    li.search-result-item > svg {
+      color: var(--az-color-brand-arroyo-blue) !important;
+    }
+
+    li.search-result-item:hover {
+      background-color: var(--az-color-brand-cloud) !important;
+    }
+
 </style>
 
 <script>
