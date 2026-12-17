@@ -1,0 +1,65 @@
+@layer az.typography {
+  :where(:root, .az-headings-sans) {
+    --az-heading-font-family: var(--az-font-family-sans-serif);
+    --az-heading-h1-font-size: var(--az-font-size-fluid-h1);
+    --az-heading-h2-font-size: var(--az-font-size-fluid-h2);
+    --az-heading-h3-font-size: var(--az-font-size-fluid-h3);
+    --az-heading-h4-font-size: var(--az-font-size-fluid-h4);
+    --az-heading-h5-font-size: var(--az-font-size-fluid-h5);
+    --az-heading-h6-font-size: var(--az-font-size-fluid-h6);
+  }
+
+  :where(.az-headings-serif) {
+    --az-heading-font-family: var(--az-font-family-serif);
+    --az-heading-h1-font-size: var(--az-font-size-fluid-serif-h1);
+    --az-heading-h2-font-size: var(--az-font-size-fluid-serif-h2);
+    --az-heading-h3-font-size: var(--az-font-size-fluid-serif-h3);
+    --az-heading-h4-font-size: var(--az-font-size-fluid-serif-h4);
+    --az-heading-h5-font-size: var(--az-font-size-fluid-serif-h5);
+    --az-heading-h6-font-size: var(--az-font-size-fluid-serif-h6);
+  }
+
+  :where(body) {
+    color: var(--az-color-fg-tinta);
+    font-family: var(--az-font-family-sans-serif);
+    font-size: var(--az-font-size-root);
+    line-height: var(--az-line-height-150);
+  }
+
+  :where(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6) {
+    font-family: var(--az-heading-font-family);
+    font-weight: var(--az-font-weight-semibold);
+    margin-block: var(--az-spacing-300) var(--az-spacing-200);
+  }
+
+  :where(h1, .h1) {
+    font-size: var(--az-heading-h1-font-size);
+    line-height: var(--az-line-height-120);
+    margin-block-end: var(--az-spacing-300);
+  }
+
+  :where(h2, .h2) {
+    font-size: var(--az-heading-h2-font-size);
+    line-height: var(--az-line-height-120);
+  }
+
+  :where(h3, .h3) {
+    font-size: var(--az-heading-h3-font-size);
+    line-height: var(--az-line-height-125);
+  }
+
+  :where(h4, .h4) {
+    font-size: var(--az-heading-h4-font-size);
+    line-height: var(--az-line-height-125);
+  }
+
+  :where(h5, .h5) {
+    font-size: var(--az-heading-h5-font-size);
+    line-height: var(--az-line-height-133);
+  }
+
+  :where(h6, .h6) {
+    font-size: var(--az-heading-h6-font-size);
+    line-height: var(--az-line-height-133);
+  }
+}
