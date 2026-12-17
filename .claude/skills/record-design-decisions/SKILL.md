@@ -187,19 +187,12 @@ goes in `packages/tokens/assets/<kind>/`. The design tokens package publishes on
 
 ### A live example of the implementation
 
-The Web Components implementation is the contract-matched visual reference in
-Storybook:
+The Web Components implementation (section 5) is the contract-matched visual reference
+in Storybook:
 
-- Read the [Web Components README](../../../packages/components-web/README.md) before
-  adding an element. Follow its file layout, registration, adapter and contract-check
-  patterns.
-- Add or update the element and its styles from the contract. Use generated token
-  variables for token references and write component-specific values from the contract.
-- Add the element to the Web Components adapter and the component's shared story, so
-  the Library menu and Code panel show the real custom-element markup.
-- Arizona Bootstrap is separately compiled from the unmodified Sass release pinned in
-  `packages/storybook/package.json`. Do not patch or override it. Its examples show
-  that release; document relevant differences from the contract on the component page.
+- Show Arizona Bootstrap as the release pinned in `packages/storybook/package.json`
+  ships it, without patches or overrides, and note where it differs from the contract
+  on the component page.
 - Show the Web Component on the docs page as the contract-matched reference, using
   `<Canvas of={…} sourceState="hidden" />` and `<Controls of={…} />`, attached with
   `<Meta of={…} />`. The Arizona Bootstrap example remains selectable in the Library
@@ -209,13 +202,12 @@ Storybook:
 
 With the contract settled, implement it in `@az-digital/components-web`. Follow the
 [Web Components README](../../../packages/components-web/README.md) for element
-structure, registration, styles, adapter and contract-check patterns. Use generated
-token variables for token references and write component-specific values from the
-contract.
+structure, registration, styles, adapter and contract-check patterns.
 
 1. Run `npm run build:tokens` and `npm run build:contracts`, then use generated token
    variables for token references and write component-specific values from the contract.
-2. Add the custom element to the Web Components adapter and shared story. Its shadow
+2. Add the custom element to the Web Components adapter and the component's shared
+   story, so the Library menu and Code panel show the real custom-element markup. Its shadow
    styles must provide all component styling, including typography. They may use shared
    design-token CSS and loaded font assets, but must not depend on Arizona Bootstrap or
    global component styles.
@@ -225,13 +217,10 @@ contract.
 In the pull request, include the decisions table, contract and token changes, Web
 Component implementation and contract-check results, and a test plan:
 
-- Document relevant differences between the pinned Arizona Bootstrap release and the
-  contract on the component page.
 - If an Arizona Bootstrap pull request is a source for a decision, cite it in the
   contract's `sources`.
 - Include open questions that aren't settled by the contract (such as an unapproved
   variant).
-- Don't open or draft Arizona Bootstrap issues.
 
 ## A contract check
 
@@ -294,9 +283,9 @@ mismatch; calling `checkContract` alone passes even when the demo differs.
   shared tooling from one, bring that in without the other component.
 - Keep work local until the user asks to push. Don't keep offering to push.
 - The commit message names the issue and the source of each value.
-- The PR description has the decisions table, the contract, the design tokens, the Arizona
-  Bootstrap upgrade instructions, the Storybook changes and a test plan. Push before
-  editing it, so it describes what's on the branch.
+- The PR description has the decisions table, the contract, the design tokens, the Web
+  Component, the Storybook changes and a test plan. Push before editing it, so it
+  describes what's on the branch.
 - `gh pr edit` and `gh issue edit` can fail on this repo; use
   `gh api -X PATCH repos/az-digital/design/{pulls|issues}/N -F body=@file`.
 - Show diffs as files (`git diff > file`, then send the file), not pasted into chat.
