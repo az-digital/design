@@ -5,9 +5,9 @@
     :root {
         --sidebar-bg: var(--az-color-brand-cloud);
         --sidebar-text: var(--az-color-brand-tinta);
-        --sidebar-hover-bg: var(--az-color-brand-azurite);
+        --sidebar-hover-bg: var(--az-color-brand-arroyo-blue);
         --sidebar-hover-text: var(--az-color-fg-white);
-        --sidebar-selected-bg: var(--az-color-brand-arroyo-blue);
+        --sidebar-selected-bg: var(--az-color-brand-azurite);
     }
 
     @media (prefers-color-scheme: dark) {
@@ -98,10 +98,6 @@
     button[aria-label^="Component library"]:is(:hover, :focus-visible) {
         background-color: var(--az-color-brand-cloud) !important;
         color: var(--az-color-brand-arroyo-blue) !important;
-    }
-
-    body:has(button[aria-label^="Component library"][aria-expanded="true"]) [role="listbox"] [role="option"] {
-        color: var(--az-color-brand-tinta) !important;
     }
 
     body:has(button[aria-label^="Component library"][aria-expanded="true"]) [role="listbox"] [role="option"][aria-selected="true"] {
