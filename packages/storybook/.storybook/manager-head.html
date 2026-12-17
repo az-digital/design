@@ -3,10 +3,12 @@
 
 <style>
     :root {
-        --sidebar-bg: var(--az-color-brand-cloud);
+        --sidebar-bg: var(--az-color-brand-gray-200);
         --sidebar-text: var(--az-color-brand-tinta);
         --sidebar-hover-bg: var(--az-color-brand-arroyo-blue);
+        --sidebar-subheading-hover-bg: var(--az-color-brand-cloud);
         --sidebar-hover-text: var(--az-color-fg-white);
+        --sidebar-subheading-hover-text: var(--az-color-brand-arroyo-blue);
         --sidebar-selected-bg: var(--az-color-brand-azurite);
     }
 
@@ -15,13 +17,20 @@
             --sidebar-bg: var(--az-color-brand-tinta);
             --sidebar-text: var(--az-color-brand-cloud);
             --sidebar-hover-bg: var(--az-color-brand-azurite);
+            --sidebar-subheading-hover-bg: var(--az-color-brand-cloud);
             --sidebar-hover-text: var(--az-color-fg-white);
+            --sidebar-subheading-hover-text: var(--az-color-brand-arroyo-blue);
         }
     }
 
     #storybook-sidebar-region {
         background-color: var(--sidebar-bg);
         color: var(--sidebar-text);
+    }
+
+    .sidebar-subheading:hover {
+        background-color: var(--sidebar-subheading-hover-bg) !important;
+        color: var(--sidebar-subheading-hover-text) !important;
     }
 
     .sidebar-item:not([data-selected="true"]) > a,
