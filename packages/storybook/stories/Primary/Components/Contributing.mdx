@@ -26,6 +26,8 @@ Not every component needs an implementation in every library. The issue owner an
 
 Keep behavior and shared story args aligned across the implementations that are in scope. Adapt prop naming where a platform requires it, and document any difference rather than pretending the APIs are identical.
 
+The Web Components implementation is the visual reference for its contract. Its styles use the contract and design tokens, and a contract check verifies them. The Arizona Bootstrap library in Storybook shows the released implementation without local patches or overrides; document differences from the contract on the component's page.
+
 ### 5. Add the Storybook story
 
 Add one story file for the component, spreading `componentStories` into its meta and tagging it with each library in scope (`lib:html`, `lib:web`). Use shared args to compare implementations, and ensure the **Code** panel shows the actual source users need for the selected implementation (HTML, JSX or custom-element markup). Link the story to the relevant design source, such as its Figma frame; use the design integration proposed in [issue #13](https://github.com/az-digital/design/issues/13) when available, or a direct link until then.
@@ -39,7 +41,7 @@ Open a pull request with the issue and design-source links. Run the relevant pac
 - [ ] The component request and scope are approved, including the required implementation(s).
 - [ ] The sources for design decisions are recorded in the component contract and linked from the issue and Storybook docs.
 - [ ] The component contract records its design properties, reuses tokens where appropriate, and keeps component-specific values in the contract; any token changes follow the Naming and Contributing guidance.
-- [ ] Every in-scope implementation is complete, with API differences and out-of-scope implementations documented.
+- [ ] The Web Components reference matches its contract; other in-scope implementations and their differences from the contract are documented.
 - [ ] Storybook has useful states and variants using shared args, a working implementation selector where applicable, a truthful **Code** panel, and a design-source link.
 - [ ] Accessibility, responsive behavior, and the target platform have been checked; results and any known limitations are recorded.
 - [ ] Relevant builds, lint, and tests pass, and the pull request has a preview and the required maintainer review.

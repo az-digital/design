@@ -1,6 +1,6 @@
 ---
 name: record-design-decisions
-description: Record a component's design decisions in a component contract in the design system, with design tokens named the way the Naming page says, then update Arizona Bootstrap to match with a patch to its Sass. First settle the source of truth for each decision (Arizona Bootstrap PRs, XD mockups, Figma, another Storybook, or a combination), then the contract and tokens, then the values. Use when asked to work on a Design-labeled issue in az-digital/design, record a component's decisions, or figure out where a design's values should come from.
+description: Record a component's design decisions in a component contract, then implement the contract as a Web Component visual reference using design tokens named the way the Naming page says. Keep Arizona Bootstrap unmodified and document differences from the contract. First settle the source of truth for each decision (Arizona Bootstrap PRs, XD mockups, Figma, another Storybook, or a combination), then the contract and tokens, then the values. Use when asked to work on a Design-labeled issue in az-digital/design, record a component's decisions, or figure out where a design's values should come from.
 ---
 
 # Record design decisions
@@ -15,11 +15,11 @@ from it.
 1. **Source of truth:** where each decision comes from
 2. **Contract and design tokens:** which design tokens each part uses, and the component's own values
 3. **Values:** what each one is set to, from its source
-4. **Document it:** the component's docs page in Storybook
-5. **Update Arizona Bootstrap:** a patch to its Sass, so the demo matches the contract
-   and Arizona Bootstrap can take the same change
+4. **Implement it:** a Web Component that matches the contract
+5. **Document it:** the component's docs page in Storybook, including differences in
+   Arizona Bootstrap's released implementation
 
-A contract check holds the demo to the contract.
+The Web Component is the visual reference. A contract check holds it to the contract.
 
 Before editing, read on the current branch:
 
@@ -187,76 +187,40 @@ goes in `packages/tokens/assets/<kind>/`. The design tokens package publishes on
 
 ### A live example of the implementation
 
-The demo components are drawn by Arizona Bootstrap compiled from its Sass source, plus
-the patches in `patches/` (step 5), so the example shows what the contract asks for:
+The Web Components implementation (section 5) is the contract-matched visual reference
+in Storybook:
 
-- `.storybook/arizona-bootstrap.scss` imports Arizona Bootstrap from `node_modules` and
-  overrides nothing; the design tokens reach it through the patch (step 5). `.storybook/preview-head.html` loads Proxima Nova.
-- Arizona Bootstrap is a devDependency installed from GitHub by tag; the installed tag
-  is in `packages/storybook/package.json`. It has no npm release. Compare against that
-  tag, not another. When the work lands on a branch that has no tag yet, patch the
-  installed tag to match it.
-- One story (`<Name>.stories.tsx`) with controls copied from the Figma component's
-  properties (the button's: Color, Size, Style, Label). Leave out what's a state
-  (hover and focus come from the pointer and keyboard) or out of scope. Use the
-  classes the release has (`.btn-sky` until it's renamed). Fall back to the default
-  when a control is cleared.
-- Tag it `['!dev']` and show it on the docs page with
-  `<Canvas of={…} sourceState="none" />` and `<Controls of={…} />`, attached with
-  `<Meta of={…} />`.
-- Don't restyle the demo with CSS rules, or override Arizona Bootstrap's Sass variable
-  values, in Storybook. Change it the way step 5 says, so the same change can go to
-  Arizona Bootstrap.
+- Show Arizona Bootstrap as the release pinned in `packages/storybook/package.json`
+  ships it, without patches or overrides, and note where it differs from the contract
+  on the component page.
+- Show the Web Component on the docs page as the contract-matched reference, using
+  `<Canvas of={…} sourceState="hidden" />` and `<Controls of={…} />`, attached with
+  `<Meta of={…} />`. The Arizona Bootstrap example remains selectable in the Library
+  menu.
 
-## 5. Update Arizona Bootstrap
+## 5. Build the Web Component reference
 
-With the contract settled, change Arizona Bootstrap's source to match it, Sass variable
-values included, as a patch (see "Patching Arizona Bootstrap" in the README). Nothing in
-Storybook overrides its values.
+With the contract settled, implement it in `@az-digital/components-web`. Follow the
+[Web Components README](../../../packages/components-web/README.md) for element
+structure, registration, styles, adapter and contract-check patterns.
 
-1. Run `npm run build:tokens`. If the Arizona Bootstrap version being patched still
-   uses a copied `node_modules/arizona-bootstrap/scss/_design-tokens.scss` (the
-   package integration is proposed in
-   [az-digital/arizona-bootstrap#2443](https://github.com/az-digital/arizona-bootstrap/pull/2443)),
-   refresh its declarations from `packages/tokens/dist/tokens.scss` (Sass can't read
-   `tokens.json`). Preserve the file's header and `// fusv-disable`/`// fusv-enable`
-   guards. Leave the existing `Source:` link unchanged during development; it will be
-   out of date if the declarations change. Once the tokens are on `main` and before
-   handing the patch to Arizona Bootstrap, update the link to a `main` commit whose
-   `packages/tokens/dist/tokens.scss` matches the copied declarations (check with
-   `git show <sha>:packages/tokens/dist/tokens.scss`). The installed v5.3.1
-   entrypoint already imports this file before its variables; don't add a
-   component-level import. Use its variables for the design
-   tokens this PR adds or changes (`$az-color-bg-button-white-hover`, not `$gray-200`).
-   Use Arizona Bootstrap's own variable only for a value that has no token, such as a
-   component's own value that stays in the contract. Otherwise write it in its code
-   style.
-2. From the repo root, run `npx patch-package arizona-bootstrap --append <name>`.
-   Patches are sequenced in `patches/` (`arizona-bootstrap+<version>+<number>+<name>.patch`),
-   and the bare command would amend the newest one, folding this component's edits into
-   another's. Use the bare command only to change the newest patch on purpose. The
-   root `postinstall` reapplies them in order on every `npm install`.
-3. Restart Storybook to see it.
+1. Run `npm run build:tokens` and `npm run build:contracts`, then use generated token
+   variables for token references and write component-specific values from the contract.
+2. Add the custom element to the Web Components adapter and the component's shared
+   story, so the Library menu and Code panel show the real custom-element markup. Its shadow
+   styles must provide all component styling, including typography. They may use shared
+   design-token CSS and loaded font assets, but must not depend on Arizona Bootstrap or
+   global component styles.
+3. Add or update a contract-check story for the element. `npm run test:storybook` must
+   pass; fix every mismatch within the Web Component using the contract and tokens.
 
-Commit the patch with the contract change it supports. Then, in the PR description,
-against the branch the work is landing on (step 1):
+In the pull request, include the decisions table, contract and token changes, Web
+Component implementation and contract-check results, and a test plan:
 
-- First, list the Arizona Bootstrap PRs that already cover part of it (merged, or
-  approved and open), and what each covers. An approved or merged PR isn't necessarily
-  in the installed tag. Where the installed Sass still differs from the contract
-  (the small button's 1.1875 line height, 19px, from #2378, say), keep a local patch until a
-  release includes it. Patch only what the installed tag lacks, and don't ask upstream
-  again for what a PR already covers.
-- Then link the patches, and name the design tokens each one now uses. Its maintainers
-  can apply each to their repo with
-  `git apply -p3 arizona-bootstrap+<version>+<number>+<name>.patch`.
-- Note what Arizona Bootstrap doesn't do at all yet (the button's 4px icon gap), and
-  open questions that aren't the contract's (an unapproved variant).
-- Don't open or draft Arizona Bootstrap issues.
-
-When Arizona Bootstrap releases a version with a change, bump the tag and delete that
-change's patch, each one separately. `npm install` fails if a patch no longer applies:
-redo what still matters on the new version and regenerate it.
+- If an Arizona Bootstrap pull request is a source for a decision, cite it in the
+  contract's `sources`.
+- Include open questions that aren't settled by the contract (such as an unapproved
+  variant).
 
 ## A contract check
 
@@ -292,7 +256,8 @@ Before treating a mismatch as an implementation defect, check whether it reflect
 of these limits. For a state, breakpoint or part it can't cover, extend the helper or
 add a component-specific check, and say in the PR what the check leaves out.
 
-Run it while you work to list what still differs, and fix each with a patch (step 5).
+Run it while you work to list what still differs, and fix each in the Web Component
+using the contract and tokens (step 5).
 Once the demo matches, add a story tagged `['!dev', '!autodocs']` that renders every
 size and color and runs it in a `play` function. The `play` function must assert that
 every returned array is empty (`expect(mismatches).toEqual([])`), or throw on any
@@ -304,7 +269,8 @@ mismatch; calling `checkContract` alone passes even when the demo differs.
 - `npm run build:tokens`, `npm run build:contracts`, `npm run lint:storybook` and
   `npm run test:storybook` pass.
 - Storybook runs with `npm run dev:storybook` on port 6006; never another port. Reuse it
-  if it's running, and restart it after changing `main.ts`, `preview-head.html` or the patch.
+  if it's running, and restart it after changing `main.ts`, `preview-head.html` or a
+  library stylesheet.
 - Open the docs page (`/iframe.html?id=<id>--docs&viewMode=docs`) and check what
   renders: `docs show` returns the source, not the rendered page.
 - `await document.fonts.ready` before measuring type, and wait out transitions before
@@ -317,9 +283,9 @@ mismatch; calling `checkContract` alone passes even when the demo differs.
   shared tooling from one, bring that in without the other component.
 - Keep work local until the user asks to push. Don't keep offering to push.
 - The commit message names the issue and the source of each value.
-- The PR description has the decisions table, the contract, the design tokens, the Arizona
-  Bootstrap upgrade instructions, the Storybook changes and a test plan. Push before
-  editing it, so it describes what's on the branch.
+- The PR description has the decisions table, the contract, the design tokens, the Web
+  Component, the Storybook changes and a test plan. Push before editing it, so it
+  describes what's on the branch.
 - `gh pr edit` and `gh issue edit` can fail on this repo; use
   `gh api -X PATCH repos/az-digital/design/{pulls|issues}/N -F body=@file`.
 - Show diffs as files (`git diff > file`, then send the file), not pasted into chat.

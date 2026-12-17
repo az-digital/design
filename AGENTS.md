@@ -99,11 +99,10 @@ finishing. Follow its refusals; don't work around them.
 - **No platform output:** contracts generate nothing for a platform, so never add
   CSS, Sass or other platform output to them.
 - **Implementations:** don't restyle an implementation with CSS rules or
-  overridden values in Storybook. When Arizona Bootstrap needs to change, make a
-  patch to its source that its maintainers can apply as a pull request, as the
-  README's "Patching Arizona Bootstrap" describes, and write its update
-  instructions in the pull request description. Once the component matches its
-  contract, add a contract check story that runs `checkContract`;
+  overridden values in Storybook. Use the Web Components implementation as the
+  visual reference for the contract and check it with `checkContract`. Keep
+  Arizona Bootstrap at the release in `packages/storybook/package.json`, without
+  patches or overrides, and document where it differs from the contract.
   `npm run test:storybook` must pass.
 
 ## Generated token output
