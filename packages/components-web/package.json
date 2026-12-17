@@ -11,13 +11,18 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./layout.css": "./src/layout.css",
-    "./typography.css": "./src/typography.css",
+    "./layout.css": "./dist/layout.css",
+    "./layout.min.css": "./dist/layout.min.css",
+    "./typography.css": "./dist/typography.css",
+    "./typography.min.css": "./dist/typography.min.css",
+    "./components.css": "./dist/components.css",
+    "./components.min.css": "./dist/components.min.css",
     "./storybook": "./storybook/adapter.ts",
     "./package.json": "./package.json"
   },
   "files": [
     "src",
+    "dist",
     "storybook",
     "README.md"
   ],
@@ -34,17 +39,21 @@
       "codeLanguage": "html",
       "readme": "./README.md",
       "stylesheets": [
-        "./src/layout.css",
-        "./src/typography.css"
+        "./dist/layout.css",
+        "./dist/typography.css"
       ],
       "adapter": "./storybook"
     }
+  },
+  "scripts": {
+    "build:css": "node ./scripts/build-css.mjs"
   },
   "dependencies": {
     "@az-digital/tokens": "*",
     "lit": "^3.3.3"
   },
   "devDependencies": {
-    "@az-digital/storybook-addon-libraries": "*"
+    "@az-digital/storybook-addon-libraries": "*",
+    "lightningcss": "^1.33.0"
   }
 }

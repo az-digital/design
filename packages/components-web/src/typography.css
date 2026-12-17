@@ -36,9 +36,14 @@
   :where(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6) {
     font-family: var(--az-heading-font-family);
     font-weight: var(--az-font-weight-semibold);
+    margin-block: var(--az-spacing-300) var(--az-spacing-200);
   }
 
-  :where(h1, .h1) { font-size: var(--az-heading-h1-font-size); line-height: var(--az-line-height-120); }
+  :where(h1, .h1) {
+    font-size: var(--az-heading-h1-font-size);
+    line-height: var(--az-line-height-120);
+    margin-block-end: var(--az-spacing-300);
+  }
   :where(h2, .h2) { font-size: var(--az-heading-h2-font-size); line-height: var(--az-line-height-120); }
   :where(h3, .h3) { font-size: var(--az-heading-h3-font-size); line-height: var(--az-line-height-125); }
   :where(h4, .h4) { font-size: var(--az-heading-h4-font-size); line-height: var(--az-line-height-125); }

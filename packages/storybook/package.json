@@ -3,6 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "npm run build:css -w @az-digital/components-web",
+    "prebuild": "npm run build:css -w @az-digital/components-web",
+    "prestorybook": "npm run build:css -w @az-digital/components-web",
+    "pretest": "npm run build:css -w @az-digital/components-web",
     "dev": "storybook dev -p 6006",
     "storybook": "storybook dev -p 6006",
     "build": "storybook build",

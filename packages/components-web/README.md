@@ -13,7 +13,7 @@ They stay in preview until they're verified on a real site.
 The package isn't released yet ([issue #50](https://github.com/az-digital/design/issues/50) plans releases).
 
 1. Load the design tokens' CSS variables (`@az-digital/tokens`' `dist/tokens.css`) and Proxima Nova on the page. The elements take their colors and focus ring width from design tokens, so without `tokens.css` they're drawn without them.
-2. After `tokens.css`, import whichever page stylesheets you need. Neither is required by the custom elements:
+2. After `tokens.css`, import whichever page stylesheets you need. The package exports readable CSS by default, plus minified variants and a combined stylesheet. None is required by the custom elements:
 
    ```js
    import '@az-digital/components-web/layout.css';
@@ -80,6 +80,18 @@ import '@az-digital/components-web';
 The class sets custom properties that headings read, such as `--az-heading-font-family` and `--az-heading-h1-font-size`. Custom properties inherit into shadow roots, so an element can follow the mode too.
 
 Both page stylesheets put their rules in cascade layers (`az.layout`, `az.typography`) with zero-specificity `:where()` selectors, so any of your own CSS outside a layer overrides them without `!important` or higher specificity.
+
+### CSS build
+
+The authored stylesheets are `src/layout.css` and `src/typography.css`; import the built files through the package exports above. Layout source uses named media queries such as `@media (--az-breakpoint-xl)`. The CSS build reads breakpoint values from the token source and compiles these aliases into standard media queries, so the stylesheet and tokens stay in sync.
+
+Run `npm run build:css` in this package to generate:
+
+- `layout.css` and `typography.css` — separate readable files.
+- `layout.min.css` and `typography.min.css` — separate minified files.
+- `components.css` and `components.min.css` — the optional combined files, with layout before typography.
+
+Each file is available under `@az-digital/components-web/` by that name. Storybook runs this build before starting, testing or building. The CSS source is checked and compiled by Lightning CSS; component shadow-root styles remain in their Lit modules.
 
 ## How it consumes design tokens
 
