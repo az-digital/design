@@ -100,13 +100,22 @@
         color: var(--az-color-brand-arroyo-blue) !important;
     }
 
+    button[aria-label^="Component library"]:is(:active, [aria-expanded="true"]):hover {
+        color: var(--az-color-brand-gray-200) !important;
+    }
+
     body:has(button[aria-label^="Component library"][aria-expanded="true"]) [role="listbox"] [role="option"][aria-selected="true"] {
         background-color: var(--az-color-brand-gray-200) !important;
+        color: var(--az-color-brand-arroyo-blue) !important;
     }
 
     body:has(button[aria-label^="Component library"][aria-expanded="true"]) [role="listbox"] [role="option"]:is(:hover, :focus-visible, [data-highlighted="true"]) {
         background-color: var(--az-color-brand-cloud) !important;
         color: var(--az-color-brand-arroyo-blue) !important;
+    }
+
+    body:has(button[aria-label^="Component library"][aria-expanded="true"]) [role="listbox"] [role="option"][aria-selected="true"]:is(:hover, :focus-visible, [data-highlighted="true"]) {
+        color: var(--az-color-brand-gray-200) !important;
     }
 
     /* Brand Logo & Design System Badge */
