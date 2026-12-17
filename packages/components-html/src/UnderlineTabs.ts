@@ -1,7 +1,7 @@
 import { escapeHtml } from './escapeHtml';
 
 /** One tab in the row. The current tab is the one whose panel is showing. */
-export type Tab = {
+export type UnderlineTab = {
   label: string;
   /** The tab whose panel is showing. One tab in a row is current. */
   current?: boolean;
@@ -11,8 +11,8 @@ export type Tab = {
   href?: string;
 };
 
-export type TabsProps = {
-  tabs: Tab[];
+export type UnderlineTabsProps = {
+  tabs: UnderlineTab[];
   /** Names the row for a screen reader, since a tab list has no visible label. */
   label?: string;
   /**
@@ -23,7 +23,7 @@ export type TabsProps = {
 };
 
 // Arizona Bootstrap's classes for one tab's link, e.g. `nav-link active`.
-function tabClasses({ current, disabled }: Tab) {
+function tabClasses({ current, disabled }: UnderlineTab) {
   return ['nav-link', current && 'active', disabled && 'disabled'].filter(Boolean).join(' ');
 }
 
@@ -31,7 +31,7 @@ function tabClasses({ current, disabled }: Tab) {
  * One tab. Only the current tab is reachable with Tab; the arrow keys move
  * between the others, which is the roving tabindex a tab list uses.
  */
-function renderTab(tab: Tab) {
+function renderTab(tab: UnderlineTab) {
   const attributes = [
     `class="${tabClasses(tab)}"`,
     `href="${escapeHtml(tab.href ?? '#')}"`,
@@ -45,8 +45,8 @@ function renderTab(tab: Tab) {
   </li>`;
 }
 
-/** The alternate tab style as Arizona Bootstrap markup (`tabs.contract.json`). */
-export function renderTabs({ tabs, label = 'Sections', size = 'large' }: TabsProps) {
+/** The Underline Tabs style as Arizona Bootstrap markup (`underline-tabs.contract.json`). */
+export function renderUnderlineTabs({ tabs, label = 'Sections', size = 'large' }: UnderlineTabsProps) {
   const requested = tabs.findIndex((tab) => tab.current && !tab.disabled);
   const current = requested >= 0 ? requested : tabs.findIndex((tab) => !tab.disabled);
   // No class for the default large, so the size choice only adds a class

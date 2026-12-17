@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { componentStories } from '@az-digital/storybook-addon-libraries';
-import type { Tab, TabsProps } from '@az-digital/components-html';
+import type { UnderlineTab, UnderlineTabsProps } from '@az-digital/components-html';
 
 // The tabs in whichever component library the toolbar selects, drawn with
 // Arizona Bootstrap v5.3.0, compiled from its Sass with the patches in the
@@ -12,21 +12,21 @@ import type { Tab, TabsProps } from '@az-digital/components-html';
 // preview below 768px to see every row render small regardless of this
 // control.
 
-type TabsArgs = {
-  Tabs: Tab[];
+type UnderlineTabsArgs = {
+  Tabs: UnderlineTab[];
   Size: 'Large' | 'Small';
 };
 
-const sizeOf: Record<TabsArgs['Size'], TabsProps['size']> = {
+const sizeOf: Record<UnderlineTabsArgs['Size'], UnderlineTabsProps['size']> = {
   Large: 'large',
   Small: 'small',
 };
 
 const meta = {
-  title: 'Primary/Components/Containers/Tabs',
+  title: 'Primary/Components/Containers/Tabs/Underline Tabs',
   tags: ['lib:html'],
-  ...componentStories('tabs', {
-    props: (args: TabsArgs): TabsProps => ({
+  ...componentStories('underline-tabs', {
+    props: (args: UnderlineTabsArgs): UnderlineTabsProps => ({
       tabs: args.Tabs,
       size: sizeOf[args.Size] ?? 'large',
     }),
@@ -62,13 +62,13 @@ const meta = {
     },
     Size: { control: 'select', options: ['Large', 'Small'], description: "The row's size at 768px and up. Below 768px every row is small regardless." },
   },
-} satisfies Meta<TabsArgs>;
+} satisfies Meta<UnderlineTabsArgs>;
 
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-// Shown on the Tabs docs page, not as its own page in the sidebar.
+// Shown on the Underline Tabs docs page, not as its own page in the sidebar.
 export const Default: Story = { tags: ['!dev'] };
 
 /**

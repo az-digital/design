@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import { page } from '@vitest/browser/context';
-import { renderTabs } from '@az-digital/components-html';
-import { checkContract } from '../contractCheck';
+import { renderUnderlineTabs } from '@az-digital/components-html';
+import { checkContract } from '../../contractCheck';
 
-// Checks Arizona Bootstrap's underline tabs against the tabs contract, in each
-// of a tab's states, sizes and widths. It's a test, so it stays out of the
-// sidebar and the docs.
+// Checks Arizona Bootstrap's underline tabs against the underline-tabs
+// contract, in each of a tab's states, sizes and widths. It's a test, so it
+// stays out of the sidebar and the docs.
 
-const largeMarkup = renderTabs({
+const largeMarkup = renderUnderlineTabs({
   tabs: [
     { label: 'Current', current: true },
     { label: 'At rest' },
@@ -16,7 +16,7 @@ const largeMarkup = renderTabs({
   ],
 });
 
-const smallMarkup = renderTabs({
+const smallMarkup = renderUnderlineTabs({
   size: 'small',
   tabs: [
     { label: 'Current', current: true },
@@ -66,7 +66,7 @@ async function checkTabs(root: HTMLElement, sizeOptions: string[] = []) {
     mismatches.push(
       ...(await checkContract(
         { parts: { root, tab, 'tab.label': tab }, focus: tab, hover: 'real' },
-        'tabs',
+        'underline-tabs',
         [...sizeOptions, ...(tab.classList.contains('active') ? ['state.current'] : [])],
       )),
     );
@@ -86,7 +86,7 @@ function expectedGap(width: number, size: 'large' | 'small') {
 }
 
 const meta = {
-  title: 'Primary/Components/Containers/Tabs contract check',
+  title: 'Primary/Components/Containers/Tabs/Underline Tabs contract check',
   tags: ['!dev', '!autodocs'],
 } satisfies Meta;
 

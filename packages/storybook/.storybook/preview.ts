@@ -84,6 +84,10 @@ const preview: Preview = {
                 ],
                 'Table',
                 'Tabs',
+                [
+                  'Docs',
+                  'Underline Tabs',
+                ],
               ],
               'Inputs',
               '*',

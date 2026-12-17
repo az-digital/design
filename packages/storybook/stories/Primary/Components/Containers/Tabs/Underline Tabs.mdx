@@ -1,24 +1,24 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 import { Token, getTokenData } from '@az-digital/storybook-addon-tokens';
-import { ContractAnatomy } from '../ContractAnatomy';
-import * as TabsStories from './Tabs.stories';
+import { ContractAnatomy } from '../../ContractAnatomy';
+import * as UnderlineTabsStories from './Underline Tabs.stories';
 
-<Meta of={TabsStories} />
+<Meta of={UnderlineTabsStories} />
 
-# Tabs
+# Underline Tabs
 
 A row of tabs that switches between panels of content in one place, so someone can move
 between grouped content without losing their place.
 
-<Canvas of={TabsStories.Default} sourceState="none" />
+<Canvas of={UnderlineTabsStories.Default} sourceState="none" />
 
-<Controls of={TabsStories.Default} />
+<Controls of={UnderlineTabsStories.Default} />
 
 This page records the alternate tab style from
 <a href="https://github.com/az-digital/design/issues/170" target="_blank" rel="noreferrer">az-digital/design#170</a>,
-which gives the current tab more emphasis than the existing style does. Whether it
-replaces the existing style or joins it as a second choice is still open, so both are
-documented until that's decided.
+which gives the current tab more emphasis than Arizona Bootstrap's existing nav-tabs
+style. It's named Underline Tabs after its current-tab underline, since the Tabs group
+may hold other tab styles later.
 
 ## Colors
 
@@ -133,17 +133,17 @@ the next tab is deliberately left partly visible, a cue that the row scrolls.
 
 A tab at rest, with no option chosen.
 
-<ContractAnatomy contract="tabs" />
+<ContractAnatomy contract="underline-tabs" />
 
 ### Current
 
 What the current tab changes.
 
-<ContractAnatomy contract="tabs" variant="state.current" />
+<ContractAnatomy contract="underline-tabs" variant="state.current" />
 
 ### Small
 
 What the small size changes, at 768px and up (the only width it's a choice;
 below 768px every row uses these values regardless).
 
-<ContractAnatomy contract="tabs" variant="size.small" />
+<ContractAnatomy contract="underline-tabs" variant="size.small" />

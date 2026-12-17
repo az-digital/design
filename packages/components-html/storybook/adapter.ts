@@ -10,7 +10,7 @@ import {
   renderImageCard,
   renderLinkCard,
   renderQuickLinksCard,
-  renderTabs,
+  renderUnderlineTabs,
   renderTitleOnImageCard,
   type ArizonaHeaderProps,
   type ButtonProps,
@@ -20,7 +20,7 @@ import {
   type ImageCardProps,
   type LinkCardProps,
   type QuickLinksCardProps,
-  type TabsProps,
+  type UnderlineTabsProps,
   type TitleOnImageCardProps,
 } from '../src';
 
@@ -58,9 +58,9 @@ export default {
       render: (props: QuickLinksCardProps) => renderQuickLinksCard(props),
       source: (props: QuickLinksCardProps) => renderQuickLinksCard(props),
     },
-    tabs: {
-      render: (props: TabsProps) => renderTabs(props),
-      source: (props: TabsProps) => renderTabs(props),
+    'underline-tabs': {
+      render: (props: UnderlineTabsProps) => renderUnderlineTabs(props),
+      source: (props: UnderlineTabsProps) => renderUnderlineTabs(props),
     },
     'title-on-image-card': {
       render: (props: TitleOnImageCardProps) => renderTitleOnImageCard(props),

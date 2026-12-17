@@ -1,8 +1,8 @@
 {
   "$schema": "../contract.schema.json",
-  "id": "tabs",
-  "name": "Tabs",
-  "description": "A row of tabs that switch between panels of content in one place: a list of tab labels above a rule, with the current tab marked by a heavier underline and a bolder, darker label. This contract records the alternate tab style designed for az-digital/design#170, which gives the current tab stronger emphasis than Arizona Bootstrap's existing nav-tabs style. A tab is at rest, hovered, focused, current, or disabled, at a large or small size.",
+  "id": "underline-tabs",
+  "name": "Underline Tabs",
+  "description": "A row of tabs that switch between panels of content in one place: a list of tab labels above a rule, with the current tab marked by a heavier underline and a bolder, darker label. This contract records the alternate tab style designed for az-digital/design#170, which gives the current tab stronger emphasis than Arizona Bootstrap's existing nav-tabs style. Named Underline Tabs after its current-tab underline, since the Tabs group may hold other tab styles later. A tab is at rest, hovered, focused, current, or disabled, at a large or small size.",
   "sources": [
     "az-digital/design#170: add an alternate tab style variant",
     "Figma branch tab-design-issue-170 of the AZ Digital UX Design System, Tabs page, Tabs component (node 6190:73): the alternate style's colors, type, spacing and underline weights",
