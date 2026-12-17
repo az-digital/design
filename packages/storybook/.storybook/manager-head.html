@@ -147,18 +147,18 @@
       color: var(--sidebar-text) !important;
     }
 
-    .sb-bar button:hover,
-    .sb-bar button:focus {
+    .sb-bar button:hover {
       background-color: var(--sidebar-subheading-bg-hover) !important;
-      color: var(--sidebar-subheading-text-hover)
+      color: var(--sidebar-subheading-text-hover) !important;
     }
 
-    .sb-bar button:active {
+    .sb-bar button:active,
+    .sb-bar button[aria-expanded="true"] {
       background-color: var(--sidebar-bg) !important;
     }
 
     /* Main Content */
-    #storybook-docs {
+    .sbdocs-content > p {
       font-size: 16px !important;
     }
 
