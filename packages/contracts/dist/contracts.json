@@ -3339,7 +3339,7 @@
     "kind": "default",
     "condition": null,
     "property": "font.weight",
-    "token": "az.font-weight.normal"
+    "token": "az.font-weight.semibold"
   },
   {
     "contract": "underline-tabs",
@@ -3358,6 +3358,15 @@
     "condition": null,
     "property": "color",
     "token": "az.color.brand.azurite"
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": null,
+    "part": "tab.label",
+    "kind": "state",
+    "condition": "hover",
+    "property": "font.weight",
+    "token": "az.font-weight.bold"
   },
   {
     "contract": "underline-tabs",

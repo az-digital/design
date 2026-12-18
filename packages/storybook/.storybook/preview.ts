@@ -6,6 +6,9 @@ import tokensDocument from '@tokens/tokens.json';
 import '@tokens/dist/tokens.css';
 // Arizona Bootstrap compiled from its Sass source, with the patches in patches/.
 import './arizona-bootstrap.scss';
+// Its JavaScript bundle, the one a site loads, for interactive components such as tabs.
+// Not the ESM build: v5.3.1's throws on load, calling fixModalAriaHidden by a name it renamed.
+import 'arizona-bootstrap/dist/js/arizona-bootstrap.bundle.js';
 
 /** One viewport per breakpoint, at its minimum width, read from the az.breakpoint tokens. Storybook's own device sizes are left out. */
 const breakpointViewports = Object.fromEntries(

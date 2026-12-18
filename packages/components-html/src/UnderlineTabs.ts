@@ -7,7 +7,7 @@ export type UnderlineTab = {
   current?: boolean;
   /** A tab that can't be chosen. It stays in the row so a screen reader reaches it. */
   disabled?: boolean;
-  /** Where the tab's panel is, for a tab that navigates. Defaults to `#`. */
+  /** The tab's panel, as `#` and its id, such as `#biography`. Defaults to `#`. */
   href?: string;
 };
 
@@ -16,8 +16,8 @@ export type UnderlineTabsProps = {
   /** Names the row for a screen reader, since a tab list has no visible label. */
   label?: string;
   /**
-   * The row's size at az.breakpoint.md (768px) and up. Defaults to large.
-   * Below 768px every row is small regardless of this choice.
+   * The contract's size option. Arizona Bootstrap v5.3.1 has no size for
+   * underline tabs, so this markup is the same at either size.
    */
   size?: 'large' | 'small';
 };
@@ -30,11 +30,14 @@ function tabClasses({ current, disabled }: UnderlineTab) {
 /**
  * One tab. Only the current tab is reachable with Tab; the arrow keys move
  * between the others, which is the roving tabindex a tab list uses.
+ * data-bs-toggle="tab" hands both, and choosing a tab, to Arizona
+ * Bootstrap's tab plugin, which needs its JavaScript bundle on the page.
  */
 function renderTab(tab: UnderlineTab) {
   const attributes = [
     `class="${tabClasses(tab)}"`,
     `href="${escapeHtml(tab.href ?? '#')}"`,
+    'data-bs-toggle="tab"',
     'role="tab"',
     `aria-selected="${tab.current ? 'true' : 'false'}"`,
     tab.disabled && 'aria-disabled="true"',
@@ -45,21 +48,15 @@ function renderTab(tab: UnderlineTab) {
   </li>`;
 }
 
-/** The Underline Tabs style as Arizona Bootstrap markup (`underline-tabs.contract.json`). */
-export function renderUnderlineTabs({ tabs, label = 'Sections', size = 'large' }: UnderlineTabsProps) {
+/**
+ * Underline tabs as Arizona Bootstrap v5.3.1 marks them up, its `.nav-underline`
+ * style. It doesn't match the underline-tabs contract in every way; the
+ * Underline Tabs docs page lists where it differs.
+ */
+export function renderUnderlineTabs({ tabs, label = 'Sections' }: UnderlineTabsProps) {
   const requested = tabs.findIndex((tab) => tab.current && !tab.disabled);
   const current = requested >= 0 ? requested : tabs.findIndex((tab) => !tab.disabled);
-  // No class for the default large, so the size choice only adds a class
-  // for small. Below 768px every row renders small regardless of this
-  // class — see the patch's mobile-first base rule.
-  const classes = ['nav', 'nav-underline', size === 'small' && 'nav-underline--size-small'].filter(Boolean).join(' ');
-  // The outer div draws the rule beneath the row, at its own untouched
-  // edges; the ul is the one that scrolls and is padded for the focus
-  // ring's clearance, so the two can't drift apart the way they would if
-  // one element tried to do both (patch's override/_nav.scss).
-  return `<div class="nav-underline-wrapper">
-  <ul class="${classes}" role="tablist" aria-label="${escapeHtml(label)}">
+  return `<ul class="nav nav-underline" role="tablist" aria-label="${escapeHtml(label)}">
 ${tabs.map((tab, index) => renderTab({ ...tab, current: index === current })).join('\n')}
-  </ul>
-</div>`;
+</ul>`;
 }

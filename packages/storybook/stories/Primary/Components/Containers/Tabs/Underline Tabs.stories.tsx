@@ -2,9 +2,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { componentStories } from '@az-digital/storybook-addon-libraries';
 import type { UnderlineTab, UnderlineTabsProps } from '@az-digital/components-html';
 
-// The tabs in whichever component library the toolbar selects, drawn with
-// Arizona Bootstrap v5.3.0, compiled from its Sass with the patches in the
-// repo's patches/ folder (see .storybook/arizona-bootstrap.scss). The Tabs
+// The tabs in whichever component library the toolbar selects: the Web
+// Components library's <az-underline-tabs>, the contract-matched reference,
+// or Arizona Bootstrap's markup, drawn as v5.3.1 releases it. The Tabs
 // control is the component's own data shape — a tab per row, each with its
 // label and current/disabled state — so it doubles as a model for a caller's
 // own data. Hover and keyboard focus come from the pointer and keyboard.
@@ -24,7 +24,7 @@ const sizeOf: Record<UnderlineTabsArgs['Size'], UnderlineTabsProps['size']> = {
 
 const meta = {
   title: 'Primary/Components/Containers/Tabs/Underline Tabs',
-  tags: ['lib:html'],
+  tags: ['lib:html', 'lib:web'],
   ...componentStories('underline-tabs', {
     props: (args: UnderlineTabsArgs): UnderlineTabsProps => ({
       tabs: args.Tabs,
