@@ -98,7 +98,8 @@ contracts likewise bind a component's parts to tokens.
     `open` or `disabled`. Only what changes.
   - **`breakpoints`:** what changes from the width in the corresponding
     `az.breakpoint.<name>` token up. The key and token use the same name; only what
-    changes.
+    changes. A breakpoint can have its own `states` for a state that changes from that
+    width up, such as a hover color that applies only on large screens.
   - **`parts`:** the parts inside it.
 - **`variants`** (optional): ways the component varies, such as `size` or `color`. Each
   has a `description`, its `options`, and a `default` when the anatomy alone isn't

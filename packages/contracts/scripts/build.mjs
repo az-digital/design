@@ -3,7 +3,7 @@
 //
 // A contract records one component's anatomy, independent of any platform: its
 // parts, and what sets each part's design properties in its resting look, its
-// states and its breakpoints. A property either references a token in
+// states and its breakpoints, including states that change from a breakpoint up. A property either references a token in
 // tokens.json or holds the component's own value, written like a DTCG token.
 // Contracts generate nothing for a platform: each implementation writes the
 // component's own values its own way, and a contract check compares it with the
@@ -68,10 +68,11 @@ for (const file of files) {
       problems.push(`${file}: ${variant.axis} › ${variant.option} changes ${partPath.join(' › ')}, which isn't a part of the anatomy`);
       return;
     }
-    const add = (group, condition, kind) => {
+    // state is set for a state that changes from a breakpoint up.
+    const add = (group, condition, kind, state = null) => {
       for (const [property, value] of Object.entries(group ?? {})) {
-        const where = [variant && `${variant.axis} › ${variant.option}`, ...partPath, condition, property].filter(Boolean).join(' › ') || 'root';
-        const row = { contract: contract.id, variant: variant && `${variant.axis}.${variant.option}`, part: partPath.join('.') || 'root', kind, condition: condition ?? null, property };
+        const where = [variant && `${variant.axis} › ${variant.option}`, ...partPath, condition, state, property].filter(Boolean).join(' › ') || 'root';
+        const row = { contract: contract.id, variant: variant && `${variant.axis}.${variant.option}`, part: partPath.join('.') || 'root', kind, condition: condition ?? null, ...(state && { state }), property };
         if (typeof value === 'object') {
           rows.push({ ...row, token: null, type: value.$type, value: format(value), description: value.$description });
           continue;
@@ -93,7 +94,9 @@ for (const file of files) {
         problems.push(`${file}: ${partPath.join(' › ') || 'root'} uses breakpoint "${breakpoint}", which has no az.breakpoint.${breakpoint} dimension token`);
         continue;
       }
-      add(group, breakpoint, 'breakpoint');
+      const { states, ...properties } = group;
+      add(properties, breakpoint, 'breakpoint');
+      for (const [state, changes] of Object.entries(states ?? {})) add(changes, breakpoint, 'breakpoint', state);
     }
     for (const [name, child] of Object.entries(part.parts ?? {})) walk(child, [...partPath, name], variant, base.parts?.[name] ?? null);
   };

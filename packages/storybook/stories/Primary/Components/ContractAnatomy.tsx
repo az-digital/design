@@ -9,6 +9,8 @@ type Row = {
   part: string;
   kind: 'default' | 'state' | 'breakpoint';
   condition: string | null;
+  // An interaction state that changes from the breakpoint in condition up.
+  state?: string;
   property: string;
   token: string | null;
   value?: string;
@@ -17,7 +19,11 @@ type Row = {
 
 const BREAKPOINTS: Record<string, number> = { sm: 576, md: 768, lg: 992, xl: 1200, xxl: 1400 };
 const title = (text: string) => text.replace(/(^|[-.])(\w)/g, (_m, sep: string, letter: string) => `${sep ? ' ' : ''}${letter.toUpperCase()}`);
-const when = (row: Row) => (row.kind === 'breakpoint' ? `From ${BREAKPOINTS[row.condition ?? ''] ?? row.condition}px` : row.kind === 'state' ? title(row.condition ?? '') : 'Default');
+const fromWidth = (row: Row) => `${BREAKPOINTS[row.condition ?? ''] ?? row.condition}px`;
+const when = (row: Row) => {
+  if (row.kind === 'breakpoint') return row.state ? `${title(row.state)}, from ${fromWidth(row)}` : `From ${fromWidth(row)}`;
+  return row.kind === 'state' ? title(row.condition ?? '') : 'Default';
+};
 
 const CELL = { padding: '6px 12px', borderBottom: '1px solid #eef1f4', textAlign: 'left' as const, verticalAlign: 'top' as const, fontSize: 13 };
 
@@ -42,7 +48,7 @@ export function ContractAnatomy({ contract, variant = null }: { contract: string
           const data = row.token ? getTokenData(row.token) : null;
           const firstOfPart = index === 0 || items[index - 1].part !== row.part;
           return (
-            <tr key={`${row.part}-${row.condition}-${row.property}`}>
+            <tr key={`${row.part}-${row.condition}-${row.state ?? ''}-${row.property}`}>
               <td style={{ ...CELL, fontWeight: 700 }}>{firstOfPart ? title(row.part) : ''}</td>
               <td style={CELL}>{when(row)}</td>
               <td style={CELL}>
