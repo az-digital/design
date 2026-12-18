@@ -82,8 +82,8 @@ jobs:
       - name: Check packed packages
         run: npm run check:package-artifacts
 
-      # npm versions can't be republished, but tags and releases can be
-      # deleted, so publish before creating the tag.
+      # Publish packages before locking the release's tag and attached assets.
+      # Recover partial publication without republishing existing versions.
       - name: Publish public workspaces
         run: npm publish --workspaces --tag "$NPM_DIST_TAG" --registry=https://npm.pkg.github.com
         env:
