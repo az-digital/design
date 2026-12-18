@@ -1,35 +1,43 @@
 import { escapeHtml } from './escapeHtml';
 
 /** One tab in the row. The current tab is the one whose panel is showing. */
-export type Tab = {
+export type UnderlineTab = {
   label: string;
   /** The tab whose panel is showing. One tab in a row is current. */
   current?: boolean;
   /** A tab that can't be chosen. It stays in the row so a screen reader reaches it. */
   disabled?: boolean;
-  /** Where the tab's panel is, for a tab that navigates. Defaults to `#`. */
+  /** The tab's panel, as `#` and its id, such as `#biography`. Defaults to `#`. */
   href?: string;
 };
 
-export type TabsProps = {
-  tabs: Tab[];
+export type UnderlineTabsProps = {
+  tabs: UnderlineTab[];
   /** Names the row for a screen reader, since a tab list has no visible label. */
   label?: string;
+  /**
+   * The contract's size option. Arizona Bootstrap v5.3.1 has no size for
+   * underline tabs, so this markup is the same at either size.
+   */
+  size?: 'large' | 'small';
 };
 
 // Arizona Bootstrap's classes for one tab's link, e.g. `nav-link active`.
-function tabClasses({ current, disabled }: Tab) {
+function tabClasses({ current, disabled }: UnderlineTab) {
   return ['nav-link', current && 'active', disabled && 'disabled'].filter(Boolean).join(' ');
 }
 
 /**
  * One tab. Only the current tab is reachable with Tab; the arrow keys move
  * between the others, which is the roving tabindex a tab list uses.
+ * data-bs-toggle="tab" hands both, and choosing a tab, to Arizona
+ * Bootstrap's tab plugin, which needs its JavaScript bundle on the page.
  */
-function renderTab(tab: Tab) {
+function renderTab(tab: UnderlineTab) {
   const attributes = [
     `class="${tabClasses(tab)}"`,
     `href="${escapeHtml(tab.href ?? '#')}"`,
+    'data-bs-toggle="tab"',
     'role="tab"',
     `aria-selected="${tab.current ? 'true' : 'false'}"`,
     tab.disabled && 'aria-disabled="true"',
@@ -40,8 +48,12 @@ function renderTab(tab: Tab) {
   </li>`;
 }
 
-/** The alternate tab style as Arizona Bootstrap markup (`tabs.contract.json`). */
-export function renderTabs({ tabs, label = 'Sections' }: TabsProps) {
+/**
+ * Underline tabs as Arizona Bootstrap v5.3.1 marks them up, its `.nav-underline`
+ * style. It doesn't match the underline-tabs contract in every way; the
+ * Underline Tabs docs page lists where it differs.
+ */
+export function renderUnderlineTabs({ tabs, label = 'Sections' }: UnderlineTabsProps) {
   const requested = tabs.findIndex((tab) => tab.current && !tab.disabled);
   const current = requested >= 0 ? requested : tabs.findIndex((tab) => !tab.disabled);
   return `<ul class="nav nav-underline" role="tablist" aria-label="${escapeHtml(label)}">

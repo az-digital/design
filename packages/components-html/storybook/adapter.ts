@@ -10,7 +10,7 @@ import {
   renderImageCard,
   renderLinkCard,
   renderQuickLinksCard,
-  renderTabs,
+  renderUnderlineTabs,
   renderTitleOnImageCard,
   type ArizonaHeaderProps,
   type ButtonProps,
@@ -20,7 +20,7 @@ import {
   type ImageCardProps,
   type LinkCardProps,
   type QuickLinksCardProps,
-  type TabsProps,
+  type UnderlineTabsProps,
   type TitleOnImageCardProps,
 } from '../src';
 
@@ -58,9 +58,26 @@ export default {
       render: (props: QuickLinksCardProps) => renderQuickLinksCard(props),
       source: (props: QuickLinksCardProps) => renderQuickLinksCard(props),
     },
-    tabs: {
-      render: (props: TabsProps) => renderTabs(props),
-      source: (props: TabsProps) => renderTabs(props),
+    'underline-tabs': {
+      // The tab plugin handles clicks on its own, but only listens for the
+      // arrow keys on tabs it has set up: on a site that's at page load,
+      // which comes before Storybook draws the story, so it's done here.
+      // Imported here rather than at the top: the bundle reaches for
+      // `document` as it loads, and the library tests import this file in Node.
+      render: (props: UnderlineTabsProps, container: HTMLElement) => {
+        container.innerHTML = renderUnderlineTabs(props);
+        let disposed = false;
+        let tabs: { dispose(): void }[] = [];
+        void import('arizona-bootstrap/dist/js/arizona-bootstrap.bundle.js').then(({ default: { Tab } }) => {
+          if (disposed) return;
+          tabs = [...container.querySelectorAll('[data-bs-toggle="tab"]')].map((tab) => Tab.getOrCreateInstance(tab));
+        });
+        return () => {
+          disposed = true;
+          tabs.forEach((tab) => tab.dispose());
+        };
+      },
+      source: (props: UnderlineTabsProps) => renderUnderlineTabs(props),
     },
     'title-on-image-card': {
       render: (props: TitleOnImageCardProps) => renderTitleOnImageCard(props),
