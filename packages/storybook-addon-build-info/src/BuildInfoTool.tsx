@@ -147,7 +147,8 @@ export function BuildInfoTool({ build, ...source }: SourceContext & { build?: Bu
     <PopoverProvider ariaLabel="Design system build" placement="bottom-end" popover={<BuildDetails build={build} {...source} />}>
       <Button variant="ghost" padding="small" ariaLabel={`Design system build: ${labels[build.kind]} ${label}`}>
         <Badge status={statuses[build.kind]} compact>{labels[build.kind]}</Badge>
-        {label}
+        {/* The space keeps the visible text ("Release v1.2.3") inside the accessible name. */}
+        {' '}{label}
       </Button>
     </PopoverProvider>
   );
