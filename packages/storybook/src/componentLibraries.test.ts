@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { configureLibraries, discoverLibraries } from '@az-digital/storybook-addon-libraries/node';
 import type { LibraryAdapter } from '@az-digital/storybook-addon-libraries';
@@ -66,9 +67,50 @@ const libraryAddon = mainConfig.addons?.find(
 );
 const { defaultLibrary } = configureLibraries(libraries, libraryAddon?.options);
 
-/** Source text with its comments blanked, so a commented-out example can't satisfy a check. */
-const withoutComments = (source: string) => source.replace(/\/\*[\s\S]*?\*\/|(^|[^:\\])\/\/.*$/gm, '$1');
-const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+const stringsOf = (node: ts.Expression | undefined) =>
+  node && ts.isArrayLiteralExpression(node) ? node.elements.filter(ts.isStringLiteralLike).map((element) => element.text) : [];
+
+/** The property `name` of an object literal, looking through `as` and `satisfies`. */
+function property(node: ts.Expression | undefined, name: string): ts.Expression | undefined {
+  while (node && (ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isParenthesizedExpression(node))) node = node.expression;
+  if (!node || !ts.isObjectLiteralExpression(node)) return undefined;
+  const found = node.properties.find((member): member is ts.PropertyAssignment => ts.isPropertyAssignment(member) && member.name.getText() === name);
+  return found?.initializer;
+}
+
+/**
+ * The libraries that this story file's runnable stories are pinned to with
+ * `globals: { library: '…' }`. Reads the file's syntax tree, so a comment, a
+ * story that isn't exported, an object that isn't a story, or one that opts
+ * out of tests with the `!test` tag doesn't count.
+ */
+function pinnedLibraries(source: string) {
+  const file = ts.createSourceFile('story.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const metaTags: string[] = [];
+  for (const statement of file.statements) {
+    if (ts.isExportAssignment(statement)) metaTags.push(...stringsOf(property(statement.expression, 'tags')));
+    // `const meta = {…}; export default meta;`
+    if (ts.isVariableStatement(statement)) {
+      for (const declaration of statement.declarationList.declarations) {
+        const exportedAsDefault = file.statements.some(
+          (other) => ts.isExportAssignment(other) && ts.isIdentifier(other.expression) && other.expression.text === declaration.name.getText(),
+        );
+        if (exportedAsDefault) metaTags.push(...stringsOf(property(declaration.initializer, 'tags')));
+      }
+    }
+  }
+  if (metaTags.includes('!test')) return new Set<string>();
+
+  const pinned = new Set<string>();
+  for (const statement of file.statements) {
+    if (!ts.isVariableStatement(statement) || !statement.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword)) continue;
+    for (const { initializer } of statement.declarationList.declarations) {
+      const library = property(property(initializer, 'globals'), 'library');
+      if (library && ts.isStringLiteralLike(library) && !stringsOf(property(initializer, 'tags')).includes('!test')) pinned.add(library.text);
+    }
+  }
+  return pinned;
+}
 
 // Accessibility checks run each story once, with the library it's pinned to
 // (`globals: { library: 'web' }`) or else the default one, so a library that's
@@ -79,11 +121,9 @@ describe('accessibility coverage of each library', () => {
   });
 
   it.each(storyFiles.map((file) => [file.path, file] as const))('%s: has a story pinned to each library besides the default', (_path, { tags, source }) => {
-    const code = withoutComments(source);
+    const pinned = pinnedLibraries(source);
     for (const key of tags.filter((tag) => tag !== defaultLibrary && !libraries.find((library) => library.key === tag)?.ref)) {
-      expect(code, `add a story with \`globals: { library: '${key}' }\` so ${key} is checked for accessibility`).toMatch(
-        new RegExp(String.raw`export\s+const\s+\w+[^=]*=\s*\{[^]*?globals:\s*\{\s*library:\s*['"]${escapeRegExp(key)}['"]`),
-      );
+      expect(pinned.has(key), `add an exported story with \`globals: { library: '${key}' }\` that runs in tests, so ${key} is checked for accessibility`).toBe(true);
     }
   });
 });
