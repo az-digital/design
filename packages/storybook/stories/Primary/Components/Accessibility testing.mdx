@@ -118,7 +118,7 @@ What the checks look at, and what they don't:
 
 - **Rendered markup.** axe scans the story as rendered in Chromium, after the story's `play` function: the component's real markup and styles, not its source. Contrast is measured from computed colors, so the story has to put the component on the surface it is designed for. The Button stories draw each color on its own surface for that reason.
 - **Shadow DOM.** axe scans inside open shadow roots, so the `<button>` in `<az-button>` is checked as part of the page, and its violations point at it. A closed shadow root would not be scanned.
-- **Every library.** A story is drawn with the library selected in the toolbar, and a test run uses the default (Arizona Bootstrap), so the other libraries would never be checked on their own. A story that sets `globals: { library: 'web' }` pins that library, so give every component a story for each library it has, besides the default one. The check `src/componentLibraries.test.ts` fails when a `lib:*` tag has no story pinned to it:
+- **Every library.** A story is drawn with the library selected in the toolbar, and a test run uses the default (Arizona Bootstrap), so the other libraries would never be checked on their own. A story that sets `globals: { library: 'web' }` pins that library, so give every component a story for each library it has, besides the default one. The check `src/componentLibraries.test.ts` fails when a `lib:*` tag has no story pinned to it, except for the default library (every story already runs with it) and a library with a `ref` (it renders in its own Storybook):
 
   ```tsx
   // Draws <az-button> with the Web Components library and checks it.
@@ -126,7 +126,7 @@ What the checks look at, and what they don't:
   ```
 
 - **After the component has drawn.** The Library addon waits for every custom element on the canvas, including inside shadow roots, to be defined and to finish its first render before axe runs, because an element that hasn't drawn yet has nothing to fail.
-- **A placeholder never passes.** In a test run, and in a story that pins a library, a story whose library didn't draw its component (no adapter, no `lib:*` tag, or a library that renders in its own Storybook) **fails**, rather than passing on a box of text.
+- **A placeholder never passes.** In a test run, and in a story that pins a library, a story whose library didn't draw its component (no adapter, a `lib:*` tag that leaves out the selected library, or a library that renders in its own Storybook) **fails**, rather than passing on a box of text.
 - **Libraries that render elsewhere.** A library with a `ref`, such as React Bootstrap, renders in its own Storybook, so its stories are not scanned here; check them there.
 - **One state at a time.** axe checks what is on screen when it runs. Hover, open menus, error messages and any other state need a story that gets the component into it, usually with a `play` function.
 - **Docs pages.** The text and layout of MDX pages are not scanned, only the stories they show.

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { discoverLibraries } from '@az-digital/storybook-addon-libraries/node';
+import { configureLibraries, discoverLibraries } from '@az-digital/storybook-addon-libraries/node';
 import type { LibraryAdapter } from '@az-digital/storybook-addon-libraries';
 
 const storybookDir = fileURLToPath(new URL('../', import.meta.url));
@@ -58,8 +58,17 @@ describe('component libraries', () => {
   });
 });
 
-// The library the stories draw with until the toolbar picks another: the Library addon's `default` in main.ts.
-const defaultLibrary = readFileSync(resolve(storybookDir, '.storybook/main.ts'), 'utf8').match(/\bdefault:\s*["']([^"']+)["']/)?.[1];
+// The library the stories draw with until the toolbar picks another: the
+// Library addon's `default` option in main.ts, resolved the way the addon does.
+const { default: mainConfig } = await import('../.storybook/main');
+const libraryAddon = mainConfig.addons?.find(
+  (addon): addon is { name: string; options?: Record<string, unknown> } => typeof addon !== 'string' && addon.name.includes('storybook-addon-libraries'),
+);
+const { defaultLibrary } = configureLibraries(libraries, libraryAddon?.options);
+
+/** Source text with its comments blanked, so a commented-out example can't satisfy a check. */
+const withoutComments = (source: string) => source.replace(/\/\*[\s\S]*?\*\/|(^|[^:\\])\/\/.*$/gm, '$1');
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 
 // Accessibility checks run each story once, with the library it's pinned to
 // (`globals: { library: 'web' }`) or else the default one, so a library that's
@@ -70,9 +79,10 @@ describe('accessibility coverage of each library', () => {
   });
 
   it.each(storyFiles.map((file) => [file.path, file] as const))('%s: has a story pinned to each library besides the default', (_path, { tags, source }) => {
+    const code = withoutComments(source);
     for (const key of tags.filter((tag) => tag !== defaultLibrary && !libraries.find((library) => library.key === tag)?.ref)) {
-      expect(source, `add a story with \`globals: { library: '${key}' }\` so ${key} is checked for accessibility`).toMatch(
-        new RegExp(String.raw`globals:\s*\{\s*library:\s*['"]${key}['"]`),
+      expect(code, `add a story with \`globals: { library: '${key}' }\` so ${key} is checked for accessibility`).toMatch(
+        new RegExp(String.raw`export\s+const\s+\w+[^=]*=\s*\{[^]*?globals:\s*\{\s*library:\s*['"]${escapeRegExp(key)}['"]`),
       );
     }
   });

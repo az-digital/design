@@ -124,7 +124,7 @@ A story is drawn with one library, and a test run uses the default, so a library
 export const WebComponents: Story = { tags: ['!dev', '!autodocs'], globals: { library: 'web' } };
 ```
 
-The library toolbar is disabled for a pinned story. The Storybook package's `componentLibraries.test.ts` fails when a `lib:*` tag has no pinned story.
+The library toolbar is disabled for a pinned story. The Storybook package's `componentLibraries.test.ts` fails when a `lib:*` tag has no pinned story, except for the default library (every story already runs with it) and a library with a `ref` (it renders in its own Storybook).
 
 This addon also adds an `afterEach` hook, which runs before the accessibility check as long as `@storybook/addon-a11y` is listed before this addon in `main.ts` (Storybook runs `afterEach` hooks in reverse order). For a story made with `componentStories`, in a test run and in a story that pins its library, it:
 

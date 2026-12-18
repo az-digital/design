@@ -49,8 +49,17 @@ function librarySource(code: string, context: { globals: Record<string, unknown>
 /** How long a custom element gets to be defined and finish its first render. */
 const READY_TIMEOUT_MS = 5000;
 
-const timeout = (ms: number, message: string) =>
-  new Promise<never>((_resolve, reject) => setTimeout(() => reject(new Error(message)), ms));
+/** Rejects with `message` after `ms`, unless `work` settles first; the timer never outlives the race. */
+async function within<T>(ms: number, message: string, work: PromiseLike<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([work, new Promise<never>((_resolve, reject) => (timer = setTimeout(() => reject(new Error(message)), ms)))]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const HTML_NAMESPACE = 'http://www.w3.org/1999/xhtml';
 
 /**
  * Waits until every custom element under `root` is defined and has drawn
@@ -61,12 +70,12 @@ const timeout = (ms: number, message: string) =>
  */
 async function whenElementsReady(root: ParentNode): Promise<void> {
   for (const element of root.querySelectorAll<HTMLElement & { updateComplete?: Promise<unknown> }>('*')) {
-    if (element.localName.includes('-')) {
-      await Promise.race([
-        customElements.whenDefined(element.localName),
-        timeout(READY_TIMEOUT_MS, `<${element.localName}> was never defined, so it never drew itself.`),
-      ]);
-      await element.updateComplete;
+    // Only HTML elements can be custom elements: SVG and MathML have hyphenated
+    // names of their own (`font-face`, `annotation-xml`) that `whenDefined` rejects.
+    if (element.namespaceURI === HTML_NAMESPACE && element.localName.includes('-')) {
+      const name = element.localName;
+      await within(READY_TIMEOUT_MS, `<${name}> was never defined, so it never drew itself.`, customElements.whenDefined(name));
+      await within(READY_TIMEOUT_MS, `<${name}> never finished its first render.`, Promise.resolve(element.updateComplete));
     }
     if (element.shadowRoot) await whenElementsReady(element.shadowRoot);
   }
