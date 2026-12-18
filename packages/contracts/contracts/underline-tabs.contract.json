@@ -13,7 +13,8 @@
     "Figma branch tab-design-issue-170, Tabs component set (node 6231:866): the Size variant (Large, Small), both Proxima Nova, replacing an earlier Typeface variant (Garamond, Proxima Nova) the design no longer uses",
     "Figma branch tab-design-issue-170, \"Desktop\" and \"Mobile\" frames (nodes 6593:75, 6593:84): a row is always Small below az.breakpoint.md (768px) regardless of which size was chosen, and the gap between tabs narrows further below az.breakpoint.sm (576px) as a scroll affordance — the next tab is deliberately left partly visible",
     "Figma branch tab-design-issue-170, Underline-Tabs component set (node 6231:866) and \"Tab states (Hover, Focus)\" frame (node 6200:711), updated 2026-12-18: labels are Semibold at rest, focused and disabled, and Bold hovered and current; choosing another tab makes it the current one and returns the previous one to rest",
-    "Figma branch tab-design-issue-170, \"Tab states (Hover, Focus)\" frame (node 6200:711), Tab / Focus: a focused tab keeps its resting Semibold Azurite label, with only the ring added. Decided 2026-12-18 for #203: keyboard focus changes nothing but the ring, and the arrow keys move focus between tabs without choosing one; Enter or Space chooses the focused tab"
+    "Figma branch tab-design-issue-170, \"Tab states (Hover, Focus)\" frame (node 6200:711), Tab / Focus: a focused tab keeps its resting Semibold Azurite label, with only the ring added. Decided 2026-12-18 for #203: keyboard focus changes nothing but the ring, and the arrow keys move focus between tabs without choosing one; Enter or Space chooses the focused tab",
+    "az-digital/design#203 review, 2026-12-18: tabs align to the bottom of the row rather than its center, so the underline always sits on the rule. The Figma Tab list (node 6231:866) centers its tabs, which puts the shorter disabled tab 2px above the rule"
   ],
   "anatomy": {
     "root": {
@@ -24,7 +25,7 @@
       },
       "parts": {
         "list": {
-          "description": "The row of tabs, laid out left to right above the rule.",
+          "description": "The row of tabs, laid out left to right above the rule, and aligned to its bottom edge, so every tab's underline sits on the rule whatever the tab's height: a disabled tab, with no underline of its own, is shorter than the others.",
           "tokens": {
             "gap": {
               "$type": "dimension",

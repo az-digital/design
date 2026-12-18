@@ -59,6 +59,10 @@ async function checkRow(canvasElement: HTMLElement, width: number, size: Underli
   if (!disabled) return;
   await expect(getComputedStyle(disabled).color).toBe('rgb(108, 117, 125)');
   await expect(getComputedStyle(disabled).borderBottomWidth).toBe('0px');
+
+  // Every tab, the shorter disabled one included, sits on the rule.
+  const ruleTop = root.getBoundingClientRect().bottom - parseFloat(getComputedStyle(root).borderBottomWidth);
+  await expect(all.map((tab) => tab.getBoundingClientRect().bottom)).toEqual(all.map(() => ruleTop));
 }
 
 const meta = {

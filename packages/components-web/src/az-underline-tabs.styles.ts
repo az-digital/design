@@ -39,6 +39,10 @@ export const underlineTabsStyles = unsafeCSS(`
   .list {
     display: flex;
     flex-wrap: nowrap;
+    /* Tabs sit on the bottom of the row, so every tab's underline lands on the
+       rule, whatever its height: a disabled tab has no underline, so it's
+       shorter than the others. */
+    align-items: flex-end;
     gap: var(--gap);
     /* A row that doesn't fit scrolls instead of wrapping, so a tab cut off at
        the edge is a cue that there's more. The padding gives a focused tab's
