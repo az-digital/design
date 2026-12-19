@@ -22,6 +22,12 @@ const statuses = {
   local: 'neutral',
 } as const;
 
+// Storybook's "active" badge is #479dff text on a #233952 fill in the dark theme, which is 4.24:1.
+// Text this small needs 4.5:1, so use a lighter blue there (5.05:1).
+const StatusBadge = styled(Badge)(({ theme, status }) =>
+  theme.base === 'dark' && status === 'active' ? { color: '#66adff' } : {},
+);
+
 export function buildLabel(build: BuildInfo) {
   if (build.version) return `v${build.version}`;
   if (build.pullRequest) return `PR #${build.pullRequest}`;
@@ -146,7 +152,7 @@ export function BuildInfoTool({ build, ...source }: SourceContext & { build?: Bu
   return (
     <PopoverProvider ariaLabel="Design system build" placement="bottom-end" popover={<BuildDetails build={build} {...source} />}>
       <Button variant="ghost" padding="small" ariaLabel={`Design system build: ${labels[build.kind]} ${label}`}>
-        <Badge status={statuses[build.kind]} compact>{labels[build.kind]}</Badge>
+        <StatusBadge status={statuses[build.kind]} compact>{labels[build.kind]}</StatusBadge>
         {label}
       </Button>
     </PopoverProvider>
