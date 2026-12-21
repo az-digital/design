@@ -905,7 +905,9 @@ var brandHeaderStyles = unsafeCSS(`
     border: 0;
     background: transparent;
     color: inherit;
-    overflow: hidden;
+    /* Clip rather than hide: opening moves focus to the Home button, still off
+       screen, and a hidden overflow would scroll sideways to show it. */
+    overflow: clip;
   }
 
   .panel::backdrop {
