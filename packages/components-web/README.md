@@ -26,8 +26,6 @@ Install both as regular dependencies, because the site uses them at runtime: the
 npm install @az-digital/components-web@X.Y.Z @az-digital/tokens@X.Y.Z
 ```
 
-`@az-digital/components-web` depends on `@az-digital/tokens` itself, but list the tokens in the site's `package.json` anyway, since the site imports `tokens.css` directly. Update the two together, to the same version.
-
 Then:
 
 1. Load the design tokens' CSS variables (`@az-digital/tokens`' `dist/tokens.css`) and Proxima Nova on the page. The elements take their colors and focus ring width from design tokens, so without `tokens.css` they're drawn without them.
