@@ -10,7 +10,7 @@ They stay in preview until they're verified on a real site.
 
 ## Install / use
 
-The package isn't released yet. The Release workflow publishes it with the design system's other packages, at the same version, to GitHub Packages, not npmjs.com. Installing from GitHub Packages needs a GitHub token, even for a public package:
+The package is published to GitHub Packages, which needs a GitHub token to install from, even for a public package:
 
 ```ini
 # .npmrc, next to the site's package.json
