@@ -20,8 +20,8 @@ const markup = (size?: UnderlineTabsSize) => renderAzUnderlineTabs({ tabs, size 
 // so `list` isn't passed to checkContract and the gap is checked here instead.
 function expectedGap(width: number, size: UnderlineTabsSize) {
   if (width < 576) return '12px';
-  if (width < 768 || size === 'small') return '32px';
-  return '44px';
+  if (width < 768 || size === 'small') return '20px';
+  return '40px';
 }
 
 // The row against the contract at one viewport width: each tab that can be
@@ -78,17 +78,17 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-// Large, 768px and up: the default anatomy, 44px gap.
+// Large, 768px and up: the default anatomy, 40px gap.
 export const Large: Story = {
   play: ({ canvasElement }) => checkRow(canvasElement, 1024, 'large'),
 };
 
-// Large chosen, below 768px: small regardless, 32px gap.
+// Large chosen, below 768px: small regardless, 20px gap.
 export const LargeBelowMd: Story = {
   play: ({ canvasElement }) => checkRow(canvasElement, 700, 'large'),
 };
 
-// Small chosen, 768px and up: stays small, 32px gap.
+// Small chosen, 768px and up: stays small, 20px gap.
 export const Small: Story = {
   parameters: { size: 'small' },
   play: ({ canvasElement }) => checkRow(canvasElement, 1024, 'small'),

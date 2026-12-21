@@ -8,6 +8,7 @@ import { unsafeCSS } from 'lit';
 // load tokens.css; its own values are written here.
 
 const brand = az.color.brand;
+const spacing = az.spacing;
 
 // A media query can't read a CSS variable, so the breakpoints' widths are read
 // from the design tokens themselves.
@@ -29,7 +30,7 @@ export const underlineTabsStyles = unsafeCSS(`
     font-family: ${az.fontFamily.sansSerif};
     font-size: 18px;
     line-height: ${az.lineHeight['125']};
-    --gap: 12px;
+    --gap: ${spacing['150']};
   }
 
   :host([hidden]) {
@@ -55,7 +56,7 @@ export const underlineTabsStyles = unsafeCSS(`
 
   @media (min-width: ${sm}) {
     :host {
-      --gap: 32px;
+      --gap: ${spacing['250']};
     }
   }
 
@@ -63,7 +64,7 @@ export const underlineTabsStyles = unsafeCSS(`
      Below it, every row is small. */
   @media (min-width: ${md}) {
     :host(:not([size="small"])) {
-      --gap: 44px;
+      --gap: ${spacing['500']};
       font-size: 28px;
       line-height: ${az.lineHeight['150']};
     }
@@ -80,7 +81,7 @@ export const tabStyles = unsafeCSS(`
     align-items: center;
     flex-shrink: 0;
     box-sizing: border-box;
-    padding: 8px 12px;
+    padding: ${spacing['100']} ${spacing['150']};
     border-bottom: 4px solid transparent;
     color: ${brand.azurite};
     font-weight: ${az.fontWeight.semibold};

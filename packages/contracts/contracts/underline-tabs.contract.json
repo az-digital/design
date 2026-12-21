@@ -14,7 +14,8 @@
     "Figma branch tab-design-issue-170, \"Desktop\" and \"Mobile\" frames (nodes 6593:75, 6593:84): a row is always Small below az.breakpoint.md (768px) regardless of which size was chosen, and the gap between tabs narrows further below az.breakpoint.sm (576px) as a scroll affordance — the next tab is deliberately left partly visible",
     "Figma branch tab-design-issue-170, Underline-Tabs component set (node 6231:866) and \"Tab states (Hover, Focus)\" frame (node 6200:711), updated 2026-12-18: labels are Semibold at rest, focused and disabled, and Bold hovered and current; choosing another tab makes it the current one and returns the previous one to rest",
     "Figma branch tab-design-issue-170, \"Tab states (Hover, Focus)\" frame (node 6200:711), Tab / Focus: a focused tab keeps its resting Semibold Azurite label, with only the ring added. Decided 2026-12-18 for #203: keyboard focus changes nothing but the ring, and the arrow keys move focus between tabs without choosing one; Enter or Space chooses the focused tab",
-    "az-digital/design#203 review, 2026-12-18: tabs align to the bottom of the row rather than its center, so the underline always sits on the rule. The Figma Tab list (node 6231:866) centers its tabs, which puts the shorter disabled tab 2px above the rule"
+    "az-digital/design#203 review, 2026-12-18: tabs align to the bottom of the row rather than its center, so the underline always sits on the rule. The Figma Tab list (node 6231:866) centers its tabs, which puts the shorter disabled tab 2px above the rule",
+    "Figma branch tab-design-issue-170, checked 2026-12-21: the Tab list's gap is bound to spacing/500 (40px) at Large and spacing/250 (20px) at Small (node 6231:866, and the Desktop frame 6593:75), and to spacing/150 (12px) in the Mobile frame (6593:84). A tab's 8px and 12px padding match spacing/100 and spacing/150"
   ],
   "anatomy": {
     "root": {
@@ -25,37 +26,16 @@
       },
       "parts": {
         "list": {
-          "description": "The row of tabs, laid out left to right above the rule, and aligned to its bottom edge, so every tab's underline sits on the rule whatever the tab's height: a disabled tab, with no underline of its own, is shorter than the others.",
+          "description": "The row of tabs, laid out left to right above the rule, and aligned to its bottom edge, so every tab's underline sits on the rule whatever the tab's height: a disabled tab, with no underline of its own, is shorter than the others. Its gap is the large size's, az.spacing.500 (40px), from az.breakpoint.md (768px) up, so labels read as separate targets. It narrows below 768px whichever size is chosen: az.spacing.250 (20px) from az.breakpoint.sm (576px) up to 768px, and whenever the small size is chosen at 768px and up; az.spacing.150 (12px) below 576px, tight enough that the next tab is deliberately left partly visible as a scroll cue. These narrower gaps aren't part of the size variant below, since the large size uses them too below 768px.",
           "tokens": {
-            "gap": {
-              "$type": "dimension",
-              "$value": {
-                "value": 44,
-                "unit": "px"
-              },
-              "$description": "Space between tabs at the large size, from az.breakpoint.md (768px) up, so labels read as separate targets. Not a step on az.spacing: the scale has no 44px step. Narrower below 768px regardless of which size is chosen: 32px from az.breakpoint.sm (576px) up to 768px, or whenever the small size is in effect at 768px and up; 12px below 576px, tight enough that the next tab is deliberately left partly visible as a scroll cue. These narrower tiers apply to both sizes and aren't part of the size variant below, since the large size uses them too below 768px."
-            }
+            "gap": "{az.spacing.500}"
           }
         },
         "tab": {
           "description": "One tab: its label, padding and underline. At rest the label is Azurite with no underline of its own. A label stays on one line and keeps its full width; it never wraps onto a second line or gets compressed by the row's layout, matching the Figma text layers, which are sized to fit their label on one line. A tab is always as wide as its label in bold, so when its label turns bold (hovered, pressed or current) the tab doesn't widen and the tabs after it don't move. Keyboard focus adds only the ring: a focused tab keeps the look it has without focus, at rest or current, so moving focus along the row with the arrow keys doesn't make a tab look chosen. Enter or Space chooses the focused tab.",
           "tokens": {
-            "padding.y": {
-              "$type": "dimension",
-              "$value": {
-                "value": 8,
-                "unit": "px"
-              },
-              "$description": "Tab top and bottom padding. The same value as az.spacing.2, kept as the component's own value so the tab's height can change without moving the spacing scale."
-            },
-            "padding.x": {
-              "$type": "dimension",
-              "$value": {
-                "value": 12,
-                "unit": "px"
-              },
-              "$description": "Tab left and right padding. Not a step on az.spacing: the scale goes 8px then 16px."
-            }
+            "padding.y": "{az.spacing.100}",
+            "padding.x": "{az.spacing.150}"
           },
           "states": {
             "hover": {

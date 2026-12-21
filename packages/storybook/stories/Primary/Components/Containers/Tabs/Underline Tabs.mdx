@@ -98,8 +98,9 @@ Labels are <Token data={getTokenData('az.font-family.sans-serif')} />,
 heading size makes the row read as wayfinding rather than body text. Each tab is always as
 wide as its label in bold, so a label turning bold never pushes the tabs after it along.
 
-Each tab has 8px of padding above and below and 12px to each side, with square corners,
-so the row reads as a flat strip rather than a set of buttons.
+Each tab has <Token data={getTokenData('az.spacing.100')} /> of padding above and below and
+<Token data={getTokenData('az.spacing.150')} /> to each side, with square corners, so the row
+reads as a flat strip rather than a set of buttons.
 
 ## Size
 
@@ -133,9 +134,11 @@ whichever size was chosen — a row that chose large still becomes small on a na
 </table>
 
 The gap between tabs narrows further on its own, independent of which size is chosen:
-44px at the large size (768px and up); 32px from <Token data={getTokenData('az.breakpoint.sm')} />
-up to 768px, or at 768px and up when small is chosen; 12px below 576px, tight enough that
-the next tab is deliberately left partly visible, a cue that the row scrolls.
+<Token data={getTokenData('az.spacing.500')} /> at the large size (768px and up);
+<Token data={getTokenData('az.spacing.250')} /> from <Token data={getTokenData('az.breakpoint.sm')} />
+up to 768px, or at 768px and up when small is chosen; <Token data={getTokenData('az.spacing.150')} />
+below 576px, tight enough that the next tab is deliberately left partly visible, a cue that the
+row scrolls.
 
 ## States and behavior
 

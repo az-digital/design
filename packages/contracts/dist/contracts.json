@@ -3207,10 +3207,7 @@
     "kind": "default",
     "condition": null,
     "property": "gap",
-    "token": null,
-    "type": "dimension",
-    "value": "44px",
-    "description": "Space between tabs at the large size, from az.breakpoint.md (768px) up, so labels read as separate targets. Not a step on az.spacing: the scale has no 44px step. Narrower below 768px regardless of which size is chosen: 32px from az.breakpoint.sm (576px) up to 768px, or whenever the small size is in effect at 768px and up; 12px below 576px, tight enough that the next tab is deliberately left partly visible as a scroll cue. These narrower tiers apply to both sizes and aren't part of the size variant below, since the large size uses them too below 768px."
+    "token": "az.spacing.500"
   },
   {
     "contract": "underline-tabs",
@@ -3219,10 +3216,7 @@
     "kind": "default",
     "condition": null,
     "property": "padding.y",
-    "token": null,
-    "type": "dimension",
-    "value": "8px",
-    "description": "Tab top and bottom padding. The same value as az.spacing.2, kept as the component's own value so the tab's height can change without moving the spacing scale."
+    "token": "az.spacing.100"
   },
   {
     "contract": "underline-tabs",
@@ -3231,10 +3225,7 @@
     "kind": "default",
     "condition": null,
     "property": "padding.x",
-    "token": null,
-    "type": "dimension",
-    "value": "12px",
-    "description": "Tab left and right padding. Not a step on az.spacing: the scale goes 8px then 16px."
+    "token": "az.spacing.150"
   },
   {
     "contract": "underline-tabs",
