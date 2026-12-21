@@ -20,3 +20,13 @@ export type ButtonProps = {
   /** Makes it a link that looks like the button, to this address. */
   href?: string;
 };
+
+export type CardProps = {
+  title: string;
+  /** Rich-text HTML for the body slot. The caller must sanitize it. */
+  body: string;
+  header?: string;
+  footer?: string;
+  /** The title's heading level, 2 to 6. 3 by default. */
+  headingLevel?: number;
+};
