@@ -71,6 +71,7 @@ $az-line-height-125: 1.25; // Line height, as a multiple of the font size, for t
 $az-line-height-133: 1.3333; // Line height, as a multiple of the font size, for fifth- and sixth-level headings (H5, H6), at every screen width, and for card titles and default button labels. The exact ratio is four thirds.
 $az-line-height-150: 1.5; // Line height, as a multiple of the font size, for body copy, links and any text that wraps to several lines.
 $az-font-size-root: 1rem;
+$az-font-size-base: 1.125rem; // Body text size on a site, and the text size in form fields, their labels and checkbox, radio and switch labels.
 $az-font-size-sm: 0.875rem;
 $az-font-size-lg: 1.25rem;
 $az-font-size-h6: 1.125rem; // Font size for the sixth-level heading (H6) for content subdivisions within H5 sections in desktop layouts using Proxima Nova.
@@ -104,6 +105,7 @@ $az-opacity-button-disabled: 0.65;
 $az-focus-ring-width-sm: 1px;
 $az-focus-ring-width-md: 2px; // Width of the keyboard focus ring, everywhere one is drawn, such as links and buttons.
 $az-focus-ring-width-lg: 4px;
+$az-focus-ring-opacity: 0.7; // Opacity of the keyboard focus ring's color where the ring is drawn around a form field, checkbox, radio or switch, so the page shows through it.
 $az-color-bg-card-cloud: $az-color-brand-cloud; // Card fill.
 $az-color-bg-card-cloud-hover: $az-color-brand-blue; // Clickable card fill on hover and with keyboard focus.
 $az-color-bg-card-cloud-active: $az-color-brand-blue; // Clickable card fill while pressed.
