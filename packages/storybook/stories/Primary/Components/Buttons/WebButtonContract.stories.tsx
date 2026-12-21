@@ -4,7 +4,7 @@ import { defineAzButton, renderAzButton, type ButtonColor, type ButtonSize } fro
 import { checkContract } from '../contractCheck';
 
 // Checks the Web Components library's <az-button> against the button contract,
-// in every color at every size. It's a test, so it stays out of the sidebar
+// in every color at every size, as a button and as a link. It's a test, so it stays out of the sidebar
 // and the docs.
 
 const colors: ButtonColor[] = [
@@ -21,7 +21,7 @@ const colors: ButtonColor[] = [
 const sizes: (ButtonSize | undefined)[] = [undefined, 'small', 'large'];
 
 const markup = colors
-  .flatMap((color) => sizes.map((size) => renderAzButton({ label: 'Label', color, size })))
+  .flatMap((color) => sizes.flatMap((size) => [undefined, '#'].map((href) => renderAzButton({ label: 'Label', color, size, href }))))
   .join(' ');
 
 // Where <az-button> keeps its hover colors (src/az-button.styles.ts).
@@ -57,8 +57,8 @@ type Story = StoryObj<typeof meta>;
 export const AzButton: Story = {
   play: async ({ canvasElement }) => {
     const mismatches = [...canvasElement.querySelectorAll('az-button')].flatMap((element) => {
-      const button = element.shadowRoot?.querySelector('button');
-      if (!button) return [`${element.outerHTML}: no button in its shadow root`];
+      const button = element.shadowRoot?.querySelector<HTMLElement>(element.hasAttribute('href') ? 'a.button' : 'button.button');
+      if (!button) return [`${element.outerHTML}: no button or link in its shadow root`];
       const options = ['color', 'size'].flatMap((axis) =>
         element.hasAttribute(axis) ? [`${axis}.${element.getAttribute(axis)}`] : [],
       );

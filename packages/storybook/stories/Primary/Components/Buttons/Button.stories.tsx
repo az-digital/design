@@ -21,6 +21,8 @@ type ButtonArgs = {
   Size: keyof typeof sizes;
   Style: 'Solid' | 'Outline';
   Label: string;
+  // Makes it a link. Not a Figma property, so it has no control.
+  Href?: string;
 };
 
 // A cleared control ("Choose option…") leaves its arg undefined; fall back to the defaults.
@@ -34,6 +36,7 @@ const meta = {
       label: args.Label,
       color: color(args)[args.Style] ?? color(args).Solid,
       size: sizes[args.Size],
+      href: args.Href,
     }),
   }),
   decorators: [
@@ -54,6 +57,7 @@ const meta = {
     Size: { control: 'inline-radio', options: Object.keys(sizes) },
     Style: { control: 'inline-radio', options: ['Solid', 'Outline'] },
     Label: { control: 'text' },
+    Href: { table: { disable: true } },
   },
 } satisfies Meta<ButtonArgs>;
 
@@ -63,6 +67,9 @@ type Story = StoryObj<typeof meta>;
 
 // Shown on the Button docs page, not as its own page in the sidebar.
 export const Default: Story = { tags: ['!dev'] };
+
+// A link that looks like the button, on the docs page too.
+export const Link: Story = { tags: ['!dev'], args: { Label: 'Apply now', Href: '#' } };
 
 // The accessibility checks (see Primary/Components/Accessibility testing). Each
 // draws every color, style and size on the surface it's for, once with each
@@ -83,6 +90,9 @@ function AllButtons({ library, tags }: { library: unknown; tags: string[] }) {
               <LibraryCanvas key={`${color}-${size}`} component="button" library={library} tags={tags} props={{ label: `${name}`, color, size } satisfies ButtonProps} />
             )),
           )}
+          {([Solid, Outline] as ButtonColor[]).map((color) => (
+            <LibraryCanvas key={`${color}-link`} component="button" library={library} tags={tags} props={{ label: `${name} link`, color, href: '#' } satisfies ButtonProps} />
+          ))}
         </div>
       ))}
     </>

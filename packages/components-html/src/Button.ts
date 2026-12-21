@@ -19,6 +19,8 @@ export type ButtonProps = {
   label: string;
   color?: ButtonColor;
   size?: ButtonSize;
+  /** Makes it a link that looks like the button, to this address. */
+  href?: string;
 };
 
 // Arizona Bootstrap's class for each contract color, in its current release.
@@ -42,7 +44,8 @@ export function buttonClasses({ color = 'red', size }: Omit<ButtonProps, 'label'
   return ['btn', colorClasses[color] ?? colorClasses.red, size && sizeClasses[size]].filter(Boolean).join(' ');
 }
 
-/** The button as Arizona Bootstrap markup. */
+/** The button as Arizona Bootstrap markup, or with `href` a link that looks like it. */
 export function renderButton(props: ButtonProps) {
+  if (props.href) return `<a class="${buttonClasses(props)}" href="${escapeHtml(props.href)}">${escapeHtml(props.label)}</a>`;
   return `<button type="button" class="${buttonClasses(props)}">${escapeHtml(props.label)}</button>`;
 }

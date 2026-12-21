@@ -160,6 +160,22 @@ The label is Proxima Nova Condensed Bold. An icon sits 4px from the label and do
 change the button's height. Colors change over 150ms, ease-in-out, which hasn't been
 reviewed by design yet and turns off when someone asks for reduced motion.
 
+## Links
+
+A link can look like a button, such as the Call to Action Card's button. It has the same
+shape, sizes, colors and states, and no underline. It's still a link, so it goes to
+another page or a section of this one; use a button for an action on this page.
+
+<Canvas of={ButtonStories.Link} sourceState="shown" />
+
+<ForLibrary value="web">
+  Give `<az-button>` an `href`: `<az-button href="/apply">Apply now</az-button>`.
+</ForLibrary>
+
+<ForLibrary value="html">
+  Put the button classes on an `<a>`: `<a class="btn btn-red" href="/apply">Apply now</a>`.
+</ForLibrary>
+
 ## Anatomy
 
 The button with no size or color chosen: its shape and type. Its colors come from a color

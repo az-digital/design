@@ -9,6 +9,8 @@ import type { ButtonColor, ButtonSize } from './types';
  * the button contract, so it doesn't need Arizona Bootstrap. Its `color` and
  * `size` attributes (and properties) take the contract's option names; with
  * none, it's a default-size red button. The element's content is the label.
+ * With `href`, it draws a link that looks like the button instead:
+ * `<az-button href="/apply">Apply</az-button>`.
  */
 export class AzButton extends LitElement {
   static styles = buttonStyles;
@@ -20,13 +22,17 @@ export class AzButton extends LitElement {
   static properties = {
     color: { reflect: true },
     size: { reflect: true },
+    href: {},
   };
 
   declare color?: ButtonColor;
   declare size?: ButtonSize;
+  /** Makes it a link to this address that looks like the button. */
+  declare href?: string;
 
   render() {
-    return html`<button type="button"><slot></slot></button>`;
+    if (this.href) return html`<a class="button" href=${this.href}><slot></slot></a>`;
+    return html`<button class="button" type="button"><slot></slot></button>`;
   }
 }
 
