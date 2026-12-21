@@ -179,12 +179,17 @@ export const brandHeaderStyles = unsafeCSS(`
 
 /**
  * Page styles for a header that's fixed on mobile, which a shadow root can't
- * reach: a section scrolled to stops the contract's scroll gap below the header.
+ * reach: the page's content starts below the header, reserving its height
+ * (the contract's height row), and a section scrolled to stops the contract's scroll gap below it.
  */
 export const fixedOnMobilePageStyles = `
   @media ${belowLg} {
     html {
       scroll-padding-top: calc(50px + ${az.spacing['100']});
+    }
+
+    body {
+      padding-top: 50px;
     }
   }
 `;

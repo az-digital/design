@@ -53,8 +53,9 @@ tokens of its own.
 - **Keyboard focus:** the logo and header buttons draw a ring inside their edges, with
   2px corners, in <Token data={getTokenData('az.color.fg.white')} />. Its width is the
   shared focus ring width, <Token data={getTokenData('az.focus-ring.width.md')} /> (2px).
-- **Fixed on mobile:** below 992px the header is fixed to the top of the screen. Leave it
-  in place unless a site has no header buttons or anything else in its mobile header.
+- **Fixed on mobile:** below 992px the header is fixed to the top of the screen, and the
+  page reserves the header's height (50px) above its content, so the header doesn't cover it.
+  Leave it in place unless a site has no header buttons or anything else in its mobile header.
 - **Header buttons** (for adding search and menu toggles on mobile): only below 992px. At least 60px
   wide and as tall as the header, with <Token data={getTokenData('az.spacing.050')} /> (4px)
   of padding above and below.

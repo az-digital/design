@@ -12,7 +12,7 @@
   ],
   "anatomy": {
     "root": {
-      "description": "The header bar. Below 992px it's fixed to the top of the screen, unless a site has no header buttons or other content in its mobile header.",
+      "description": "The header bar. Below 992px it's fixed to the top of the screen, unless a site has no header buttons or other content in its mobile header. Reserve space above the page content for the fixed bar.",
       "tokens": {
         "fill": "{az.color.brand.blue}",
         "height": {
@@ -21,7 +21,7 @@
             "value": 50,
             "unit": "px"
           },
-          "$description": "Header height: its minimum height at every screen size, and its fixed height below 992px."
+          "$description": "Header height: its minimum height at every screen size, and its fixed height and the reserved page offset below 992px."
         },
         "fixed-on-mobile.scroll-gap": "{az.spacing.100}"
       },

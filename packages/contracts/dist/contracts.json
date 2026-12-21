@@ -18,7 +18,7 @@
     "token": null,
     "type": "dimension",
     "value": "50px",
-    "description": "Header height: its minimum height at every screen size, and its fixed height below 992px."
+    "description": "Header height: its minimum height at every screen size, and its fixed height and the reserved page offset below 992px."
   },
   {
     "contract": "brand-header",

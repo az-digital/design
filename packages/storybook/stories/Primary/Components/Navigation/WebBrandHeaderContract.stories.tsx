@@ -70,6 +70,10 @@ const checkHeader: Story['play'] = async ({ canvasElement }) => {
         : []),
     ];
     await expect(mismatches).toEqual([]);
+
+    // While the header is fixed, the page reserves its height above the content: the
+    // contract's height row, checked on the bar above.
+    if (below992()) await expect(getComputedStyle(document.body).paddingTop).toBe(`${root.getBoundingClientRect().height}px`);
 };
 
 // Write each story's tags and globals out in full: Storybook's indexer reads them statically.
