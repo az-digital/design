@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { componentStories } from '@az-digital/storybook-addon-libraries';
 import type { ImageCardProps } from '@az-digital/components-html';
-import { Frame, widePhoto } from './cards';
+import { Frame, cardLineHeights, checkCard, widePhoto } from './cards';
 
 // A Link Card with a photo above the title, which zooms in on hover. The controls
 // are the card's props; hover it, or press Tab, for its hover colors and zoom.
@@ -45,4 +45,8 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+// Shown on the Image Card docs page. Its play function is the card's contract check
+// for Arizona Bootstrap, with the differences its release is known to have.
+export const Default: Story = {
+  play: checkCard('image-card', cardLineHeights),
+};
