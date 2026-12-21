@@ -34,7 +34,7 @@
           }
         },
         "tab": {
-          "description": "One tab: its label, padding and underline. At rest the label is Azurite with no underline of its own. A label stays on one line and keeps its full width; it never wraps onto a second line or gets compressed by the row's layout, matching the Figma text layers, which are sized to fit their label on one line. A tab is always as wide as its label in bold, so when its label turns bold (hovered, pressed or current) the tab doesn't widen and the tabs after it don't move. Keyboard focus adds only the ring: a focused tab keeps the look it has without focus, at rest or current, so moving focus along the row with the arrow keys doesn't make a tab look chosen. Enter or Space chooses the focused tab.",
+          "description": "One tab: its label, padding and underline. At rest the label is Azurite and its 4px underline is transparent, so it doesn't show but the tab is as tall as a current one. A label stays on one line and keeps its full width; it never wraps onto a second line or gets compressed by the row's layout, matching the Figma text layers, which are sized to fit their label on one line. A tab is always as wide as its label in bold, so when its label turns bold (hovered, pressed or current) the tab doesn't widen and the tabs after it don't move. Keyboard focus adds only the ring: a focused tab keeps the look it has without focus, at rest or current, so moving focus along the row with the arrow keys doesn't make a tab look chosen. Enter or Space chooses the focused tab.",
           "tokens": {
             "padding.y": "{az.spacing.100}",
             "padding.x": "{az.spacing.150}",
