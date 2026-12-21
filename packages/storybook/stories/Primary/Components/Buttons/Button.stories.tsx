@@ -4,7 +4,7 @@ import type { ButtonColor, ButtonProps, ButtonSize } from '@az-digital/component
 
 // The button in whichever component library the toolbar selects. The controls
 // copy the Figma Buttons component's properties: Color, Size, Style and Label,
-// and Href makes it a link.
+// and Link makes it a link.
 // Hover and focus come from the pointer and keyboard.
 // Each Figma color, the background it's for, and the contract color for each style.
 const colors: Record<string, { surface: string; Solid: ButtonColor; Outline: ButtonColor }> = {
@@ -22,7 +22,7 @@ type ButtonArgs = {
   Size: keyof typeof sizes;
   Style: 'Solid' | 'Outline';
   Label: string;
-  Href?: string;
+  Link?: string;
 };
 
 // A cleared control ("Choose option…") leaves its arg undefined; fall back to the defaults.
@@ -36,7 +36,7 @@ const meta = {
       label: args.Label,
       color: color(args)[args.Style] ?? color(args).Solid,
       size: sizes[args.Size],
-      href: args.Href,
+      href: args.Link,
     }),
   }),
   decorators: [
@@ -57,7 +57,7 @@ const meta = {
     Size: { control: 'inline-radio', options: Object.keys(sizes) },
     Style: { control: 'inline-radio', options: ['Solid', 'Outline'] },
     Label: { control: 'text' },
-    Href: { control: 'text', description: 'The page the button goes to, which makes it a link. Leave it empty for a button.', type: { name: 'string' } },
+    Link: { control: 'text', description: 'The page the button goes to, which makes it a link. Leave it empty for a button.', type: { name: 'string' } },
   },
 } satisfies Meta<ButtonArgs>;
 
