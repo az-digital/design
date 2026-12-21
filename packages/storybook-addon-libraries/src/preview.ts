@@ -13,36 +13,48 @@ import type { LibrariesParameter, LibrarySummary } from './types';
 const STYLESHEET_ATTRIBUTE = 'data-az-library-stylesheet';
 
 /**
+ * Each stylesheet link this addon added, and a promise that settles once it has
+ * loaded or failed, or once the addon removes it. A link fires `load` or
+ * `error` only once, and a removed one fires neither, so the promise is made
+ * when the link is added and reused by every later wait.
+ */
+const linkLoads = new WeakMap<HTMLLinkElement, { done: Promise<void>; settle: () => void }>();
+
+function addStylesheet(href: string) {
+  const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
+  link.setAttribute(STYLESHEET_ATTRIBUTE, '');
+  let settle = () => {};
+  const done = new Promise<void>((resolve) => {
+    settle = resolve;
+  });
+  link.addEventListener('load', settle, { once: true });
+  link.addEventListener('error', settle, { once: true });
+  linkLoads.set(link, { done, settle });
+  document.head.append(link);
+  return link;
+}
+
+/**
  * Loads the selected library's stylesheets and removes the ones this addon
  * added for another library. A stylesheet the page already loads some other
  * way (for example in preview-head.html) is left alone. Resolves once every
- * stylesheet this addon added has loaded (or failed to).
+ * stylesheet this addon added has loaded, failed, or been removed.
  */
 function loadLibraryStylesheets(key: unknown): Promise<void> {
   const wanted = new Set(getLibrary(key)?.stylesheets ?? []);
   for (const link of document.querySelectorAll<HTMLLinkElement>(`link[${STYLESHEET_ATTRIBUTE}]`)) {
-    if (!wanted.has(link.getAttribute('href') ?? '')) link.remove();
+    if (wanted.has(link.getAttribute('href') ?? '')) continue;
+    link.remove();
+    linkLoads.get(link)?.settle();
   }
   const pending: Promise<void>[] = [];
   for (const href of wanted) {
-    let link = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].find((existing) => existing.getAttribute('href') === href);
-    if (!link) {
-      link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
-      link.setAttribute(STYLESHEET_ATTRIBUTE, '');
-      document.head.append(link);
-    }
-    if (link.hasAttribute(STYLESHEET_ATTRIBUTE) && !link.sheet) {
-      const loading = link;
-      pending.push(new Promise((resolve) => {
-        loading.addEventListener('load', () => resolve(), { once: true });
-        loading.addEventListener('error', () => resolve(), { once: true });
-      }));
-    }
+    const link = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].find((existing) => existing.getAttribute('href') === href) ?? addStylesheet(href);
+    const load = linkLoads.get(link);
+    if (load) pending.push(load.done);
   }
   return Promise.all(pending).then(() => undefined);
 }
-
-type GlobalsEvent = { globals: Record<string, unknown>; userGlobals?: Record<string, unknown> };
 
 /** The Code panel's source: the selected library's code for the story's args. */
 function librarySource(code: string, context: { globals: Record<string, unknown>; args: Record<string, unknown>; parameters: Record<string, unknown>; tags?: string[] }) {
@@ -133,8 +145,10 @@ const preview: ProjectAnnotations<Renderer> = {
   },
   beforeAll: () => {
     const channel = addons.getChannel();
-    const updateStylesheets = ({ globals, userGlobals }: GlobalsEvent) => {
-      void loadLibraryStylesheets((userGlobals ?? globals)[GLOBAL] ?? defaultLibrary);
+    // `globals` includes a story's own pinned globals (`globals: { library: 'web' }`);
+    // `userGlobals` is only the toolbar's choice, so it would load the wrong library.
+    const updateStylesheets = ({ globals }: GlobalsEvent) => {
+      void loadLibraryStylesheets(globals[GLOBAL] ?? defaultLibrary);
     };
     channel.on(SET_GLOBALS, updateStylesheets);
     channel.on(GLOBALS_UPDATED, updateStylesheets);
