@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { componentStories } from '@az-digital/storybook-addon-libraries';
-import type { ArizonaHeaderProps } from '@az-digital/components-html';
+import type { BrandHeaderProps } from '@az-digital/components-web';
 
 // The header in whichever library the toolbar selects: Arizona Bootstrap's
 // current release, or the Web Components library's <az-brand-header>. The controls choose the header's color and
 // whether it has header buttons. Focus comes from the keyboard.
 
 // Each displayed color's contract variant. Red is the original header, being retired.
-const colors: Record<string, NonNullable<ArizonaHeaderProps['variant']>> = { Blue: 'blue', Red: 'red' };
+const colors: Record<string, NonNullable<BrandHeaderProps['variant']>> = { Blue: 'blue', Red: 'red' };
 
 type ArizonaHeaderArgs = {
   Color: keyof typeof colors;
@@ -18,12 +18,11 @@ const meta = {
   title: 'Primary/Components/Navigation/Arizona Header',
   tags: ['!dev', 'lib:html', 'lib:web'],
   ...componentStories('brand-header', {
-    props: (args: ArizonaHeaderArgs): ArizonaHeaderProps => ({
+    props: (args: ArizonaHeaderArgs): BrandHeaderProps => ({
       variant: colors[args.Color] ?? colors.Blue,
       headerButtons: args['Header buttons'],
       // On a site the header is fixed to the top of the screen below 992px. Here it
-      // would cover the docs page, as Arizona Bootstrap's own docs point out, so
-      // it's drawn in place.
+      // would cover the docs page, so it's drawn in place.
       fixedOnMobile: false,
     }),
   }),

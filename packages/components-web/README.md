@@ -75,7 +75,7 @@ import '@az-digital/components-web';
 
 ### Arizona Header
 
-`<az-brand-header>` follows [Arizona Bootstrap 5.3's Arizona Header](https://digital.arizona.edu/arizona-bootstrap/v5/docs/5.3/components/arizona-header/): the university's white wordmark, linking to arizona.edu, on a Blue bar. Its children are its header buttons, such as Search and Menu, and the `panel` slot holds the off-canvas panel's content, such as search and navigation:
+`<az-brand-header>` draws the Arizona Header from its contract (`brand-header.contract.json`): the university's white wordmark, linking to arizona.edu, on a Blue bar. Its children are its header buttons, such as Search and Menu, and the `panel` slot holds the off-canvas panel's content, such as search and navigation:
 
 ```html
 <az-brand-header fixed-on-mobile home-href="/">
@@ -89,7 +89,7 @@ import '@az-digital/components-web';
 </az-brand-header>
 ```
 
-- `fixed-on-mobile` fixes the header to the top of the screen below 992px. Keep it, as Arizona Bootstrap's docs do, unless the site has no header buttons or anything else in its mobile header. While a fixed header is on the page, the element adds page styles that start the body below it and stop a section scrolled to 8px under it. Your own CSS for `body` and `html` overrides them.
+- `fixed-on-mobile` fixes the header to the top of the screen below 992px. Keep it unless the site has no header buttons or anything else in its mobile header. While a fixed header is on the page, the element adds a page style that stops a section scrolled to 8px under it; your own CSS for `html` overrides it. A fixed header doesn't take up room on the page, so leave 50px above your content below 992px.
 - Header buttons only show below 992px, and open the off-canvas panel: a modal dialog that slides in from the right, the full width of the screen. Its bar, in the header's color, has a Home button, linking to `home-href` (the site's homepage, `/` by default), and a Close button. Escape closes it too, and focus goes back to the header button. `panel-label` names the dialog for screen readers (`Menu` by default). `showPanel()` and `hidePanel()` open and close it from script, and the `open` attribute says whether it's open.
 - A header button's icon goes in its `icon` slot: an SVG with `fill="currentColor"` and `aria-hidden="true"`, drawn 24px square in the label's color. With `href`, a header button is a link, like the panel's Home button.
 - `color="red"` draws the original red header. It's being retired, so don't use it for new sites.

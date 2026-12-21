@@ -1,12 +1,9 @@
 import { html, LitElement, nothing, svg } from 'lit';
-import { brandHeaderButtonStyles, brandHeaderStyles, fixedOnMobilePageStyles } from './az-brand-header.styles';
+import { brandHeaderButtonStyles, brandHeaderStyles, fixedOnMobilePageStyles, fromLg } from './az-brand-header.styles';
 import type { BrandHeaderColor } from './types';
 
 /** The official white wordmark, used unaltered on both header colors. */
 const WORDMARK = 'https://cdn.digital.arizona.edu/logos/v1.0.0/ua_wordmark_line_logo_white_rgb.min.svg';
-
-/** The width the header buttons and the panel stop showing at: the lg breakpoint (992px). */
-const LARGE = '(min-width: 992px)';
 
 /** How long the panel takes to slide out, from the brand header contract. */
 const PANEL_DURATION_MS = 300;
@@ -30,7 +27,7 @@ function updatePageStyles() {
 /**
  * `<az-brand-header color="blue" fixed-on-mobile>…header buttons…<nav slot="panel">…</nav></az-brand-header>`.
  *
- * The Arizona Header, as Arizona Bootstrap 5.3 documents it: the university's
+ * The Arizona Header, from its contract: the university's
  * white wordmark, linking to arizona.edu, on a Blue bar (or Red, the original
  * header color, being retired). With `fixed-on-mobile`, it's fixed to the top of
  * the screen below 992px.
@@ -58,7 +55,7 @@ export class AzBrandHeader extends LitElement {
   /** Whether the off-canvas panel is open. */
   declare open: boolean;
 
-  #large = typeof matchMedia === 'function' ? matchMedia(LARGE) : undefined;
+  #large = typeof matchMedia === 'function' ? matchMedia(fromLg) : undefined;
   #closing?: ReturnType<typeof setTimeout>;
 
   constructor() {
@@ -160,7 +157,7 @@ export class AzBrandHeader extends LitElement {
 
   render() {
     return html`<div class="header">
-      <div class="container">
+      <div class="bar">
         <a class="logo" href="https://www.arizona.edu" title="The University of Arizona homepage">
           <img alt="The University of Arizona Wordmark Line Logo White" src=${WORDMARK} fetchpriority="high">
         </a>

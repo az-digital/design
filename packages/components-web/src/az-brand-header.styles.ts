@@ -1,21 +1,19 @@
 import { az } from '@az-digital/tokens/dist/tokens.vars.js';
+import tokens from '@az-digital/tokens/tokens.json';
 import { unsafeCSS } from 'lit';
 
 // `<az-brand-header>`'s and `<az-brand-header-button>`'s shadow styles, from the
-// brand header contract (`packages/contracts/contracts/brand-header.contract.json`)
-// and the Arizona Header page. Design tokens come from @az-digital/tokens' CSS
-// variables, so the page has to load tokens.css; the header's own values are written
-// here. Layout that the contract doesn't record (the logo and buttons sitting in a
-// page-width container, with the buttons at its right edge) follows Arizona
-// Bootstrap's current release.
+// brand header contract (`packages/contracts/contracts/brand-header.contract.json`).
+// Design tokens come from @az-digital/tokens' CSS variables, so the page has to load
+// tokens.css; the header's own values are written as the contract writes them.
 
-// CSS variables can't be used in media queries. These match the breakpoint tokens.
-const sm = '576px';
-const md = '768px';
-const lg = '992px';
-const xl = '1200px';
-const xxl = '1400px';
-const belowLg = `(max-width: calc(${lg} - 0.02px))`;
+// CSS variables can't be used in media queries, so the breakpoints are read from
+// tokens.json's values.
+const { sm, lg } = Object.fromEntries(Object.entries(tokens.az.breakpoint).map(([name, token]) => [name, token.$value]));
+const belowLg = `(width < ${lg})`;
+
+/** From the lg breakpoint up, where header buttons and the panel don't show. */
+export const fromLg = `(width >= ${lg})`;
 
 // The focus ring the logo and header buttons draw inside their edges.
 const focusRing = `
@@ -44,26 +42,15 @@ export const brandHeaderStyles = unsafeCSS(`
     background-color: ${az.color.brand.red};
   }
 
-  .container {
-    box-sizing: border-box;
+  .bar {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
-    width: 100%;
     min-height: 50px;
-    margin-inline: auto;
-    padding-left: calc(${az.grid.gutter} / 2);
   }
-
-  @media (min-width: ${sm}) { .container { max-width: ${az.container.maxWidth.sm}; } }
-  @media (min-width: ${md}) { .container { max-width: ${az.container.maxWidth.md}; } }
-  @media (min-width: ${lg}) { .container { max-width: ${az.container.maxWidth.lg}; } }
-  @media (min-width: ${xl}) { .container { max-width: ${az.container.maxWidth.xl}; } }
-  @media (min-width: ${xxl}) { .container { max-width: ${az.container.maxWidth.xxl}; } }
 
   .logo {
     display: flex;
-    flex: 0 0 auto;
+    flex: 0 1 auto;
     align-items: center;
     min-width: 0;
     min-height: 50px;
@@ -80,6 +67,7 @@ export const brandHeaderStyles = unsafeCSS(`
     width: 211px;
     max-width: calc(100% - 10px);
     height: 16px;
+    /* 10px from the header's left edge. */
     margin: 0 0 0 10px;
     object-fit: contain;
   }
@@ -179,10 +167,6 @@ export const brandHeaderStyles = unsafeCSS(`
       height: 50px;
     }
 
-    .logo {
-      flex-shrink: 1;
-    }
-
     :host([fixed-on-mobile]) {
       position: fixed;
       top: 0;
@@ -195,17 +179,12 @@ export const brandHeaderStyles = unsafeCSS(`
 
 /**
  * Page styles for a header that's fixed on mobile, which a shadow root can't
- * reach: the page starts below the header, and a section scrolled to stops the
- * contract's scroll gap below it.
+ * reach: a section scrolled to stops the contract's scroll gap below the header.
  */
 export const fixedOnMobilePageStyles = `
   @media ${belowLg} {
     html {
       scroll-padding-top: calc(50px + ${az.spacing['100']});
-    }
-
-    body {
-      padding-top: 50px;
     }
   }
 `;
