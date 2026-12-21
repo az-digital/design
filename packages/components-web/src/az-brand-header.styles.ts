@@ -15,6 +15,11 @@ const belowLg = `(width < ${lg})`;
 /** From the lg breakpoint up, where header buttons and the panel don't show. */
 export const fromLg = `(width >= ${lg})`;
 
+// The header's height, the contract's root height row: its minimum height, its
+// fixed height below 992px, the space the page reserves for it while it's fixed,
+// and the header buttons' height.
+const headerHeight = '50px';
+
 // The focus ring the logo and header buttons draw inside their edges.
 const focusRing = `
     outline: ${az.focusRing.width.md} solid ${az.color.fg.white};
@@ -34,7 +39,7 @@ export const brandHeaderStyles = unsafeCSS(`
 
   .header {
     box-sizing: border-box;
-    min-height: 50px;
+    min-height: ${headerHeight};
     background-color: ${az.color.brand.blue};
   }
 
@@ -45,7 +50,7 @@ export const brandHeaderStyles = unsafeCSS(`
   .bar {
     display: flex;
     align-items: center;
-    min-height: 50px;
+    min-height: ${headerHeight};
   }
 
   .logo {
@@ -53,7 +58,7 @@ export const brandHeaderStyles = unsafeCSS(`
     flex: 0 1 auto;
     align-items: center;
     min-width: 0;
-    min-height: 50px;
+    min-height: ${headerHeight};
     margin-right: auto;
     color: ${az.color.fg.white};
   }
@@ -164,7 +169,7 @@ export const brandHeaderStyles = unsafeCSS(`
 
   @media ${belowLg} {
     .header {
-      height: 50px;
+      height: ${headerHeight};
     }
 
     :host([fixed-on-mobile]) {
@@ -185,11 +190,11 @@ export const brandHeaderStyles = unsafeCSS(`
 export const fixedOnMobilePageStyles = `
   @media ${belowLg} {
     html {
-      scroll-padding-top: calc(50px + ${az.spacing['100']});
+      scroll-padding-top: calc(${headerHeight} + ${az.spacing['100']});
     }
 
     body {
-      padding-top: 50px;
+      padding-top: ${headerHeight};
     }
   }
 `;
@@ -212,7 +217,7 @@ export const brandHeaderButtonStyles = unsafeCSS(`
     justify-content: center;
     gap: ${az.spacing['025']};
     min-width: 60px;
-    min-height: 50px;
+    min-height: ${headerHeight};
     margin: 0;
     padding: ${az.spacing['050']} 0;
     border: 0;
