@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { dirname } from "node:path";
 import type { StorybookConfig } from '@storybook/react-vite';
+import { defaultClientConditions } from 'vite';
 import { readBuildInfo } from '@az-digital/storybook-addon-build-info/node';
 
 const buildInfo = readBuildInfo(fileURLToPath(new URL('../../../', import.meta.url)));
@@ -52,6 +53,9 @@ const config: StorybookConfig = {
     ...viteConfig,
     resolve: {
       ...viteConfig.resolve,
+      // Read @az-digital/components-web's TypeScript source rather than its
+      // build, so stories and tests follow the source without rebuilding.
+      conditions: ['az-source', ...(viteConfig.resolve?.conditions ?? defaultClientConditions)],
       alias: {
         ...viteConfig.resolve?.alias,
         // stable path to packages/tokens, independent of story folder depth

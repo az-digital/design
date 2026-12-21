@@ -82,8 +82,9 @@ outputs.push(
   ['layout.styles.d.ts', '/** The built layout.css, for an element\'s shadow root. */\ndeclare const layoutStyles: string;\nexport default layoutStyles;\n'],
 );
 
-await rm(outputDir, { recursive: true, force: true });
+// dist/ also holds the JavaScript build, so only this build's own files are replaced.
 await mkdir(outputDir, { recursive: true });
+await Promise.all(outputs.map(([filename]) => rm(new URL(filename, outputDir), { force: true })));
 await Promise.all(outputs.map(([filename, contents]) => writeFile(new URL(filename, outputDir), contents)));
 
 console.log(`Built ${sourceFiles.length} CSS entry points and combined stylesheets in ${fileURLToPath(outputDir)}`);
