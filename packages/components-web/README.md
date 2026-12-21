@@ -20,10 +20,8 @@ The package isn't released yet. The Release workflow publishes it with the desig
 
 `NPM_TOKEN` is a GitHub personal access token (classic) with the `read:packages` scope. Set it wherever `npm install` runs: on your computer, in CI and in the host's build.
 
-Install both as regular dependencies, because the site uses them at runtime: the elements register and draw in the browser, and `tokens.css` holds the CSS variables they draw with. Install them at the same version, since a release publishes them together.
-
 ```bash
-npm install @az-digital/components-web@X.Y.Z @az-digital/tokens@X.Y.Z
+npm install @az-digital/components-web
 ```
 
 Then:
@@ -93,7 +91,7 @@ import '@az-digital/components-web';
 
 For a site built from [aznext-starter](https://github.com/uaz-web/aznext-starter): Next.js 16 with the App Router and React 19. The elements register in the browser, so the server sends their markup and the browser draws them once the package loads.
 
-1. Add the `.npmrc` above, and `NPM_TOKEN` to the site's build environment on Pantheon. Then install `@az-digital/components-web` and `@az-digital/tokens` as dependencies, at the same version, as above.
+1. Add the `.npmrc` above, and `NPM_TOKEN` to the site's build environment on Pantheon. Then install `@az-digital/components-web`.
 2. Register the elements from a client component, loaded only in the browser:
 
    ```tsx
