@@ -128,7 +128,7 @@ For a site built from [aznext-starter](https://github.com/uaz-web/aznext-starter
              </az-brand-header-button>
              <nav slot="panel" aria-label="Main">…</nav>
            </az-brand-header>
-           <main className="az-container">{children}</main>
+           {children}
          </body>
        </html>
      );
