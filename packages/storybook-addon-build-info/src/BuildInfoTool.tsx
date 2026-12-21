@@ -47,11 +47,12 @@ const Panel = styled.div(({ theme }) => ({
   fontSize: theme.typography.size.s2,
   '& h2, & h3': { margin: '0 0 4px', fontSize: theme.typography.size.s2, fontWeight: theme.typography.weight.bold },
   '& p': { margin: '0 0 8px', color: theme.textMutedColor },
-  '& dl': { display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '4px 12px', margin: '0 0 8px' },
+  '& dl': { display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '4px 12px', alignItems: 'baseline', margin: '0 0 8px' },
   '& dt': { color: theme.textMutedColor },
   '& dd': { margin: 0, overflowWrap: 'anywhere' },
   '& ul': { margin: '0 0 8px', paddingLeft: 16 },
-  '& a': { color: theme.color.secondary },
+  // Each link is at least 24px tall, the WCAG 2.2 minimum target size (2.5.8).
+  '& a': { color: theme.color.secondary, display: 'inline-block', minHeight: 24, lineHeight: '24px' },
 }));
 
 type SourceContext = {
