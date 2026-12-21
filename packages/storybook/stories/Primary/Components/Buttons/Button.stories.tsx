@@ -3,7 +3,8 @@ import { componentStories, LibraryCanvas } from '@az-digital/storybook-addon-lib
 import type { ButtonColor, ButtonProps, ButtonSize } from '@az-digital/components-html';
 
 // The button in whichever component library the toolbar selects. The controls
-// copy the Figma Buttons component's properties: Color, Size, Style and Label.
+// copy the Figma Buttons component's properties: Color, Size, Style and Label,
+// and Href makes it a link.
 // Hover and focus come from the pointer and keyboard.
 // Each Figma color, the background it's for, and the contract color for each style.
 const colors: Record<string, { surface: string; Solid: ButtonColor; Outline: ButtonColor }> = {
@@ -21,7 +22,6 @@ type ButtonArgs = {
   Size: keyof typeof sizes;
   Style: 'Solid' | 'Outline';
   Label: string;
-  // Makes it a link. Not a Figma property, so it has no control.
   Href?: string;
 };
 
@@ -57,7 +57,7 @@ const meta = {
     Size: { control: 'inline-radio', options: Object.keys(sizes) },
     Style: { control: 'inline-radio', options: ['Solid', 'Outline'] },
     Label: { control: 'text' },
-    Href: { table: { disable: true } },
+    Href: { control: 'text', description: 'The page the button goes to, which makes it a link. Leave it empty for a button.', type: { name: 'string' } },
   },
 } satisfies Meta<ButtonArgs>;
 
@@ -67,9 +67,6 @@ type Story = StoryObj<typeof meta>;
 
 // Shown on the Button docs page, not as its own page in the sidebar.
 export const Default: Story = { tags: ['!dev'] };
-
-// A link that looks like the button, on the docs page too.
-export const Link: Story = { tags: ['!dev'], args: { Label: 'Apply now', Href: '#' } };
 
 // The accessibility checks (see Primary/Components/Accessibility testing). Each
 // draws every color, style and size on the surface it's for, once with each
