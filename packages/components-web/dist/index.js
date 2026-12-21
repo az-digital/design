@@ -1072,6 +1072,8 @@ var AzBrandHeader = class extends LitElement {
   };
   #large = typeof matchMedia === "function" ? matchMedia(fromLg) : void 0;
   #closing;
+  // The field the header button that opened the panel names, if any.
+  #focusTarget;
   constructor() {
     super();
     this.fixedOnMobile = false;
@@ -1099,6 +1101,7 @@ var AzBrandHeader = class extends LitElement {
   /** Closes the off-canvas panel. */
   hidePanel() {
     this.open = false;
+    this.#focusTarget = void 0;
   }
   updated(changed) {
     if (changed.has("fixedOnMobile")) this.#updateFixed();
@@ -1123,6 +1126,7 @@ var AzBrandHeader = class extends LitElement {
     clearTimeout(this.#closing);
     if (this.open) {
       if (!dialog.open) dialog.showModal();
+      this.#focusField();
       document.documentElement.style.overflow = "hidden";
       dialog.getBoundingClientRect();
       dialog.classList.add("shown");
@@ -1135,13 +1139,23 @@ var AzBrandHeader = class extends LitElement {
       }, reduced ? 0 : PANEL_DURATION_MS);
     }
   }
+  // Opening focuses the Home button; a header button's focus-target names a
+  // field in the panel, such as a search field, to focus instead.
+  #focusField() {
+    const id = this.#focusTarget;
+    const field = id ? this.querySelector(`[slot="panel"] #${CSS.escape(id)}, #${CSS.escape(id)}[slot="panel"]`) : null;
+    field?.focus();
+  }
   #unlockScroll() {
     document.documentElement.style.removeProperty("overflow");
   }
   // A header button opens the panel.
   #onClick = (event) => {
     const button = event.composedPath().find((target) => target instanceof AzBrandHeaderButton);
-    if (button && this.#headerButtons.includes(button)) this.showPanel();
+    if (button && this.#headerButtons.includes(button)) {
+      this.#focusTarget = button.focusTarget;
+      this.showPanel();
+    }
   };
   // The panel only shows below 992px.
   #onResize = () => {
@@ -1182,6 +1196,7 @@ var AzBrandHeaderButton = class extends LitElement {
   static properties = {
     label: {},
     href: {},
+    focusTarget: { attribute: "focus-target" },
     expanded: { attribute: false }
   };
   render() {

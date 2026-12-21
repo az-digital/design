@@ -14,6 +14,7 @@ declare module 'react' {
             'az-brand-header-button': ElementProps<{
                 label: string;
                 href?: string;
+                'focus-target'?: string;
             }>;
             'az-button': ElementProps<{
                 color?: ButtonColor;

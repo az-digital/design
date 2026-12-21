@@ -17,7 +17,7 @@ declare module 'react' {
         'panel-label'?: string;
         open?: boolean;
       }>;
-      'az-brand-header-button': ElementProps<{ label: string; href?: string }>;
+      'az-brand-header-button': ElementProps<{ label: string; href?: string; 'focus-target'?: string }>;
       'az-button': ElementProps<{ color?: ButtonColor; size?: ButtonSize }>;
     }
   }

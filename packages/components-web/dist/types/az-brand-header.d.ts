@@ -58,7 +58,9 @@ export declare class AzBrandHeader extends LitElement {
  * A header button, such as Search or Menu: its icon above its label. Put the
  * icon in the `icon` slot, as an SVG with `fill="currentColor"` and
  * `aria-hidden="true"`. In an `<az-brand-header>`, it opens the header's
- * off-canvas panel. With `href`, it's a link instead, like the panel's Home button.
+ * off-canvas panel, and `focus-target` names the id of a field in the panel to
+ * focus, such as a search field. With `href`, it's a link instead, like the
+ * panel's Home button.
  */
 export declare class AzBrandHeaderButton extends LitElement {
     static styles: import("lit").CSSResult;
@@ -73,12 +75,17 @@ export declare class AzBrandHeaderButton extends LitElement {
     static properties: {
         label: {};
         href: {};
+        focusTarget: {
+            attribute: string;
+        };
         expanded: {
             attribute: boolean;
         };
     };
     label?: string;
     href?: string;
+    /** The id of a field in the panel to focus when this button opens it, such as a search field. */
+    focusTarget?: string;
     /** Whether the panel this button opens is open. Set by its header. */
     expanded?: boolean;
     render(): import("lit-html").TemplateResult<1>;
