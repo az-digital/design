@@ -15,19 +15,31 @@ const STYLESHEET_ATTRIBUTE = 'data-az-library-stylesheet';
 /**
  * Loads the selected library's stylesheets and removes the ones this addon
  * added for another library. A stylesheet the page already loads some other
- * way (for example in preview-head.html) is left alone.
+ * way (for example in preview-head.html) is left alone. Resolves once every
+ * stylesheet this addon added has loaded (or failed to).
  */
-function loadLibraryStylesheets(key: unknown) {
+function loadLibraryStylesheets(key: unknown): Promise<void> {
   const wanted = new Set(getLibrary(key)?.stylesheets ?? []);
   for (const link of document.querySelectorAll<HTMLLinkElement>(`link[${STYLESHEET_ATTRIBUTE}]`)) {
     if (!wanted.has(link.getAttribute('href') ?? '')) link.remove();
   }
+  const pending: Promise<void>[] = [];
   for (const href of wanted) {
-    if ([...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].some((link) => link.getAttribute('href') === href)) continue;
-    const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
-    link.setAttribute(STYLESHEET_ATTRIBUTE, '');
-    document.head.append(link);
+    let link = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].find((existing) => existing.getAttribute('href') === href);
+    if (!link) {
+      link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
+      link.setAttribute(STYLESHEET_ATTRIBUTE, '');
+      document.head.append(link);
+    }
+    if (link.hasAttribute(STYLESHEET_ATTRIBUTE) && !link.sheet) {
+      const loading = link;
+      pending.push(new Promise((resolve) => {
+        loading.addEventListener('load', () => resolve(), { once: true });
+        loading.addEventListener('error', () => resolve(), { once: true });
+      }));
+    }
   }
+  return Promise.all(pending).then(() => undefined);
 }
 
 type GlobalsEvent = { globals: Record<string, unknown>; userGlobals?: Record<string, unknown> };
@@ -122,7 +134,7 @@ const preview: ProjectAnnotations<Renderer> = {
   beforeAll: () => {
     const channel = addons.getChannel();
     const updateStylesheets = ({ globals, userGlobals }: GlobalsEvent) => {
-      loadLibraryStylesheets((userGlobals ?? globals)[GLOBAL] ?? defaultLibrary);
+      void loadLibraryStylesheets((userGlobals ?? globals)[GLOBAL] ?? defaultLibrary);
     };
     channel.on(SET_GLOBALS, updateStylesheets);
     channel.on(GLOBALS_UPDATED, updateStylesheets);
@@ -130,6 +142,12 @@ const preview: ProjectAnnotations<Renderer> = {
       channel.off(SET_GLOBALS, updateStylesheets);
       channel.off(GLOBALS_UPDATED, updateStylesheets);
     };
+  },
+  // Globals events above come from Storybook's UI, which a test run doesn't
+  // have, so each story also loads its own library's stylesheets and waits for
+  // them before it renders. Otherwise it would render and be checked unstyled.
+  beforeEach: async ({ globals }) => {
+    await loadLibraryStylesheets(globals[GLOBAL] ?? defaultLibrary);
   },
   afterEach,
   parameters: {
