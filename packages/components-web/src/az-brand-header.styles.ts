@@ -9,7 +9,7 @@ import { unsafeCSS } from 'lit';
 
 // CSS variables can't be used in media queries, so the breakpoints are read from
 // tokens.json's values.
-const { sm, lg } = Object.fromEntries(Object.entries(tokens.az.breakpoint).map(([name, token]) => [name, token.$value]));
+const { sm, md, lg, xl, xxl } = Object.fromEntries(Object.entries(tokens.az.breakpoint).map(([name, token]) => [name, token.$value]));
 const belowLg = `(width < ${lg})`;
 
 /** From the lg breakpoint up, where header buttons and the panel don't show. */
@@ -47,11 +47,24 @@ export const brandHeaderStyles = unsafeCSS(`
     background-color: ${az.color.brand.red};
   }
 
-  .bar {
+  /* The contents, in the page's content width: half the grid gutter before them,
+     and the header buttons at the right edge. */
+  .content {
+    box-sizing: border-box;
     display: flex;
     align-items: center;
+    width: 100%;
     min-height: ${headerHeight};
+    margin-inline: auto;
+    padding-left: calc(${az.grid.gutter} / 2);
+    padding-right: 0;
   }
+
+  @media (min-width: ${sm}) { .content { max-width: ${az.container.maxWidth.sm}; } }
+  @media (min-width: ${md}) { .content { max-width: ${az.container.maxWidth.md}; } }
+  @media (min-width: ${lg}) { .content { max-width: ${az.container.maxWidth.lg}; } }
+  @media (min-width: ${xl}) { .content { max-width: ${az.container.maxWidth.xl}; } }
+  @media (min-width: ${xxl}) { .content { max-width: ${az.container.maxWidth.xxl}; } }
 
   .logo {
     display: flex;
@@ -72,7 +85,7 @@ export const brandHeaderStyles = unsafeCSS(`
     width: 211px;
     max-width: calc(100% - 10px);
     height: 16px;
-    /* 10px from the header's left edge. */
+    /* 10px inside the contents' left padding. */
     margin: 0 0 0 10px;
     object-fit: contain;
   }

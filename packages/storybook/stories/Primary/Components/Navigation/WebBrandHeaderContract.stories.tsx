@@ -34,6 +34,7 @@ async function headerParts(canvasElement: HTMLElement) {
     header,
     buttonElement,
     root: shadow?.querySelector<HTMLElement>('.header'),
+    content: shadow?.querySelector<HTMLElement>('.content'),
     logo: shadow?.querySelector<HTMLElement>('.logo'),
     image: shadow?.querySelector<HTMLElement>('.logo img'),
     button: buttonElement?.shadowRoot?.querySelector<HTMLElement>('button'),
@@ -51,7 +52,7 @@ async function headerParts(canvasElement: HTMLElement) {
 const below992 = (): boolean => matchMedia('(max-width: 991.98px)').matches;
 
 const checkHeader: Story['play'] = async ({ canvasElement }) => {
-    const { root, logo, image, button, icon, label, sheet, sheetHeader, backdrop } = await headerParts(canvasElement);
+    const { root, content, logo, image, button, icon, label, sheet, sheetHeader, backdrop } = await headerParts(canvasElement);
 
     // The header is only fixed below 992px, where a section scrolled to stops this
     // far below it. It's read once, in the first check.
@@ -60,7 +61,7 @@ const checkHeader: Story['play'] = async ({ canvasElement }) => {
     const panel = { offcanvas: sheet, 'offcanvas.header': sheetHeader, 'offcanvas.backdrop': backdrop };
 
     const mismatches = [
-      ...checkContract({ parts: { root, logo: image, ...panel }, focus: logo, read: { 'root fixed-on-mobile.scroll-gap': scrollGap } }, 'brand-header'),
+      ...checkContract({ parts: { root, content, logo: image, ...panel }, focus: logo, read: { 'root fixed-on-mobile.scroll-gap': scrollGap } }, 'brand-header'),
       // Header buttons only show below 992px.
       ...(below992()
         ? checkContract(

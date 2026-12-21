@@ -157,7 +157,7 @@ export class AzBrandHeader extends LitElement {
 
   render() {
     return html`<div class="header">
-      <div class="bar">
+      <div class="content">
         <a class="logo" href="https://www.arizona.edu" title="The University of Arizona homepage">
           <img alt="The University of Arizona Wordmark Line Logo White" src=${WORDMARK} fetchpriority="high">
         </a>

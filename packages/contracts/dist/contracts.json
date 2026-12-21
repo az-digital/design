@@ -32,6 +32,75 @@
   {
     "contract": "brand-header",
     "variant": null,
+    "part": "content",
+    "kind": "default",
+    "condition": null,
+    "property": "padding.left",
+    "token": null,
+    "type": "dimension",
+    "value": "12px",
+    "description": "Space before the contents: half the grid gutter (az.grid.gutter), as the page's content area has."
+  },
+  {
+    "contract": "brand-header",
+    "variant": null,
+    "part": "content",
+    "kind": "default",
+    "condition": null,
+    "property": "padding.right",
+    "token": null,
+    "type": "dimension",
+    "value": "0px",
+    "description": "No space after the contents: the header buttons sit at the right edge."
+  },
+  {
+    "contract": "brand-header",
+    "variant": null,
+    "part": "content",
+    "kind": "breakpoint",
+    "condition": "sm",
+    "property": "max-width",
+    "token": "az.container.max-width.sm"
+  },
+  {
+    "contract": "brand-header",
+    "variant": null,
+    "part": "content",
+    "kind": "breakpoint",
+    "condition": "md",
+    "property": "max-width",
+    "token": "az.container.max-width.md"
+  },
+  {
+    "contract": "brand-header",
+    "variant": null,
+    "part": "content",
+    "kind": "breakpoint",
+    "condition": "lg",
+    "property": "max-width",
+    "token": "az.container.max-width.lg"
+  },
+  {
+    "contract": "brand-header",
+    "variant": null,
+    "part": "content",
+    "kind": "breakpoint",
+    "condition": "xl",
+    "property": "max-width",
+    "token": "az.container.max-width.xl"
+  },
+  {
+    "contract": "brand-header",
+    "variant": null,
+    "part": "content",
+    "kind": "breakpoint",
+    "condition": "xxl",
+    "property": "max-width",
+    "token": "az.container.max-width.xxl"
+  },
+  {
+    "contract": "brand-header",
+    "variant": null,
     "part": "logo",
     "kind": "default",
     "condition": null,
@@ -72,7 +141,7 @@
     "token": null,
     "type": "dimension",
     "value": "10px",
-    "description": "Space before the wordmark, at the header's left edge."
+    "description": "Space before the wordmark, inside the contents' left padding."
   },
   {
     "contract": "brand-header",

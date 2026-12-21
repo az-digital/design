@@ -35,6 +35,8 @@ const CSS: Record<string, string> = {
   'padding.y': 'padding-top',
   'padding.x': 'padding-left',
   'padding.bottom': 'padding-bottom',
+  'padding.left': 'padding-left',
+  'padding.right': 'padding-right',
   // Read by gapOf: the space between items, along whichever axis they're laid out on.
   gap: 'row-gap',
   // A gradient's color is its last color stop, read by lastColor.
@@ -43,6 +45,7 @@ const CSS: Record<string, string> = {
   height: 'height',
   width: 'width',
   'min-width': 'min-width',
+  'max-width': 'max-width',
   'min-height': 'min-height',
   'transition.duration': 'transition-duration',
   'transition.easing': 'transition-timing-function',

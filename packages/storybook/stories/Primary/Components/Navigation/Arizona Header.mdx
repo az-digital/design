@@ -47,9 +47,14 @@ tokens of its own.
   isn't a separate set of design tokens: its contract points the fill at Red, and keeps every
   other color White. The red header is only needed until it's retired.
 - **Size:** the header is at least 50px tall, and exactly 50px below 992px. The wordmark
-  fits a 211 × 16px box below 576px and a 266.41 × 19.8px box from 576px up, 10px from
-  the header's left edge. It keeps its own proportions inside that box, so it's 211px
-  and 266.41px wide and a little shorter than the box.
+  fits a 211 × 16px box below 576px and a 266.41 × 19.8px box from 576px up. It keeps its
+  own proportions inside that box, so it's 211px and 266.41px wide and a little shorter
+  than the box.
+- **Width:** the header's fill spans the screen, and its contents line up with the page's
+  content area: as wide as <Token data={getTokenData('az.container.max-width.sm')} /> and
+  the other container widths at each breakpoint, with half the grid gutter
+  (<Token data={getTokenData('az.grid.gutter')} />), 12px, before them. The wordmark sits
+  10px inside that, and the header buttons at the right edge, with no space after them.
 - **Keyboard focus:** the logo and header buttons draw a ring inside their edges, with
   2px corners, in <Token data={getTokenData('az.color.fg.white')} />. Its width is the
   shared focus ring width, <Token data={getTokenData('az.focus-ring.width.md')} /> (2px).
