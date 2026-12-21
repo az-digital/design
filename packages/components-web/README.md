@@ -152,21 +152,15 @@ Write attributes as the element names them, such as `home-href`, not camel case.
 
 A page with no build step can load the CDN bundle, `dist/cdn/components-web.js`: the elements and Lit in one minified ES module, which registers the elements when it loads. Load `tokens.css` before it.
 
-**Not set up yet.** No CDN serves the package. Releases go to GitHub Packages, and CDNs that serve npm packages, such as jsDelivr's and unpkg's npm mirrors, only read npmjs.com. Two ways to serve it:
+jsDelivr serves these files from the repository's release tags:
 
-- **jsDelivr from GitHub, no setup.** `az-digital/design` is public and `dist/` is committed, so jsDelivr can serve the files straight from a release tag. It's a third-party CDN, outside the university's control, so it suits trying the elements out more than a production site:
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/az-digital/design@vX.Y.Z/packages/tokens/dist/tokens.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/az-digital/design@vX.Y.Z/packages/components-web/dist/layout.css">
+<script type="module" src="https://cdn.jsdelivr.net/gh/az-digital/design@vX.Y.Z/packages/components-web/dist/cdn/components-web.js"></script>
+```
 
-  ```html
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/az-digital/design@vX.Y.Z/packages/tokens/dist/tokens.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/az-digital/design@vX.Y.Z/packages/components-web/dist/layout.css">
-  <script type="module" src="https://cdn.jsdelivr.net/gh/az-digital/design@vX.Y.Z/packages/components-web/dist/cdn/components-web.js"></script>
-  ```
-
-  Replace `vX.Y.Z` with a release tag made after this package was first published.
-
-- **The university's CDN.** `cdn.digital.arizona.edu` already serves the wordmark that `<az-brand-header>` shows. Publishing the bundle there, at a versioned path such as `cdn.digital.arizona.edu/design/vX.Y.Z/components-web.js`, needs a step in the Release workflow, or in the `digital.arizona.edu` deploy it triggers, that uploads `dist/` for each release.
-
-Pin a version either way: a release can change an element.
+Replace `vX.Y.Z` with a release tag that includes this package's build. Pin a version: a release can change an element.
 
 ### Arizona Header
 
