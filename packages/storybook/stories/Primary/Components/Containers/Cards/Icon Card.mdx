@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 import { Token, getTokenData } from '@az-digital/storybook-addon-tokens';
+import { ForLibrary } from '@az-digital/storybook-addon-libraries';
 import { ContractAnatomy } from '../../ContractAnatomy';
 import * as IconCardStories from './Icon Card.stories';
 
@@ -14,9 +15,19 @@ card is the link.
 
 <Controls of={IconCardStories.Default} />
 
-The card above is Arizona Bootstrap v5.3.1. Hover it, or press <kbd>Tab</kbd> to
-reach its title link, for its hover colors. The icons are the outline style of each icon,
-at a light weight, to match arizona.edu.
+Hover it, or press <kbd>Tab</kbd> to reach its title link, for its hover colors. The icons
+are the outline style of each icon, at a light weight, to match arizona.edu.
+
+<ForLibrary value="web">
+  The Web Components example is the visual reference and is checked against the contract.
+  `<az-icon-card>` takes a Material Symbols Rounded name as its `icon` attribute, drawn
+  with that icon font, which the page loads; or put an SVG with `fill="currentColor"` in its
+  `icon` slot. Its title, text and page are its `heading`, `text` and `href` attributes.
+</ForLibrary>
+
+<ForLibrary value="html">
+  Arizona Bootstrap v5.3.1 is shown as released, without local patches. It differs from the contract: the text's line height is 28px instead of 27px, and the title's 30px instead of 29.3px.
+</ForLibrary>
 
 ## When to use it
 

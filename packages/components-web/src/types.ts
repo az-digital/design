@@ -30,3 +30,10 @@ export type CardProps = {
   /** The title's heading level, 2 to 6. 3 by default. */
   headingLevel?: number;
 };
+
+export type LinkCardProps = { title: string; text: string; link: string; headingLevel?: number };
+export type IconCardProps = LinkCardProps & { icon: string };
+export type ImageCardProps = LinkCardProps & { image: string; imageDescription?: string };
+export type TitleOnImageCardProps = { image: string; imageDescription?: string; title: string; link: string; headingLevel?: number };
+export type QuickLinksCardProps = { title: string; text: string; links: { label: string; link: string }[]; headingLevel?: number };
+export type CallToActionCardProps = { title: string; text: string; button: string; buttonLink: string; headingLevel?: number };

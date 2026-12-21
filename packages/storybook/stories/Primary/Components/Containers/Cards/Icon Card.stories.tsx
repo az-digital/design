@@ -13,7 +13,7 @@ type IconCardArgs = { Icon: string; Title: string; Text: string; Link: string };
 
 const meta = {
   title: 'Primary/Components/Containers/Cards/Icon Card',
-  tags: ['!dev', 'lib:html'],
+  tags: ['!dev', 'lib:html', 'lib:web'],
   ...componentStories('icon-card', {
     props: (args: IconCardArgs): IconCardProps => ({
       icon: args.Icon,
@@ -42,3 +42,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+// The Web Components card, for the accessibility checks (see Primary/Components/
+// Accessibility testing): `globals.library` pins the library, so the toolbar's
+// choice doesn't apply. It's a test, so it stays out of the sidebar and the docs.
+export const WebComponents: Story = { tags: ['!dev', '!autodocs'], globals: { library: 'web' } };

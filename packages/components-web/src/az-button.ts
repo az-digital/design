@@ -31,8 +31,8 @@ export class AzButton extends LitElement {
   declare href?: string;
 
   render() {
-    if (this.href) return html`<a class="button" href=${this.href}><slot></slot></a>`;
-    return html`<button class="button" type="button"><slot></slot></button>`;
+    if (this.href) return html`<a class="button" part="button" href=${this.href}><slot></slot></a>`;
+    return html`<button class="button" part="button" type="button"><slot></slot></button>`;
   }
 }
 

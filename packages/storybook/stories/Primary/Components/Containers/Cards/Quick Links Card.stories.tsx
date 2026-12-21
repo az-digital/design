@@ -15,7 +15,7 @@ type QuickLinksCardArgs = { Title: string; Text: string; Links: QuickLink[] };
 
 const meta = {
   title: 'Primary/Components/Containers/Cards/Quick Links Card',
-  tags: ['!dev', 'lib:html'],
+  tags: ['!dev', 'lib:html', 'lib:web'],
   ...componentStories('quick-links-card', {
     props: (args: QuickLinksCardArgs): QuickLinksCardProps => ({
       title: args.Title,
@@ -50,3 +50,8 @@ type Story = StoryObj<typeof meta>;
 
 // Shown on the Quick Links Card docs page, not as its own page in the sidebar.
 export const Default: Story = {};
+
+// The Web Components card, for the accessibility checks (see Primary/Components/
+// Accessibility testing): `globals.library` pins the library, so the toolbar's
+// choice doesn't apply. It's a test, so it stays out of the sidebar and the docs.
+export const WebComponents: Story = { tags: ['!dev', '!autodocs'], globals: { library: 'web' } };

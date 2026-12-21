@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 import { Token, getTokenData } from '@az-digital/storybook-addon-tokens';
+import { ForLibrary } from '@az-digital/storybook-addon-libraries';
 import { ContractAnatomy } from '../../ContractAnatomy';
 import * as QuickLinksCardStories from './Quick Links Card.stories';
 
@@ -14,9 +15,23 @@ its own.
 
 <Controls of={QuickLinksCardStories.Default} />
 
-The card above is Arizona Bootstrap v5.3.1. Edit Links to change the list: each link is a label and the page it goes to.
+Edit Links to change the list: each link is a label and the page it goes to.
 
-Arizona Bootstrap gives a Cloud card its title and text colors only when the whole card is a link, so this card sets them with `.text-azurite` on its title and `.text-tinta` on its text, and `.text-azurite`, `.fw-semibold` and `.tk-proxima-nova-condensed` on its links. The released stylesheet has no utility for the 12px gap specified here, so the example does not include that extra space between links.
+<ForLibrary value="web">
+  The Web Components example is the visual reference and is checked against the contract.
+  `<az-quick-links-card>` takes its title and text as its `heading` and `text` attributes,
+  and its links as a JSON list in `links`, each a `label` and an `href`:
+  `links='[{"label":"Advising","href":"/advising"}]'`.
+</ForLibrary>
+
+<ForLibrary value="html">
+  Arizona Bootstrap v5.3.1 is shown as released, without local patches. It gives a Cloud
+  card its title and text colors only when the whole card is a link, so this card sets them
+  with `.text-azurite` on its title and `.text-tinta` on its text, and `.text-azurite`,
+  `.fw-semibold` and `.tk-proxima-nova-condensed` on its links. The released stylesheet has
+  no utility for the 12px gap specified here, so the example does not include that extra
+  space between links. It differs from the contract too: the text's and links' line height is 28px instead of 27px, and the title's 30px instead of 29.3px.
+</ForLibrary>
 
 ## When to use it
 
