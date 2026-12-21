@@ -2,16 +2,17 @@
   "$schema": "../contract.schema.json",
   "id": "brand-header",
   "name": "Arizona Header",
-  "description": "The university's header bar: the wordmark logo on Blue, with header buttons (such as Search and Menu) that open an off-canvas panel on small screens. Its colors are brand colors: a Blue fill, and a White logo, labels, icons and focus ring. The original red header points the fill at Red.",
+  "description": "The university's header bar: the wordmark logo on Blue, fixed to the top of the screen below 992px, with header buttons (such as Search and Menu) below 992px that open an off-canvas panel. Its colors are brand colors: a Blue fill, and a White logo, labels, icons and focus ring. The original red header points the fill at Red.",
   "sources": [
     "Arizona Bootstrap 5.2: .arizona-header, .arizona-line-logo and .btn-arizona-header",
+    "Arizona Bootstrap 5.3 docs, Arizona Header (digital.arizona.edu/arizona-bootstrap/v5/docs/5.3/components/arizona-header/): fixed to the top on mobile by default, header buttons below 992px, and the off-canvas panel with its Home and Close bar. Its example draws that bar Red; the bar takes the header's own color instead",
     "az-digital/arizona-bootstrap#2299: the blue header is the default",
     "Motion: Bootstrap's default transitions, not yet reviewed by design",
     "University Marketing & Communications logo guidelines (marcom.arizona.edu/brand-guidelines/logos): the wordmark is used unaltered"
   ],
   "anatomy": {
     "root": {
-      "description": "The header bar.",
+      "description": "The header bar. Below 992px it's fixed to the top of the screen, unless a site has no header buttons or other content in its mobile header.",
       "tokens": {
         "fill": "{az.color.brand.blue}",
         "height": {
@@ -90,7 +91,7 @@
           }
         },
         "button": {
-          "description": "A header button, such as Search or Menu: an icon above a label.",
+          "description": "A header button, such as Search or Menu: an icon above a label. Header buttons only show below 992px.",
           "tokens": {
             "min-width": {
               "$type": "dimension",
@@ -180,8 +181,9 @@
           }
         },
         "offcanvas": {
-          "description": "The panel the header buttons open on small screens.",
+          "description": "The panel the header buttons open below 992px. It slides in from the right edge, the full width of the screen, and scrolls if its content is taller than the screen.",
           "tokens": {
+            "fill": "{az.color.brand.white}",
             "transition.duration": {
               "$type": "duration",
               "$value": {
@@ -202,6 +204,13 @@
             }
           },
           "parts": {
+            "header": {
+              "description": "The bar at the top of the panel, which stays in view as the panel scrolls: a Home header button that links to the site's homepage, and a Close header button. It's the header's own color: Blue, or Red on the original red header.",
+              "tokens": {
+                "fill": "{az.color.brand.blue}",
+                "margin-bottom": "{az.spacing.100}"
+              }
+            },
             "backdrop": {
               "description": "The backdrop behind the open panel.",
               "tokens": {

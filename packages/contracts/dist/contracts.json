@@ -284,6 +284,15 @@
     "part": "offcanvas",
     "kind": "default",
     "condition": null,
+    "property": "fill",
+    "token": "az.color.brand.white"
+  },
+  {
+    "contract": "brand-header",
+    "variant": null,
+    "part": "offcanvas",
+    "kind": "default",
+    "condition": null,
     "property": "transition.duration",
     "token": null,
     "type": "duration",
@@ -301,6 +310,24 @@
     "type": "cubicBezier",
     "value": "cubic-bezier(0.42, 0, 0.58, 1)",
     "description": "Easing for the off-canvas panel's slide. Not yet reviewed by design. Turned off when someone asks for reduced motion."
+  },
+  {
+    "contract": "brand-header",
+    "variant": null,
+    "part": "offcanvas.header",
+    "kind": "default",
+    "condition": null,
+    "property": "fill",
+    "token": "az.color.brand.blue"
+  },
+  {
+    "contract": "brand-header",
+    "variant": null,
+    "part": "offcanvas.header",
+    "kind": "default",
+    "condition": null,
+    "property": "margin-bottom",
+    "token": "az.spacing.100"
   },
   {
     "contract": "brand-header",

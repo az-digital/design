@@ -1,0 +1,230 @@
+import { html, LitElement, nothing, svg } from 'lit';
+import { brandHeaderButtonStyles, brandHeaderStyles, fixedOnMobilePageStyles } from './az-brand-header.styles';
+import type { BrandHeaderColor } from './types';
+
+/** The official white wordmark, used unaltered on both header colors. */
+const WORDMARK = 'https://cdn.digital.arizona.edu/logos/v1.0.0/ua_wordmark_line_logo_white_rgb.min.svg';
+
+/** The width the header buttons and the panel stop showing at: the lg breakpoint (992px). */
+const LARGE = '(min-width: 992px)';
+
+/** How long the panel takes to slide out, from the brand header contract. */
+const PANEL_DURATION_MS = 300;
+
+// Material Icons' Home and Close, as SVGs that take the label's color.
+const homeIcon = svg`<path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>`;
+const closeIcon = svg`<path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>`;
+const icon = (path: unknown) => html`<svg slot="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${path}</svg>`;
+
+// One page stylesheet, shared by every fixed header on the page while any is connected.
+let pageSheet: CSSStyleSheet | undefined;
+const fixedHeaders = new Set<AzBrandHeader>();
+
+function updatePageStyles() {
+  pageSheet ??= new CSSStyleSheet();
+  pageSheet.replaceSync(fixedOnMobilePageStyles);
+  const others = document.adoptedStyleSheets.filter((sheet) => sheet !== pageSheet);
+  document.adoptedStyleSheets = fixedHeaders.size ? [...others, pageSheet] : others;
+}
+
+/**
+ * `<az-brand-header color="blue" fixed-on-mobile>…header buttons…<nav slot="panel">…</nav></az-brand-header>`.
+ *
+ * The Arizona Header, as Arizona Bootstrap 5.3 documents it: the university's
+ * white wordmark, linking to arizona.edu, on a Blue bar (or Red, the original
+ * header color, being retired). With `fixed-on-mobile`, it's fixed to the top of
+ * the screen below 992px.
+ *
+ * Its children are its header buttons (`<az-brand-header-button>`), which show
+ * below 992px and open its off-canvas panel. Put the panel's content, such as
+ * search and navigation, in the `panel` slot. The panel's bar has a Home header
+ * button, linking to `home-href` (the site's homepage), and a Close button.
+ */
+export class AzBrandHeader extends LitElement {
+  static styles = brandHeaderStyles;
+
+  static properties = {
+    color: { reflect: true },
+    fixedOnMobile: { type: Boolean, reflect: true, attribute: 'fixed-on-mobile' },
+    homeHref: { attribute: 'home-href' },
+    panelLabel: { attribute: 'panel-label' },
+    open: { type: Boolean, reflect: true },
+  };
+
+  declare color?: BrandHeaderColor;
+  declare fixedOnMobile: boolean;
+  declare homeHref: string;
+  declare panelLabel: string;
+  /** Whether the off-canvas panel is open. */
+  declare open: boolean;
+
+  #large = typeof matchMedia === 'function' ? matchMedia(LARGE) : undefined;
+  #closing?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    super();
+    this.fixedOnMobile = false;
+    this.homeHref = '/';
+    this.panelLabel = 'Menu';
+    this.open = false;
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    this.addEventListener('click', this.#onClick);
+    this.#large?.addEventListener('change', this.#onResize);
+    this.#updateFixed();
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this.removeEventListener('click', this.#onClick);
+    this.#large?.removeEventListener('change', this.#onResize);
+    if (fixedHeaders.delete(this)) updatePageStyles();
+    this.#unlockScroll();
+  }
+
+  /** Opens the off-canvas panel. */
+  showPanel() {
+    this.open = true;
+  }
+
+  /** Closes the off-canvas panel. */
+  hidePanel() {
+    this.open = false;
+  }
+
+  updated(changed: Map<string, unknown>) {
+    if (changed.has('fixedOnMobile')) this.#updateFixed();
+    if (changed.has('open')) this.#updatePanel(changed.get('open') === undefined);
+  }
+
+  #updateFixed() {
+    const had = fixedHeaders.has(this);
+    if (this.fixedOnMobile && this.isConnected) fixedHeaders.add(this);
+    else fixedHeaders.delete(this);
+    if (had !== fixedHeaders.has(this)) updatePageStyles();
+  }
+
+  get #dialog() {
+    return this.renderRoot.querySelector<HTMLDialogElement>('dialog');
+  }
+
+  get #headerButtons() {
+    return [...this.children].filter((child): child is AzBrandHeaderButton => child instanceof AzBrandHeaderButton);
+  }
+
+  #updatePanel(first: boolean) {
+    const dialog = this.#dialog;
+    for (const button of this.#headerButtons) button.expanded = this.open;
+    if (!dialog || first) return;
+    clearTimeout(this.#closing);
+    if (this.open) {
+      if (!dialog.open) dialog.showModal();
+      document.documentElement.style.overflow = 'hidden';
+      // Start the slide on the next frame, after the panel is drawn off screen.
+      requestAnimationFrame(() => dialog.classList.toggle('shown', this.open));
+    } else {
+      dialog.classList.remove('shown');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.#closing = setTimeout(() => {
+        dialog.close();
+        this.#unlockScroll();
+      }, reduced ? 0 : PANEL_DURATION_MS);
+    }
+  }
+
+  #unlockScroll() {
+    document.documentElement.style.removeProperty('overflow');
+  }
+
+  // A header button opens the panel.
+  #onClick = (event: Event) => {
+    const button = event.composedPath().find((target) => target instanceof AzBrandHeaderButton);
+    if (button && this.#headerButtons.includes(button)) this.showPanel();
+  };
+
+  // The panel only shows below 992px.
+  #onResize = () => {
+    if (this.#large?.matches) this.hidePanel();
+  };
+
+  #onCancel = (event: Event) => {
+    event.preventDefault();
+    this.hidePanel();
+  };
+
+  #onSlotChange = () => {
+    for (const button of this.#headerButtons) button.expanded = this.open;
+  };
+
+  render() {
+    return html`<div class="header">
+      <div class="container">
+        <a class="logo" href="https://www.arizona.edu" title="The University of Arizona homepage">
+          <img alt="The University of Arizona Wordmark Line Logo White" src=${WORDMARK} fetchpriority="high">
+        </a>
+        <div class="buttons"><slot @slotchange=${this.#onSlotChange}></slot></div>
+      </div>
+      <dialog class="panel" aria-label=${this.panelLabel} @cancel=${this.#onCancel}>
+        <div class="backdrop" @click=${() => this.hidePanel()}></div>
+        <div class="sheet">
+          <div class="sheet-header">
+            <az-brand-header-button href=${this.homeHref} label="Home">${icon(homeIcon)}</az-brand-header-button>
+            <az-brand-header-button label="Close" @click=${() => this.hidePanel()}>${icon(closeIcon)}</az-brand-header-button>
+          </div>
+          <slot name="panel"></slot>
+        </div>
+      </dialog>
+    </div>`;
+  }
+}
+
+/**
+ * `<az-brand-header-button label="Search"><svg slot="icon" …></svg></az-brand-header-button>`.
+ *
+ * A header button, such as Search or Menu: its icon above its label. Put the
+ * icon in the `icon` slot, as an SVG with `fill="currentColor"` and
+ * `aria-hidden="true"`. In an `<az-brand-header>`, it opens the header's
+ * off-canvas panel. With `href`, it's a link instead, like the panel's Home button.
+ */
+export class AzBrandHeaderButton extends LitElement {
+  static styles = brandHeaderButtonStyles;
+
+  // Focusing the element focuses its button.
+  static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
+
+  static properties = {
+    label: {},
+    href: {},
+    expanded: { attribute: false },
+  };
+
+  declare label?: string;
+  declare href?: string;
+  /** Whether the panel this button opens is open. Set by its header. */
+  declare expanded?: boolean;
+
+  render() {
+    const content = html`<slot name="icon"></slot><span class="label">${this.label}</span>`;
+    if (this.href) return html`<a href=${this.href}>${content}</a>`;
+    return html`<button
+      type="button"
+      aria-haspopup=${this.expanded === undefined ? nothing : 'dialog'}
+      aria-expanded=${this.expanded === undefined ? nothing : String(this.expanded)}
+    >${content}</button>`;
+  }
+}
+
+/** Registers `<az-brand-header>` and `<az-brand-header-button>`, once. */
+export function defineAzBrandHeader() {
+  if (!customElements.get('az-brand-header-button')) customElements.define('az-brand-header-button', AzBrandHeaderButton);
+  if (!customElements.get('az-brand-header')) customElements.define('az-brand-header', AzBrandHeader);
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'az-brand-header': AzBrandHeader;
+    'az-brand-header-button': AzBrandHeaderButton;
+  }
+}

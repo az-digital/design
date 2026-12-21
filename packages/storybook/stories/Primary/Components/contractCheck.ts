@@ -39,8 +39,11 @@ const CSS: Record<string, string> = {
   gap: 'row-gap',
   // A gradient's color is its last color stop, read by lastColor.
   'gradient.color': 'color',
-  // A height that's a share of the image, read by compareShare.
+  // A height in px, or a share of the image (a number with no unit), read by compareShare.
   height: 'height',
+  width: 'width',
+  'min-width': 'min-width',
+  'min-height': 'min-height',
   'transition.duration': 'transition-duration',
   'transition.easing': 'transition-timing-function',
   color: 'color',
@@ -54,6 +57,7 @@ const CSS: Record<string, string> = {
   'ring.offset': 'outline-offset',
   'margin-top': 'margin-top',
   'margin-bottom': 'margin-bottom',
+  'margin-left': 'margin-left',
   // An icon's size is its drawn height, whether it's an icon font glyph or an SVG.
   size: 'height',
   scale: 'transform',
@@ -142,11 +146,12 @@ function normalize(cssProperty: string, value: string) {
   return value;
 }
 
-// Two computed values match if they're equal, or lengths less than 0.01px apart: a
-// 28px line height drawn as 18px × 1.5556 computes to 28.0008px.
+// Two computed values match if they're equal, or lengths within one layout unit
+// (1/64px) of each other: a 28px line height drawn as 18px × 1.5556 computes to
+// 28.0008px, and a 266.41px box is laid out as 266.390625px.
 function same(expected: string, drawn: string) {
   const length = /^-?[\d.]+px$/;
-  return expected === drawn || (length.test(expected) && length.test(drawn) && Math.abs(parseFloat(expected) - parseFloat(drawn)) < 0.01);
+  return expected === drawn || (length.test(expected) && length.test(drawn) && Math.abs(parseFloat(expected) - parseFloat(drawn)) <= 1 / 64);
 }
 
 // The space between items. On a flex or grid container, its gap along the main
@@ -198,6 +203,12 @@ export type ContractTarget = {
   parts: { root: HTMLElement } & Record<string, HTMLElement>;
   focus?: HTMLElement;
   hover?: Record<string, string> | 'focus-visible';
+  /**
+   * Values no part's CSS shows, by `<part> <property>`, each read as a length,
+   * such as the gap a fixed header leaves above a section scrolled to. A reader
+   * returns null where the value doesn't apply, and the row isn't checked there.
+   */
+  read?: Record<string, () => string | null>;
 };
 
 // A button's hover colors: the --bs-btn-hover-* variables its :hover rule draws.
@@ -212,10 +223,13 @@ const BUTTON_HOVER: Record<string, string> = {
  * each property that differs. Pass an element to check a one-part component such as
  * a button, or a ContractTarget for one with parts. The default rows are read at
  * rest, and the focus-visible rows with keyboard focus; a focus ring is read from the
- * element with focus. Hover rows are read as ContractTarget's `hover` says.
+ * element with focus, and so is every focus-visible row of a part inside it (such as
+ * a logo image in its link). Only the focus-visible rows of the part with focus, or of
+ * a part it contains or is inside, are checked. Hover rows are read as
+ * ContractTarget's `hover` says.
  */
 export function checkContract(target: HTMLElement | ContractTarget, contract: string, options: string[] = []): string[] {
-  const { parts, focus = parts.root, hover = BUTTON_HOVER } = target instanceof HTMLElement ? { parts: { root: target } } : target;
+  const { parts, focus = parts.root, hover = BUTTON_HOVER, read = {} } = target instanceof HTMLElement ? { parts: { root: target } } : target;
   const mismatches: string[] = [];
   const name = [contract, ...options].join(' › ');
 
@@ -255,12 +269,29 @@ export function checkContract(target: HTMLElement | ContractTarget, contract: st
     }
   };
 
-  const contractRowsFor = contractRows(contract, options).filter((row) => row.kind !== 'breakpoint' && parts[row.part]);
+  // A breakpoint's rows replace the default ones from its minimum width up, read
+  // from the az.breakpoint tokens, so the check reads the rows for the screen size
+  // it runs at.
+  const applies = (breakpoint: string | null) => {
+    const width = getComputedStyle(document.documentElement).getPropertyValue(`--az-breakpoint-${breakpoint}`).trim();
+    return Boolean(width) && matchMedia(`(min-width: ${width})`).matches;
+  };
+  const byKey = new Map<string, Row>();
+  for (const row of contractRows(contract, options)) {
+    if (!parts[row.part] || (row.kind === 'breakpoint' && !applies(row.condition))) continue;
+    const drawn: Row = row.kind === 'breakpoint' ? { ...row, kind: 'default', condition: null } : row;
+    const key = [drawn.part, drawn.kind, drawn.condition, drawn.property].join(' ');
+    if (row.kind === 'breakpoint' || !byKey.has(key)) byKey.set(key, drawn);
+  }
+  const contractRowsFor = [...byKey.values()];
   const isShape = (row: Row) => row.property.startsWith('aspect-ratio.');
-  for (const row of contractRowsFor.filter((r) => !CSS[r.property] && !isShape(r))) {
+  const reader = (row: Row) => read[`${row.part} ${row.property}`];
+  for (const row of contractRowsFor.filter((r) => !CSS[r.property] && !isShape(r) && !reader(r))) {
     mismatches.push(`${name} › ${row.part} › ${row.property}: no CSS property to check it with`);
   }
-  const checkable = (row: Row) => CSS[row.property] && (row.condition !== 'focus-visible' || !row.property.startsWith('ring.') || parts[row.part].contains(focus));
+  // The part with focus, or one it contains or is inside.
+  const focused = (part: string) => parts[part].contains(focus) || focus.contains(parts[part]);
+  const checkable = (row: Row) => CSS[row.property] && (row.condition !== 'focus-visible' || focused(row.part));
 
   for (const row of contractRowsFor.filter((r) => r.kind === 'default')) {
     const element = parts[row.part];
@@ -268,8 +299,13 @@ export function checkContract(target: HTMLElement | ContractTarget, contract: st
     // only where there is one: a last paragraph's bottom margin is 0.
     if (row.property === 'margin-bottom' && !element.nextElementSibling) continue;
     if (row.property === 'margin-top' && !element.previousElementSibling) continue;
-    if (row.property === 'aspect-ratio.width') compareShape(row, element);
-    else if (row.property === 'height') compareShare(row, element);
+    const readValue = reader(row);
+    if (readValue) {
+      const value = readValue();
+      if (value !== null) compare(row, () => value, ['padding-top']);
+    }
+    else if (row.property === 'aspect-ratio.width') compareShape(row, element);
+    else if (row.property === 'height' && !row.value?.endsWith('px')) compareShare(row, element);
     else if (row.property === 'gradient.color') compare(row, () => lastColor(getComputedStyle(element).backgroundImage), ['color']);
     else if (row.property === 'gap') {
       const space = gapOf(element, parts.root);
@@ -298,9 +334,10 @@ export function checkContract(target: HTMLElement | ContractTarget, contract: st
       mismatches.push(`${name}: couldn't give it keyboard focus to check its focus-visible rows`);
     } else {
       for (const row of focusRows) {
-        // A focus ring is drawn on the element with focus.
+        // A focus ring is drawn on the element with focus, and so is every focus
+        // style of a part inside it.
         const isRing = row.property.startsWith('ring.');
-        const style = getComputedStyle(isRing ? focus : parts[row.part]);
+        const style = getComputedStyle(isRing || focus.contains(parts[row.part]) ? focus : parts[row.part]);
         compare(row, (cssProperty) => (isRing ? ring(style, cssProperty) : style.getPropertyValue(cssProperty)));
       }
     }
