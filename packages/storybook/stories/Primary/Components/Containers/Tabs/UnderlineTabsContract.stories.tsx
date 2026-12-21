@@ -53,14 +53,17 @@ async function checkRow(canvasElement: HTMLElement, width: number, size: Underli
   const list = root.shadowRoot?.querySelector<HTMLElement>('.list');
   await expect(list && getComputedStyle(list).columnGap).toBe(expectedGap(width, size));
 
-  // A disabled tab: a Gray 600 label and no underline of its own.
+  // A disabled tab: a Gray 600 label, and a transparent underline as tall as the
+  // others', so it's the same height and its label lines up with theirs.
   const disabled = all.find((tab) => tab.disabled);
   await expect(disabled).toBeDefined();
   if (!disabled) return;
   await expect(getComputedStyle(disabled).color).toBe('rgb(108, 117, 125)');
-  await expect(getComputedStyle(disabled).borderBottomWidth).toBe('0px');
+  await expect(getComputedStyle(disabled).borderBottomWidth).toBe('4px');
+  await expect(getComputedStyle(disabled).borderBottomColor).toBe('rgba(0, 0, 0, 0)');
+  await expect(all.map((tab) => tab.getBoundingClientRect().height)).toEqual(all.map(() => all[0].getBoundingClientRect().height));
 
-  // Every tab, the shorter disabled one included, sits on the rule.
+  // Every tab sits on the rule.
   const ruleTop = root.getBoundingClientRect().bottom - parseFloat(getComputedStyle(root).borderBottomWidth);
   await expect(all.map((tab) => tab.getBoundingClientRect().bottom)).toEqual(all.map(() => ruleTop));
 }

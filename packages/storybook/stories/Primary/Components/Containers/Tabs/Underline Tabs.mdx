@@ -84,7 +84,8 @@ The row sits on a rule the full width of the content: <Token data={getTokenData(
 <Token data={getTokenData('az.color.brand.gray.400')} />. Each tab's own underline is drawn
 on top of that rule, heavier than it, so the current tab reads as joined to the panel
 below it. Tabs line up along the bottom of the row, so every underline sits on the rule,
-even beside a disabled tab, which has no underline and is shorter. A label at rest is <Token data={getTokenData('az.color.brand.azurite')} />, a
+and every tab is the same height: a tab at rest or disabled has the same 4px underline,
+transparent, so the labels line up. A label at rest is <Token data={getTokenData('az.color.brand.azurite')} />, a
 hovered or current tab's is <Token data={getTokenData('az.color.brand.blue')} />, and a
 disabled tab's is <Token data={getTokenData('az.color.brand.gray.600')} />. A hovered tab looks
 the same as the current one, so hovering previews exactly what choosing it does, and

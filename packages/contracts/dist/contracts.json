@@ -3231,13 +3231,13 @@
     "contract": "underline-tabs",
     "variant": null,
     "part": "tab",
-    "kind": "state",
-    "condition": "hover",
+    "kind": "default",
+    "condition": null,
     "property": "border.bottom.width",
     "token": null,
     "type": "dimension",
     "value": "4px",
-    "description": "On hover the underline matches the current tab's weight, so hovering previews what choosing the tab will look like."
+    "description": "Every tab's underline weight, heavier than the rule beneath the row so the current tab reads as selected. At rest and disabled it's transparent, so every tab is the same height and the labels line up; hovered and current, it's Blue. Not az.border.width.md (2px), which the rule uses; the border scale has no 4px step."
   },
   {
     "contract": "underline-tabs",
@@ -3289,18 +3289,6 @@
     "type": "dimension",
     "value": "2px",
     "description": "The focus ring's own corner radius. The tab itself is square, but every box-shadow or outline focus ring already in Arizona Bootstrap (.nav-link:focus-visible, the dropdown's, pagination's) softens its own corners rather than drawing a hard-edged box."
-  },
-  {
-    "contract": "underline-tabs",
-    "variant": null,
-    "part": "tab",
-    "kind": "state",
-    "condition": "disabled",
-    "property": "border.bottom.width",
-    "token": null,
-    "type": "dimension",
-    "value": "0px",
-    "description": "A disabled tab has no underline of its own: it can't become the current tab."
   },
   {
     "contract": "underline-tabs",
@@ -3373,18 +3361,6 @@
     "condition": "disabled",
     "property": "color",
     "token": "az.color.brand.gray.600"
-  },
-  {
-    "contract": "underline-tabs",
-    "variant": "state.current",
-    "part": "tab",
-    "kind": "default",
-    "condition": null,
-    "property": "border.bottom.width",
-    "token": null,
-    "type": "dimension",
-    "value": "4px",
-    "description": "The current tab's underline weight, heavier than the rule beneath the row so it reads as selected. Not az.border.width.md (2px), which the rule uses; the border scale has no 4px step."
   },
   {
     "contract": "underline-tabs",

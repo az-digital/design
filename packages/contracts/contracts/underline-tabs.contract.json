@@ -16,7 +16,8 @@
     "Figma branch tab-design-issue-170, \"Tab states (Hover, Focus)\" frame (node 6200:711), Tab / Focus: a focused tab keeps its resting Semibold Azurite label, with only the ring added. Decided 2026-12-18 for #203: keyboard focus changes nothing but the ring, and the arrow keys move focus between tabs without choosing one; Enter or Space chooses the focused tab",
     "az-digital/design#203 review, 2026-12-18: tabs align to the bottom of the row rather than its center, so the underline always sits on the rule. The Figma Tab list (node 6231:866) centers its tabs, which puts the shorter disabled tab 2px above the rule",
     "Figma branch tab-design-issue-170, checked 2026-12-21: the Tab list's gap is bound to spacing/500 (40px) at Large and spacing/250 (20px) at Small (node 6231:866, and the Desktop frame 6593:75), and to spacing/150 (12px) in the Mobile frame (6593:84). A tab's 8px and 12px padding match spacing/100 and spacing/150",
-    "Figma branch tab-design-issue-170, checked 2026-12-21: tab labels' font size is bound to font-size/h4 (28px) at Large and font-size/h6 (18px) at Small (node 6231:866). Their line heights stay the contract's (az.line-height.150 and az.line-height.125, from the #194 review), not the 125% and 133% of the H4 and H6 text styles the Figma labels use"
+    "Figma branch tab-design-issue-170, checked 2026-12-21: tab labels' font size is bound to font-size/h4 (28px) at Large and font-size/h6 (18px) at Small (node 6231:866). Their line heights stay the contract's (az.line-height.150 and az.line-height.125, from the #194 review), not the 125% and 133% of the H4 and H6 text styles the Figma labels use",
+    "az-digital/design#203 review, 2026-12-21: a disabled tab is the same height as the others, so it keeps a transparent underline rather than none"
   ],
   "anatomy": {
     "root": {
@@ -27,7 +28,7 @@
       },
       "parts": {
         "list": {
-          "description": "The row of tabs, laid out left to right above the rule, and aligned to its bottom edge, so every tab's underline sits on the rule whatever the tab's height: a disabled tab, with no underline of its own, is shorter than the others. Its gap is the large size's, az.spacing.500 (40px), from az.breakpoint.md (768px) up, so labels read as separate targets. It narrows below 768px whichever size is chosen: az.spacing.250 (20px) from az.breakpoint.sm (576px) up to 768px, and whenever the small size is chosen at 768px and up; az.spacing.150 (12px) below 576px, tight enough that the next tab is deliberately left partly visible as a scroll cue. These narrower gaps aren't part of the size variant below, since the large size uses them too below 768px.",
+          "description": "The row of tabs, laid out left to right above the rule, and aligned to its bottom edge, so every tab's underline sits on the rule. Its gap is the large size's, az.spacing.500 (40px), from az.breakpoint.md (768px) up, so labels read as separate targets. It narrows below 768px whichever size is chosen: az.spacing.250 (20px) from az.breakpoint.sm (576px) up to 768px, and whenever the small size is chosen at 768px and up; az.spacing.150 (12px) below 576px, tight enough that the next tab is deliberately left partly visible as a scroll cue. These narrower gaps aren't part of the size variant below, since the large size uses them too below 768px.",
           "tokens": {
             "gap": "{az.spacing.500}"
           }
@@ -36,18 +37,18 @@
           "description": "One tab: its label, padding and underline. At rest the label is Azurite with no underline of its own. A label stays on one line and keeps its full width; it never wraps onto a second line or gets compressed by the row's layout, matching the Figma text layers, which are sized to fit their label on one line. A tab is always as wide as its label in bold, so when its label turns bold (hovered, pressed or current) the tab doesn't widen and the tabs after it don't move. Keyboard focus adds only the ring: a focused tab keeps the look it has without focus, at rest or current, so moving focus along the row with the arrow keys doesn't make a tab look chosen. Enter or Space chooses the focused tab.",
           "tokens": {
             "padding.y": "{az.spacing.100}",
-            "padding.x": "{az.spacing.150}"
+            "padding.x": "{az.spacing.150}",
+            "border.bottom.width": {
+              "$type": "dimension",
+              "$value": {
+                "value": 4,
+                "unit": "px"
+              },
+              "$description": "Every tab's underline weight, heavier than the rule beneath the row so the current tab reads as selected. At rest and disabled it's transparent, so every tab is the same height and the labels line up; hovered and current, it's Blue. Not az.border.width.md (2px), which the rule uses; the border scale has no 4px step."
+            }
           },
           "states": {
             "hover": {
-              "border.bottom.width": {
-                "$type": "dimension",
-                "$value": {
-                  "value": 4,
-                  "unit": "px"
-                },
-                "$description": "On hover the underline matches the current tab's weight, so hovering previews what choosing the tab will look like."
-              },
               "border.bottom.color": "{az.color.brand.blue}"
             },
             "focus-visible": {
@@ -68,16 +69,6 @@
                   "unit": "px"
                 },
                 "$description": "The focus ring's own corner radius. The tab itself is square, but every box-shadow or outline focus ring already in Arizona Bootstrap (.nav-link:focus-visible, the dropdown's, pagination's) softens its own corners rather than drawing a hard-edged box."
-              }
-            },
-            "disabled": {
-              "border.bottom.width": {
-                "$type": "dimension",
-                "$value": {
-                  "value": 0,
-                  "unit": "px"
-                },
-                "$description": "A disabled tab has no underline of its own: it can't become the current tab."
               }
             }
           },
@@ -117,14 +108,6 @@
               "parts": {
                 "tab": {
                   "tokens": {
-                    "border.bottom.width": {
-                      "$type": "dimension",
-                      "$value": {
-                        "value": 4,
-                        "unit": "px"
-                      },
-                      "$description": "The current tab's underline weight, heavier than the rule beneath the row so it reads as selected. Not az.border.width.md (2px), which the rule uses; the border scale has no 4px step."
-                    },
                     "border.bottom.color": "{az.color.brand.blue}"
                   },
                   "parts": {

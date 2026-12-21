@@ -41,8 +41,7 @@ export const underlineTabsStyles = unsafeCSS(`
     display: flex;
     flex-wrap: nowrap;
     /* Tabs sit on the bottom of the row, so every tab's underline lands on the
-       rule, whatever its height: a disabled tab has no underline, so it's
-       shorter than the others. */
+       rule. */
     align-items: flex-end;
     gap: var(--gap);
     /* A row that doesn't fit scrolls instead of wrapping, so a tab cut off at
@@ -109,8 +108,9 @@ export const tabStyles = unsafeCSS(`
     border-radius: 2px;
   }
 
+  /* A disabled tab keeps its transparent underline, so it's as tall as the
+     others: it just never turns Blue. */
   :host([disabled]) {
-    border-bottom-width: 0;
     color: ${brand.gray['600']};
     cursor: default;
   }
