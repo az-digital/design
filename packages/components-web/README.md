@@ -20,7 +20,7 @@ The package isn't released yet. The Release workflow publishes it with the desig
 
 `NPM_TOKEN` is a GitHub personal access token (classic) with the `read:packages` scope. Set it wherever `npm install` runs: on your computer, in CI and in the host's build.
 
-Install both as regular dependencies (`dependencies`, not `devDependencies`), at the same version: the site's own code imports them, the elements from one and `tokens.css` from the other, and a release publishes them together.
+Install both as regular dependencies, because the site uses them at runtime: the elements register and draw in the browser, and `tokens.css` holds the CSS variables they draw with. Install them at the same version, since a release publishes them together.
 
 ```bash
 npm install @az-digital/components-web@X.Y.Z @az-digital/tokens@X.Y.Z
