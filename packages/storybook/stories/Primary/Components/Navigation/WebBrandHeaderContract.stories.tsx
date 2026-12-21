@@ -115,3 +115,32 @@ export const PanelOpensAndCloses: Story = {
     await expect(button).toHaveAttribute('aria-expanded', 'false');
   },
 };
+
+// Opening the panel focuses its Home button, or the field a header button's
+// focus-target names, and the panel still slides in from the edge.
+export const PanelFocusesItsTarget: Story = {
+  globals: { viewport: { value: 'az-sm', isRotated: false } },
+  play: async ({ canvasElement }) => {
+    const { header, dialog, sheet } = await headerParts(canvasElement);
+    const [search, menu] = [...header.querySelectorAll('az-brand-header-button')];
+    search.setAttribute('focus-target', 'site-search');
+    header.insertAdjacentHTML('beforeend', '<form slot="panel" role="search"><input id="site-search" type="search" aria-label="Search this site"></form>');
+    const field = header.querySelector('#site-search');
+    const buttonOf = (element: Element) => element.shadowRoot?.querySelector('button') as HTMLElement;
+
+    await userEvent.click(buttonOf(menu));
+    await waitFor(() => expect(dialog.open).toBe(true));
+    await expect(header.shadowRoot?.activeElement).toHaveAttribute('label', 'Home');
+    header.hidePanel();
+    await waitFor(() => expect(dialog.open).toBe(false));
+
+    await userEvent.click(buttonOf(search));
+    await waitFor(() => expect(dialog.open).toBe(true));
+    await expect(document.activeElement).toBe(field);
+    await expect(dialog.scrollLeft).toBe(0);
+    await waitFor(() => expect(getComputedStyle(sheet).transform).toBe('none'));
+    await expect(sheet.getBoundingClientRect().x).toBe(0);
+    header.hidePanel();
+    await waitFor(() => expect(dialog.open).toBe(false));
+  },
+};

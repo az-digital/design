@@ -6,6 +6,7 @@
   "sources": [
     "Arizona Bootstrap 5.2: .arizona-header, .arizona-line-logo and .btn-arizona-header",
     "Arizona Bootstrap 5.3 docs, Arizona Header (digital.arizona.edu/arizona-bootstrap/v5/docs/5.3/components/arizona-header/): fixed to the top on mobile by default, header buttons below 992px, and the off-canvas panel with its Home and Close bar. Its example draws that bar Red; the bar takes the header's own color instead",
+    "Arizona Bootstrap 5.3 docs, Arizona Header: its Search button has id=\"jsAzSearch\", a hook for a site's script to focus its search field when Search opens the panel",
     "az-digital/arizona-bootstrap#2299: the blue header is the default",
     "Motion: Bootstrap's default transitions, not yet reviewed by design",
     "University Marketing & Communications logo guidelines (marcom.arizona.edu/brand-guidelines/logos): the wordmark is used unaltered"
@@ -129,7 +130,7 @@
           }
         },
         "button": {
-          "description": "A header button, such as Search or Menu: an icon above a label. Header buttons only show below 992px.",
+          "description": "A header button, such as Search or Menu: an icon above a label. Header buttons only show below 992px. Opening the panel moves focus into it: to the field a header button names, such as Search's search field, or else to the panel's Home button.",
           "tokens": {
             "min-width": {
               "$type": "dimension",

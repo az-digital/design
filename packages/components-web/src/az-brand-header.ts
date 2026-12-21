@@ -60,6 +60,8 @@ export class AzBrandHeader extends LitElement {
 
   #large = typeof matchMedia === 'function' ? matchMedia(fromLg) : undefined;
   #closing?: ReturnType<typeof setTimeout>;
+  // The field the header button that opened the panel names, if any.
+  #focusTarget?: string;
 
   constructor() {
     super();
@@ -92,6 +94,7 @@ export class AzBrandHeader extends LitElement {
   /** Closes the off-canvas panel. */
   hidePanel() {
     this.open = false;
+    this.#focusTarget = undefined;
   }
 
   updated(changed: Map<string, unknown>) {
@@ -121,6 +124,7 @@ export class AzBrandHeader extends LitElement {
     clearTimeout(this.#closing);
     if (this.open) {
       if (!dialog.open) dialog.showModal();
+      this.#focusField();
       document.documentElement.style.overflow = 'hidden';
       // Lay the panel out off screen first, so adding .shown slides it in
       // instead of drawing it in place.
@@ -136,6 +140,14 @@ export class AzBrandHeader extends LitElement {
     }
   }
 
+  // Opening focuses the Home button; a header button's focus-target names a
+  // field in the panel, such as a search field, to focus instead.
+  #focusField() {
+    const id = this.#focusTarget;
+    const field = id ? this.querySelector<HTMLElement>(`[slot="panel"] #${CSS.escape(id)}, #${CSS.escape(id)}[slot="panel"]`) : null;
+    field?.focus();
+  }
+
   #unlockScroll() {
     document.documentElement.style.removeProperty('overflow');
   }
@@ -143,7 +155,10 @@ export class AzBrandHeader extends LitElement {
   // A header button opens the panel.
   #onClick = (event: Event) => {
     const button = event.composedPath().find((target) => target instanceof AzBrandHeaderButton);
-    if (button && this.#headerButtons.includes(button)) this.showPanel();
+    if (button && this.#headerButtons.includes(button)) {
+      this.#focusTarget = button.focusTarget;
+      this.showPanel();
+    }
   };
 
   // The panel only shows below 992px.
@@ -188,7 +203,9 @@ export class AzBrandHeader extends LitElement {
  * A header button, such as Search or Menu: its icon above its label. Put the
  * icon in the `icon` slot, as an SVG with `fill="currentColor"` and
  * `aria-hidden="true"`. In an `<az-brand-header>`, it opens the header's
- * off-canvas panel. With `href`, it's a link instead, like the panel's Home button.
+ * off-canvas panel, and `focus-target` names the id of a field in the panel to
+ * focus, such as a search field. With `href`, it's a link instead, like the
+ * panel's Home button.
  */
 export class AzBrandHeaderButton extends LitElement {
   static styles = brandHeaderButtonStyles;
@@ -199,11 +216,14 @@ export class AzBrandHeaderButton extends LitElement {
   static properties = {
     label: {},
     href: {},
+    focusTarget: { attribute: 'focus-target' },
     expanded: { attribute: false },
   };
 
   declare label?: string;
   declare href?: string;
+  /** The id of a field in the panel to focus when this button opens it, such as a search field. */
+  declare focusTarget?: string;
   /** Whether the panel this button opens is open. Set by its header. */
   declare expanded?: boolean;
 
