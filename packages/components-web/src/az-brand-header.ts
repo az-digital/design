@@ -122,8 +122,10 @@ export class AzBrandHeader extends LitElement {
     if (this.open) {
       if (!dialog.open) dialog.showModal();
       document.documentElement.style.overflow = 'hidden';
-      // Start the slide on the next frame, after the panel is drawn off screen.
-      requestAnimationFrame(() => dialog.classList.toggle('shown', this.open));
+      // Lay the panel out off screen first, so adding .shown slides it in
+      // instead of drawing it in place.
+      dialog.getBoundingClientRect();
+      dialog.classList.add('shown');
     } else {
       dialog.classList.remove('shown');
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
