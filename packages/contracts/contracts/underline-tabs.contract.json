@@ -15,7 +15,8 @@
     "Figma branch tab-design-issue-170, Underline-Tabs component set (node 6231:866) and \"Tab states (Hover, Focus)\" frame (node 6200:711), updated 2026-12-18: labels are Semibold at rest, focused and disabled, and Bold hovered and current; choosing another tab makes it the current one and returns the previous one to rest",
     "Figma branch tab-design-issue-170, \"Tab states (Hover, Focus)\" frame (node 6200:711), Tab / Focus: a focused tab keeps its resting Semibold Azurite label, with only the ring added. Decided 2026-12-18 for #203: keyboard focus changes nothing but the ring, and the arrow keys move focus between tabs without choosing one; Enter or Space chooses the focused tab",
     "az-digital/design#203 review, 2026-12-18: tabs align to the bottom of the row rather than its center, so the underline always sits on the rule. The Figma Tab list (node 6231:866) centers its tabs, which puts the shorter disabled tab 2px above the rule",
-    "Figma branch tab-design-issue-170, checked 2026-12-21: the Tab list's gap is bound to spacing/500 (40px) at Large and spacing/250 (20px) at Small (node 6231:866, and the Desktop frame 6593:75), and to spacing/150 (12px) in the Mobile frame (6593:84). A tab's 8px and 12px padding match spacing/100 and spacing/150"
+    "Figma branch tab-design-issue-170, checked 2026-12-21: the Tab list's gap is bound to spacing/500 (40px) at Large and spacing/250 (20px) at Small (node 6231:866, and the Desktop frame 6593:75), and to spacing/150 (12px) in the Mobile frame (6593:84). A tab's 8px and 12px padding match spacing/100 and spacing/150",
+    "Figma branch tab-design-issue-170, checked 2026-12-21: tab labels' font size is bound to font-size/h4 (28px) at Large and font-size/h6 (18px) at Small (node 6231:866). Their line heights stay the contract's (az.line-height.150 and az.line-height.125, from the #194 review), not the 125% and 133% of the H4 and H6 text styles the Figma labels use"
   ],
   "anatomy": {
     "root": {
@@ -82,17 +83,10 @@
           },
           "parts": {
             "label": {
-              "description": "The tab's text: Proxima Nova, larger than body text, so the tab row reads as a heading-level wayfinding element. font.size and line-height below are the large size's values, from az.breakpoint.md (768px) up; below 768px, or at any width when the small size is chosen, they're the small size's values (az.line-height.125, below).",
+              "description": "The tab's text: Proxima Nova, larger than body text, so the tab row reads as a heading-level wayfinding element. font.size and line-height below are the large size's values (az.font-size.h4, 28px, the H4 heading's size), from az.breakpoint.md (768px) up; below 768px, or at any width when the small size is chosen, they're the small size's values (az.font-size.h6, 18px, and az.line-height.125, below).",
               "tokens": {
                 "font.family": "{az.font-family.sans-serif}",
-                "font.size": {
-                  "$type": "dimension",
-                  "$value": {
-                    "value": 28,
-                    "unit": "px"
-                  },
-                  "$description": "Tab label text size at the large size, from az.breakpoint.md (768px) up, kept as the component's own value because it is a tab's size, not a heading level. Below 768px, or at any width when the small size is chosen, it's 18px (the small size's own value, below)."
-                },
+                "font.size": "{az.font-size.h4}",
                 "font.weight": "{az.font-weight.semibold}",
                 "line-height": "{az.line-height.150}",
                 "color": "{az.color.brand.azurite}"
@@ -160,14 +154,7 @@
                   "parts": {
                     "label": {
                       "tokens": {
-                        "font.size": {
-                          "$type": "dimension",
-                          "$value": {
-                            "value": 18,
-                            "unit": "px"
-                          },
-                          "$description": "Tab label text size at the small size, or at any size below az.breakpoint.md (768px)."
-                        },
+                        "font.size": "{az.font-size.h6}",
                         "line-height": "{az.line-height.125}"
                       }
                     }

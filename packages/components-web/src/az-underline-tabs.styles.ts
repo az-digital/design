@@ -28,7 +28,7 @@ export const underlineTabsStyles = unsafeCSS(`
     border-bottom: ${az.border.width.md} solid ${brand.gray['400']};
     /* The tabs inherit their type from the row, so the row's size sets it. */
     font-family: ${az.fontFamily.sansSerif};
-    font-size: 18px;
+    font-size: ${az.fontSize.h6};
     line-height: ${az.lineHeight['125']};
     --gap: ${spacing['150']};
   }
@@ -65,7 +65,7 @@ export const underlineTabsStyles = unsafeCSS(`
   @media (min-width: ${md}) {
     :host(:not([size="small"])) {
       --gap: ${spacing['500']};
-      font-size: 28px;
+      font-size: ${az.fontSize.h4};
       line-height: ${az.lineHeight['150']};
     }
   }

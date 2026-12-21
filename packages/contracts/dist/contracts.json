@@ -3318,10 +3318,7 @@
     "kind": "default",
     "condition": null,
     "property": "font.size",
-    "token": null,
-    "type": "dimension",
-    "value": "28px",
-    "description": "Tab label text size at the large size, from az.breakpoint.md (768px) up, kept as the component's own value because it is a tab's size, not a heading level. Below 768px, or at any width when the small size is chosen, it's 18px (the small size's own value, below)."
+    "token": "az.font-size.h4"
   },
   {
     "contract": "underline-tabs",
@@ -3423,10 +3420,7 @@
     "kind": "default",
     "condition": null,
     "property": "font.size",
-    "token": null,
-    "type": "dimension",
-    "value": "18px",
-    "description": "Tab label text size at the small size, or at any size below az.breakpoint.md (768px)."
+    "token": "az.font-size.h6"
   },
   {
     "contract": "underline-tabs",
