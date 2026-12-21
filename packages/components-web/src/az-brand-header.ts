@@ -9,10 +9,11 @@ const WORDMARK = 'https://cdn.digital.arizona.edu/logos/v1.0.0/ua_wordmark_line_
 /** How long the panel takes to slide out, from the brand header contract. */
 const PANEL_DURATION_MS = 300;
 
-// Material Icons' Home and Close, as SVGs that take the label's color.
-const homeIcon = svg`<path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>`;
-const closeIcon = svg`<path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>`;
-const icon = (path: unknown) => html`<svg slot="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${path}</svg>`;
+// Material Symbols Rounded's Home and Close, at weight 300 and unfilled, the icon set
+// the breadcrumb uses, as SVGs that take the label's color.
+const homeIcon = svg`<path d="M240-200h133.85v-201.54q0-15.36 10.39-25.76 10.4-10.39 25.76-10.39h140q15.36 0 25.76 10.39 10.39 10.4 10.39 25.76V-200H720v-353.85q0-3.07-1.35-5.57-1.34-2.5-3.65-4.43L487.31-735q-3.08-2.69-7.31-2.69-4.23 0-7.31 2.69L245-563.85q-2.31 1.93-3.65 4.43-1.35 2.5-1.35 5.57V-200Zm-60 0v-353.85q0-17.17 7.68-32.53 7.69-15.37 21.24-25.31l227.7-171.54q18.95-14.46 43.32-14.46t43.44 14.46l227.7 171.54q13.55 9.94 21.24 25.31 7.68 15.36 7.68 32.53V-200q0 24.54-17.73 42.27Q744.54-140 720-140H562.31q-15.37 0-25.76-10.4-10.4-10.39-10.4-25.76v-201.53h-92.3v201.53q0 15.37-10.4 25.76-10.39 10.4-25.76 10.4H240q-24.54 0-42.27-17.73Q180-175.46 180-200Zm300-269.23Z"/>`;
+const closeIcon = svg`<path d="M480-437.85 277.08-234.92q-8.31 8.3-20.89 8.5-12.57.19-21.27-8.5-8.69-8.7-8.69-21.08 0-12.38 8.69-21.08L437.85-480 234.92-682.92q-8.3-8.31-8.5-20.89-.19-12.57 8.5-21.27 8.7-8.69 21.08-8.69 12.38 0 21.08 8.69L480-522.15l202.92-202.93q8.31-8.3 20.89-8.5 12.57-.19 21.27 8.5 8.69 8.7 8.69 21.08 0 12.38-8.69 21.08L522.15-480l202.93 202.92q8.3 8.31 8.5 20.89.19 12.57-8.5 21.27-8.7 8.69-21.08 8.69-12.38 0-21.08-8.69L480-437.85Z"/>`;
+const icon = (path: unknown) => html`<svg slot="icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">${path}</svg>`;
 
 // One page stylesheet, shared by every fixed header on the page while any is connected.
 let pageSheet: CSSStyleSheet | undefined;

@@ -80,10 +80,10 @@ import '@az-digital/components-web';
 ```html
 <az-brand-header fixed-on-mobile home-href="/">
   <az-brand-header-button label="Search">
-    <svg slot="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="…"/></svg>
+    <svg slot="icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="…"/></svg>
   </az-brand-header-button>
   <az-brand-header-button label="Menu">
-    <svg slot="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="…"/></svg>
+    <svg slot="icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="…"/></svg>
   </az-brand-header-button>
   <nav slot="panel" aria-label="Main">…</nav>
 </az-brand-header>
@@ -91,7 +91,7 @@ import '@az-digital/components-web';
 
 - `fixed-on-mobile` fixes the header to the top of the screen below 992px. Keep it unless the site has no header buttons or anything else in its mobile header. While a fixed header is on the page, the element adds page styles that start the body 50px down, below the header, and stop a section scrolled to 8px under it. Your own CSS for `body` and `html` overrides them.
 - Header buttons only show below 992px, and open the off-canvas panel: a modal dialog that slides in from the right, the full width of the screen. Its bar, in the header's color, has a Home button, linking to `home-href` (the site's homepage, `/` by default), and a Close button. Escape closes it too, and focus goes back to the header button. `panel-label` names the dialog for screen readers (`Menu` by default). `showPanel()` and `hidePanel()` open and close it from script, and the `open` attribute says whether it's open.
-- A header button's icon goes in its `icon` slot: an SVG with `fill="currentColor"` and `aria-hidden="true"`, drawn 24px square in the label's color. With `href`, a header button is a link, like the panel's Home button.
+- A header button's icon goes in its `icon` slot: an SVG with `fill="currentColor"` and `aria-hidden="true"`, drawn 24px square in the label's color. Use the breadcrumb's icon set: Material Symbols Rounded at weight 300, unfilled, such as `search` and `menu`. With `href`, a header button is a link, like the panel's Home button.
 - The header's contents sit in the page's container, `.az-container` from `layout.css`, so they line up with a page that uses it. The element brings that rule into its shadow root itself, so the header doesn't need the page to load `layout.css`. The header buttons sit at the container's right edge, with no padding after them.
 - `color="red"` draws the original red header. It's being retired, so don't use it for new sites.
 
