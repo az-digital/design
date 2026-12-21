@@ -39,7 +39,7 @@
     "token": null,
     "type": "dimension",
     "value": "12px",
-    "description": "Space before the contents: half the grid gutter (az.grid.gutter), as the page's content area has."
+    "description": "Space before the contents, the page container's: half the grid gutter (az.grid.gutter)."
   },
   {
     "contract": "brand-header",
@@ -51,7 +51,7 @@
     "token": null,
     "type": "dimension",
     "value": "0px",
-    "description": "No space after the contents: the header buttons sit at the right edge."
+    "description": "No space after the contents, unlike the page container: the header buttons sit at the right edge."
   },
   {
     "contract": "brand-header",

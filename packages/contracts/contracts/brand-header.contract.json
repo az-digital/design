@@ -27,7 +27,7 @@
       },
       "parts": {
         "content": {
-          "description": "The header's contents, the wordmark and header buttons, in the page's content width, so they line up with the page's content area below. The header buttons sit at its right edge.",
+          "description": "The header's contents, the wordmark and header buttons, in the page's container: the same width and left padding as the page's content area below, so they line up with it. The header buttons sit at its right edge.",
           "tokens": {
             "padding.left": {
               "$type": "dimension",
@@ -35,7 +35,7 @@
                 "value": 12,
                 "unit": "px"
               },
-              "$description": "Space before the contents: half the grid gutter (az.grid.gutter), as the page's content area has."
+              "$description": "Space before the contents, the page container's: half the grid gutter (az.grid.gutter)."
             },
             "padding.right": {
               "$type": "dimension",
@@ -43,7 +43,7 @@
                 "value": 0,
                 "unit": "px"
               },
-              "$description": "No space after the contents: the header buttons sit at the right edge."
+              "$description": "No space after the contents, unlike the page container: the header buttons sit at the right edge."
             }
           },
           "breakpoints": {

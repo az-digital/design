@@ -1,4 +1,5 @@
-import { html, LitElement, nothing, svg } from 'lit';
+import { html, LitElement, nothing, svg, unsafeCSS } from 'lit';
+import layoutStyles from '../dist/layout.styles.js';
 import { brandHeaderButtonStyles, brandHeaderStyles, fixedOnMobilePageStyles, fromLg } from './az-brand-header.styles';
 import type { BrandHeaderColor } from './types';
 
@@ -38,7 +39,8 @@ function updatePageStyles() {
  * button, linking to `home-href` (the site's homepage), and a Close button.
  */
 export class AzBrandHeader extends LitElement {
-  static styles = brandHeaderStyles;
+  // layout.css's container, which the page's stylesheets can't reach in here.
+  static styles = [unsafeCSS(layoutStyles), brandHeaderStyles];
 
   static properties = {
     color: { reflect: true },
@@ -157,7 +159,7 @@ export class AzBrandHeader extends LitElement {
 
   render() {
     return html`<div class="header">
-      <div class="content">
+      <div class="az-container content">
         <a class="logo" href="https://www.arizona.edu" title="The University of Arizona homepage">
           <img alt="The University of Arizona Wordmark Line Logo White" src=${WORDMARK} fetchpriority="high">
         </a>

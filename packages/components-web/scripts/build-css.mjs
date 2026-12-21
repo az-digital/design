@@ -74,6 +74,14 @@ outputs.push(
   ['components.min.css', compileCss(sources, breakpoints, true)],
 );
 
+// layout.css as a JavaScript module too, for elements to adopt in their shadow
+// roots, which the page's stylesheets don't reach.
+const layout = sources.find(({ filename }) => filename === 'layout.css');
+outputs.push(
+  ['layout.styles.js', `// Built from src/layout.css by scripts/build-css.mjs.\nexport default ${JSON.stringify(compileCss([layout], breakpoints, true).toString())};\n`],
+  ['layout.styles.d.ts', '/** The built layout.css, for an element\'s shadow root. */\ndeclare const layoutStyles: string;\nexport default layoutStyles;\n'],
+);
+
 await rm(outputDir, { recursive: true, force: true });
 await mkdir(outputDir, { recursive: true });
 await Promise.all(outputs.map(([filename, contents]) => writeFile(new URL(filename, outputDir), contents)));
