@@ -1122,7 +1122,8 @@ var AzBrandHeader = class extends LitElement {
     if (this.open) {
       if (!dialog.open) dialog.showModal();
       document.documentElement.style.overflow = "hidden";
-      requestAnimationFrame(() => dialog.classList.toggle("shown", this.open));
+      dialog.getBoundingClientRect();
+      dialog.classList.add("shown");
     } else {
       dialog.classList.remove("shown");
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
