@@ -1,4 +1,5 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import { ForLibrary } from '@az-digital/storybook-addon-libraries';
 import { Token, getTokenData } from '@az-digital/storybook-addon-tokens';
 import { ContractAnatomy } from '../ContractAnatomy';
 import * as ArizonaHeaderStories from './Arizona Header.stories';
@@ -29,6 +30,41 @@ from this page:
   width.
 - Arizona Bootstrap's 5.3 docs draw the panel's bar Red on the Blue header; it takes the
   header's own color.
+
+<ForLibrary value="web">
+
+## Using `<az-brand-header>`
+
+Its children are its header buttons, and the `panel` slot holds the off-canvas panel's
+content, such as search and navigation:
+
+```html
+<az-brand-header fixed-on-mobile home-href="/">
+  <az-brand-header-button label="Search">
+    <svg slot="icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="…"/></svg>
+  </az-brand-header-button>
+  <az-brand-header-button label="Menu">
+    <svg slot="icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="…"/></svg>
+  </az-brand-header-button>
+  <nav slot="panel" aria-label="Main">…</nav>
+</az-brand-header>
+```
+
+- `fixed-on-mobile` fixes the header to the top of the screen below 992px. While it's
+  fixed, the element adds page styles that reserve its height above the body and stop a
+  section scrolled to 8px below it. The site's own CSS for `html` and `body` overrides them.
+- `home-href` is the panel's Home link: the site's homepage, `/` by default.
+- `panel-label` names the panel for screen readers: `Menu` by default.
+- `color="red"` draws the original red header.
+- `showPanel()` and `hidePanel()` open and close the panel from script, and the `open`
+  attribute says whether it's open. Escape closes it too, and focus goes back to the
+  header button.
+- A header button's `label` is its text. With `href`, it's a link instead of a button.
+- A header button's icon goes in its `icon` slot: an SVG with `fill="currentColor"` and
+  `aria-hidden="true"`, from the breadcrumb's icon set: Material Symbols Rounded at weight
+  300, unfilled.
+
+</ForLibrary>
 
 ## Colors
 

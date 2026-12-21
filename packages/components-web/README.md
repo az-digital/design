@@ -4,7 +4,7 @@ Package: `@az-digital/components-web`. Status: **preview**.
 
 ## What it is / Best for
 
-Custom elements for the design system's components, `<az-button>` and the Arizona Header's `<az-brand-header>`, built with [Lit](https://lit.dev/). Each element draws itself in its shadow root with its own styles, from the component's contract. This is the contract-matched visual reference in Storybook; it works on any page, with or without a framework, and doesn't need Arizona Bootstrap. Use it where a page can't take on Arizona Bootstrap, or where writing `<az-button>` is simpler than writing a component's markup.
+Custom elements for the design system's components, built with [Lit](https://lit.dev/). Each element draws itself in its shadow root with its own styles, from the component's contract. This is the contract-matched visual reference in Storybook; it works on any page, with or without a framework, and doesn't need Arizona Bootstrap. Use it where a page can't take on Arizona Bootstrap, or where writing `<az-button>` is simpler than writing a component's markup.
 
 They stay in preview until they're verified on a real site.
 
@@ -32,7 +32,7 @@ The package isn't released yet ([issue #50](https://github.com/az-digital/design
    <az-button color="outline-red" size="large">Apply to Arizona</az-button>
    ```
 
-Attributes take the component contract's option names. The element's content is its label. Copy an element's markup from its page here: choose **Web Components** in the **Library** menu, then open **Show code** or the **Code** panel.
+Attributes take the component contract's option names. Each element's attributes, slots and behavior are on its component's page: choose **Web Components** in the **Library** menu. Copy its markup from **Show code** or the **Code** panel.
 
 ### Page template
 
@@ -72,28 +72,6 @@ import '@az-digital/components-web/layout.css';
 import '@az-digital/components-web/typography.css';
 import '@az-digital/components-web';
 ```
-
-### Arizona Header
-
-`<az-brand-header>` draws the Arizona Header from its contract (`brand-header.contract.json`): the university's white wordmark, linking to arizona.edu, on a Blue bar. Its children are its header buttons, such as Search and Menu, and the `panel` slot holds the off-canvas panel's content, such as search and navigation:
-
-```html
-<az-brand-header fixed-on-mobile home-href="/">
-  <az-brand-header-button label="Search">
-    <svg slot="icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="…"/></svg>
-  </az-brand-header-button>
-  <az-brand-header-button label="Menu">
-    <svg slot="icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="…"/></svg>
-  </az-brand-header-button>
-  <nav slot="panel" aria-label="Main">…</nav>
-</az-brand-header>
-```
-
-- `fixed-on-mobile` fixes the header to the top of the screen below 992px. Keep it unless the site has no header buttons or anything else in its mobile header. While a fixed header is on the page, the element adds page styles that start the body 50px down, below the header, and stop a section scrolled to 8px under it. Your own CSS for `body` and `html` overrides them.
-- Header buttons only show below 992px, and open the off-canvas panel: a modal dialog that slides in from the right, the full width of the screen. Its bar, in the header's color, has a Home button, linking to `home-href` (the site's homepage, `/` by default), and a Close button. Escape closes it too, and focus goes back to the header button. `panel-label` names the dialog for screen readers (`Menu` by default). `showPanel()` and `hidePanel()` open and close it from script, and the `open` attribute says whether it's open.
-- A header button's icon goes in its `icon` slot: an SVG with `fill="currentColor"` and `aria-hidden="true"`, drawn 24px square in the label's color. Use the breadcrumb's icon set: Material Symbols Rounded at weight 300, unfilled, such as `search` and `menu`. With `href`, a header button is a link, like the panel's Home button.
-- The header's contents sit in the page's container, `.az-container` from `layout.css`, so they line up with a page that uses it. The element brings that rule into its shadow root itself, so the header doesn't need the page to load `layout.css`. The header buttons sit at the container's right edge, with no padding after them.
-- `color="red"` draws the original red header. It's being retired, so don't use it for new sites.
 
 ### Heading mode
 
