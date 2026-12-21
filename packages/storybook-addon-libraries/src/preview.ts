@@ -4,7 +4,7 @@
 // export): declares the `library` global, shows the selected library's source
 // in the Code panel, and loads the selected library's stylesheets.
 import { GLOBALS_UPDATED, SET_GLOBALS } from 'storybook/internal/core-events';
-import type { AfterEach, DecoratorFunction, ProjectAnnotations, Renderer } from 'storybook/internal/types';
+import type { AfterEach, ProjectAnnotations, Renderer } from 'storybook/internal/types';
 import { addons } from 'storybook/preview-api';
 import { GLOBAL, PARAMETER } from './constants';
 import { defaultLibrary, getLibrary, libraries, taggedLibraries } from './registry';
@@ -131,7 +131,6 @@ const preview: ProjectAnnotations<Renderer> = {
       channel.off(GLOBALS_UPDATED, updateStylesheets);
     };
   },
-  decorators: [withLibraryStylesheets],
   afterEach,
   parameters: {
     docs: {
