@@ -43,3 +43,9 @@ type Story = StoryObj<typeof meta>;
 
 // Shown on the Call to Action Card docs page.
 export const Default: Story = { tags: ['!dev'] };
+
+// The card as its design contract test draws it, as its own page in the sidebar.
+export const CallToActionCard: Story = {
+  name: 'Call to Action Card',
+  parameters: { designContracts: { fixture: 'card' } },
+};

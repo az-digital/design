@@ -40,3 +40,6 @@ type Story = StoryObj<typeof meta>;
 // Shown on the Arizona Header docs page, not as its own page in the sidebar.
 // Only Arizona Bootstrap has it so far, so the story draws with it whatever the toolbar picks.
 export const Default: Story = { tags: ['!dev'], globals: { library: 'html' } };
+
+// The header as its own page in the sidebar.
+export const ArizonaHeader: Story = { name: 'Arizona Header', globals: { library: 'html' } };

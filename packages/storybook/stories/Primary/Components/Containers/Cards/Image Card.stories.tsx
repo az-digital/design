@@ -47,3 +47,9 @@ type Story = StoryObj<typeof meta>;
 
 // Shown on the Image Card docs page.
 export const Default: Story = { tags: ['!dev'] };
+
+// The card as its design contract test draws it, as its own page in the sidebar.
+export const ImageCard: Story = {
+  name: 'Image Card',
+  parameters: { designContracts: { fixture: 'card' } },
+};

@@ -70,6 +70,24 @@ describe('a story for each contract option', () => {
   });
 });
 
+/** The exported stories a story file shows in the sidebar: those not tagged '!dev'. */
+function sidebarStories(source: string) {
+  const file = ts.createSourceFile('story.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  return file.statements.flatMap((statement) => {
+    if (!ts.isVariableStatement(statement) || !statement.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword)) return [];
+    return statement.declarationList.declarations.flatMap((declaration) => {
+      let node = declaration.initializer;
+      while (node && (ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isParenthesizedExpression(node))) node = node.expression;
+      const isStory = node && (ts.isObjectLiteralExpression(node) || (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'variantStory'));
+      if (!isStory || declaration.name.getText() === 'meta') return [];
+      const tags = node && ts.isObjectLiteralExpression(node)
+        ? node.properties.find((member): member is ts.PropertyAssignment => ts.isPropertyAssignment(member) && member.name.getText() === 'tags')
+        : undefined;
+      return tags?.initializer.getText().includes("'!dev'") ? [] : [declaration.name.getText()];
+    });
+  });
+}
+
 // Like Button: the component has its own place in the sidebar, with its docs
 // page and a story per option; only its Default story, which the docs page
 // shows, stays out of the sidebar.
@@ -81,6 +99,7 @@ describe('component stories in the sidebar', () => {
   it.each(files.map(([path, source]) => [relative(storybookDir, resolve(storybookDir, 'src', path)), source] as const))('%s', (_path, source) => {
     const metaTags = source.match(/^ {2}tags: \[([^\]]*)\]/m)?.[1] ?? '';
     expect(metaTags, "put '!dev' on the Default story, not on the whole file, so the component shows in the sidebar like Button").not.toContain("'!dev'");
+    expect(sidebarStories(source).length, 'add a story that shows in the sidebar, as Button and Card have').toBeGreaterThan(0);
   });
 });
 

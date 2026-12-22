@@ -50,3 +50,9 @@ type Story = StoryObj<typeof meta>;
 
 // Shown on the Quick Links Card docs page, not as its own page in the sidebar.
 export const Default: Story = { tags: ['!dev'] };
+
+// The card as its design contract test draws it, as its own page in the sidebar.
+export const QuickLinksCard: Story = {
+  name: 'Quick Links Card',
+  parameters: { designContracts: { fixture: 'card' } },
+};
