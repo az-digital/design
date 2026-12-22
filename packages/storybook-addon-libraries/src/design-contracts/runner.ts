@@ -128,7 +128,7 @@ export function createDesignContractTestRunner(data: DesignContractData, engine:
                 coverage: engine.describeCoverage(result),
                 findings: result.ok ? [] : engine.formatResult(result),
                 // A story scoped to one variant keeps every row, to show the contract with its results.
-                entries: scoped ? result.entries : result.entries.filter((entry) => entry.status !== 'passed' && entry.status !== 'skipped'),
+                entries: scoped || onlyFixture ? result.entries : result.entries.filter((entry) => entry.status !== 'passed' && entry.status !== 'skipped'),
               });
               cases.push({ library: library.key, component, fixture: fixture.name, options, result });
             } catch (error) {
@@ -151,6 +151,7 @@ export function createDesignContractTestRunner(data: DesignContractData, engine:
       report: {
         component,
         ...(scopedOptions ? { variant: scopedOptions } : {}),
+        ...(onlyFixture ? { fixture: onlyFixture } : {}),
         needsAttention: needsAttention(summaries),
         libraries: summaries,
       },

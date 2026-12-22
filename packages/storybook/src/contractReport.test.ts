@@ -3,6 +3,7 @@ import {
   DESIGN_CONTRACT_REPORT_TYPE,
   DESIGN_CONTRACT_STATUS_TYPE_ID,
   getContractAttentionCount,
+  isScopedReport,
   getContractStatus,
   getContractStatuses,
   groupContractCases,
@@ -237,6 +238,24 @@ describe('design contract results', () => {
     expect(getContractAttentionCount({ report: scoped }, 'html')).toBe(2);
     expect(readPublishedContractResults({ version: 1, stories: { 'button--red': scoped } })['button--red']).toEqual({ report: scoped });
     expect(() => readPublishedContractResults({ version: 1, stories: { 'button--red': { ...scoped, variant: 'color.red' } } })).toThrow('invalid');
+  });
+
+  it('treats a story scoped to one form like one scoped to a variant', () => {
+    const passedEntry = { ...failedEntry, status: 'passed' as const, code: null, name: null, condition: null };
+    const form: ComponentContractReport = {
+      component: 'card',
+      fixture: 'with header and footer',
+      needsAttention: true,
+      libraries: [{ key: 'web', title: 'Web Components', kind: 'tested', cases: [{
+        fixture: 'with header and footer', options: [], ok: false, counts: { ...failedCounts, failed: 2 }, coverage: '', findings: ['drift'],
+        entries: [passedEntry, failedEntry, { ...failedEntry, condition: 'hover' }],
+      }] }],
+    };
+    expect(isScopedReport(form)).toBe(true);
+    expect(isScopedReport({ ...form, fixture: undefined })).toBe(false);
+    expect(getContractAttentionCount({ report: form }, 'web')).toBe(2);
+    expect(readPublishedContractResults({ version: 1, stories: { 'card--with': form } })['card--with']).toEqual({ report: form });
+    expect(() => readPublishedContractResults({ version: 1, stories: { 'card--with': { ...form, fixture: 3 } } })).toThrow('invalid');
   });
 
   it('shows a broken test setup, and rejects malformed or falsely passing reports', () => {

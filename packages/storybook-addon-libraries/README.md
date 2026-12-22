@@ -208,8 +208,9 @@ axis the component's props share, such as `color`. Its panel then shows that var
 contract rows by part, state, property and value, each with its result and
 drawn value; rows that fail or can't be checked are annotated with what was
 found and the suggested fix. A link opens the component's docs page for the
-full contract. Its badge counts those rows. Without a `variant`, a story tests
-every combination of the contract's variants. The test command doesn't repeat a
+full contract. Its badge counts those rows. A story scoped to one form with
+`fixture` gets the same table for that form. Without a `variant` or `fixture`,
+a story tests every combination of the contract's variants and fixtures. The test command doesn't repeat a
 variant story's cases or summary when a full-matrix story of the same component
 has run.
 

@@ -24,6 +24,8 @@ export type ComponentContractReport = {
   component: string;
   /** The one variant a story tests, such as `['color.outline-white']`; its cases keep every row. */
   variant?: string[];
+  /** The one form a story tests, such as `with header and footer`; its cases keep every row too. */
+  fixture?: string;
   needsAttention: boolean;
   libraries: LibraryContractSummary[];
 };
@@ -111,6 +113,7 @@ export function isComponentContractReport(value: unknown): value is ComponentCon
   const report = value as Record<string, unknown>;
   return isString(report.component) && typeof report.needsAttention === 'boolean'
     && (report.variant === undefined || (Array.isArray(report.variant) && report.variant.every(isString)))
+    && (report.fixture === undefined || isString(report.fixture))
     && Array.isArray(report.libraries) && report.libraries.every(isLibrary);
 }
 
@@ -152,11 +155,16 @@ export function mergePublishedContractResults(
 }
 
 /** The rows that didn't pass, or weren't checked, in a case. */
+/** Whether a story tests one variant or form, so its panel shows that case's contract rows. */
+export function isScopedReport(report: ComponentContractReport) {
+  return Boolean(report.variant || report.fixture);
+}
+
 export function getContractIssueEntries(item: ContractCaseSummary) {
   return (item.entries ?? []).filter(({ status }) => status !== 'passed' && status !== 'skipped');
 }
 
-/** A story scoped to one variant counts its rows that need attention; others count cases. */
+/** A story scoped to one variant or form counts its rows that need attention; others count cases. */
 export function getContractAttentionCount(
   result: StoryContractResult | undefined,
   selectedLibrary: string | undefined,
@@ -165,7 +173,7 @@ export function getContractAttentionCount(
   const library = result.report.libraries.find((item) => item.key === selectedLibrary);
   if (!library || library.kind === 'external') return 0;
   if (library.kind !== 'tested') return 1;
-  if (result.report.variant) {
+  if (isScopedReport(result.report)) {
     return library.cases.reduce((count, item) => count + (item.ok ? 0 : Math.max(1, getContractIssueEntries(item).length)), 0);
   }
   return library.cases.filter(({ ok }) => !ok).length;

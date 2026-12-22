@@ -8,6 +8,7 @@ export {
   getContractStatus,
   getContractStatuses,
   groupContractCases,
+  isScopedReport,
   isComponentContractReport,
   mergePublishedContractResults,
   needsAttention,

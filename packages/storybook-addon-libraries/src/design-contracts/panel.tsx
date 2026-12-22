@@ -20,6 +20,7 @@ import {
   getContractIssueEntries,
   getContractStatuses,
   groupContractCases,
+  isScopedReport,
   lastCompletedRun,
   savedRun,
   saveRun,
@@ -265,14 +266,16 @@ const RESULTS: Record<Entry['status'], { label: string; status: 'positive' | 'ne
   skipped: { label: 'Skipped', status: 'neutral' },
 };
 
-/** The contract rows for a story's one variant, each with its result; issues are annotated. */
+/** The contract rows for a story's one variant or form, each with its result; issues are annotated. */
 function VariantResults({
   library,
   variant,
+  fixture,
   onOpenContract,
 }: {
   library: Extract<LibraryContractSummary, { kind: 'tested' }>;
   variant: string[];
+  fixture?: string;
   onOpenContract?: () => void;
 }) {
   const theme = useTheme();
@@ -287,7 +290,7 @@ function VariantResults({
   return (
     <div style={{ flex: '1 1 0', minHeight: 0, overflow: 'auto', padding: '0 12px 16px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '12px 4px 8px' }}>
-        <span>The contract for <strong>{variant.join(', ') || 'defaults'}</strong>, with {library.title}'s results.</span>
+        <span>The contract for <strong>{[fixture, ...variant].filter(Boolean).join(', ') || 'defaults'}</strong>, with {library.title}'s results.</span>
         {onOpenContract && <Button variant="ghost" size="small" onClick={onOpenContract}>Open the full contract</Button>}
       </div>
       {library.cases.map((item) => {
@@ -418,7 +421,7 @@ function DesignContractPanel() {
   if (library.kind !== 'tested') {
     return <div style={MESSAGE}>{publishedLabel}<p aria-live="polite">{NOT_TESTED[library.kind]}</p></div>;
   }
-  if (result.report.variant) {
+  if (isScopedReport(result.report)) {
     const entries = api.getIndex()?.entries;
     const title = entries?.[storyId]?.title;
     const docs = entries && Object.values(entries).find((entry) => entry.type === 'docs' && entry.title === title);
@@ -427,7 +430,8 @@ function DesignContractPanel() {
         {publishedLabel && <div style={{ padding: '12px 16px 0' }}>{publishedLabel}</div>}
         <VariantResults
           library={library}
-          variant={result.report.variant}
+          variant={result.report.variant ?? []}
+          fixture={result.report.fixture}
           onOpenContract={docs ? () => api.selectStory(docs.id) : undefined}
         />
       </>
