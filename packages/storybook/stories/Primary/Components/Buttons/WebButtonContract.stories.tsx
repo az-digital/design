@@ -4,8 +4,8 @@ import { defineAzButton, renderAzButton, type ButtonColor, type ButtonSize } fro
 import { checkContract } from '../contractCheck';
 
 // Checks the Web Components library's <az-button> against the button contract,
-// in every color at every size, as a button and as a link. It's a test, so it stays out of the sidebar
-// and the docs.
+// in every color at every size, as a button and as a link. It's a test, so it
+// stays out of the sidebar and the docs.
 
 const colors: ButtonColor[] = [
   'red',
