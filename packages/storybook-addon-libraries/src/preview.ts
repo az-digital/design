@@ -3,7 +3,9 @@
 // Preview annotation (loaded by Storybook from this package's `./preview`
 // export): declares the `library` global, shows the selected library's source
 // in the Code panel, and loads the selected library's stylesheets.
-import type { AfterEach, DecoratorFunction, ProjectAnnotations, Renderer } from 'storybook/internal/types';
+import { GLOBALS_UPDATED, SET_GLOBALS } from 'storybook/internal/core-events';
+import type { AfterEach, ProjectAnnotations, Renderer } from 'storybook/internal/types';
+import { addons } from 'storybook/preview-api';
 import { GLOBAL, PARAMETER } from './constants';
 import { defaultLibrary, getLibrary, libraries, taggedLibraries } from './registry';
 import type { LibrariesParameter, LibrarySummary } from './types';
@@ -11,27 +13,48 @@ import type { LibrariesParameter, LibrarySummary } from './types';
 const STYLESHEET_ATTRIBUTE = 'data-az-library-stylesheet';
 
 /**
- * Loads the selected library's stylesheets and removes the ones this addon
- * added for another library. A stylesheet the page already loads some other
- * way (for example in preview-head.html) is left alone.
+ * Each stylesheet link this addon added, and a promise that settles once it has
+ * loaded or failed, or once the addon removes it. A link fires `load` or
+ * `error` only once, and a removed one fires neither, so the promise is made
+ * when the link is added and reused by every later wait.
  */
-function loadLibraryStylesheets(key: unknown) {
-  const wanted = new Set(getLibrary(key)?.stylesheets ?? []);
-  for (const link of document.querySelectorAll<HTMLLinkElement>(`link[${STYLESHEET_ATTRIBUTE}]`)) {
-    if (!wanted.has(link.getAttribute('href') ?? '')) link.remove();
-  }
-  for (const href of wanted) {
-    if ([...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].some((link) => link.getAttribute('href') === href)) continue;
-    const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
-    link.setAttribute(STYLESHEET_ATTRIBUTE, '');
-    document.head.append(link);
-  }
+const linkLoads = new WeakMap<HTMLLinkElement, { done: Promise<void>; settle: () => void }>();
+
+function addStylesheet(href: string) {
+  const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
+  link.setAttribute(STYLESHEET_ATTRIBUTE, '');
+  let settle = () => {};
+  const done = new Promise<void>((resolve) => {
+    settle = resolve;
+  });
+  link.addEventListener('load', settle, { once: true });
+  link.addEventListener('error', settle, { once: true });
+  linkLoads.set(link, { done, settle });
+  document.head.append(link);
+  return link;
 }
 
-const withLibraryStylesheets: DecoratorFunction = (Story, context) => {
-  loadLibraryStylesheets(context.globals[GLOBAL]);
-  return Story();
-};
+/**
+ * Loads the selected library's stylesheets and removes the ones this addon
+ * added for another library. A stylesheet the page already loads some other
+ * way (for example in preview-head.html) is left alone. Resolves once every
+ * stylesheet this addon added has loaded, failed, or been removed.
+ */
+function loadLibraryStylesheets(key: unknown): Promise<void> {
+  const wanted = new Set(getLibrary(key)?.stylesheets ?? []);
+  for (const link of document.querySelectorAll<HTMLLinkElement>(`link[${STYLESHEET_ATTRIBUTE}]`)) {
+    if (wanted.has(link.getAttribute('href') ?? '')) continue;
+    link.remove();
+    linkLoads.get(link)?.settle();
+  }
+  const pending: Promise<void>[] = [];
+  for (const href of wanted) {
+    const link = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].find((existing) => existing.getAttribute('href') === href) ?? addStylesheet(href);
+    const load = linkLoads.get(link);
+    if (load) pending.push(load.done);
+  }
+  return Promise.all(pending).then(() => undefined);
+}
 
 /** The Code panel's source: the selected library's code for the story's args. */
 function librarySource(code: string, context: { globals: Record<string, unknown>; args: Record<string, unknown>; parameters: Record<string, unknown>; tags?: string[] }) {
@@ -120,7 +143,26 @@ const preview: ProjectAnnotations<Renderer> = {
     // needs each story's `lib:*` tags. The tool reads `libraries` from here.
     [GLOBAL]: { description: 'Component library', libraries: summaries } as never,
   },
-  decorators: [withLibraryStylesheets],
+  beforeAll: () => {
+    const channel = addons.getChannel();
+    // `globals` includes a story's own pinned globals (`globals: { library: 'web' }`);
+    // `userGlobals` is only the toolbar's choice, so it would load the wrong library.
+    const updateStylesheets = ({ globals }: GlobalsEvent) => {
+      void loadLibraryStylesheets(globals[GLOBAL] ?? defaultLibrary);
+    };
+    channel.on(SET_GLOBALS, updateStylesheets);
+    channel.on(GLOBALS_UPDATED, updateStylesheets);
+    return () => {
+      channel.off(SET_GLOBALS, updateStylesheets);
+      channel.off(GLOBALS_UPDATED, updateStylesheets);
+    };
+  },
+  // Globals events above come from Storybook's UI, which a test run doesn't
+  // have, so each story also loads its own library's stylesheets and waits for
+  // them before it renders. Otherwise it would render and be checked unstyled.
+  beforeEach: async ({ globals }) => {
+    await loadLibraryStylesheets(globals[GLOBAL] ?? defaultLibrary);
+  },
   afterEach,
   parameters: {
     docs: {

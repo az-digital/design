@@ -9,7 +9,7 @@ The design system ships each component in one or more libraries: Arizona Bootstr
 - **Library toolbar.** A menu that switches every component story between the registered libraries. The choice is a global, so it's kept in the URL (`?globals=library:web`) and shared links open on the same library. The menu says which libraries the current component doesn't have and labels `preview` libraries.
 - **Code panel source.** The **Code** panel and docs **Show code** show the selected library's real usage for the current controls, not the story's JSX.
 - **Placeholders.** Selecting a library a component doesn't have shows a placeholder with a link to contribute it, instead of breaking.
-- **Stylesheets.** Each library's stylesheets load while it's selected.
+- **Stylesheets.** Each library's stylesheets load across the entire preview while it's selected, including docs pages without stories.
 - **Sidebar filtering.** Each component story carries a `lib:<key>` tag per library, so Storybook's built-in tag filter can show one library's components.
 
 ## Add a library

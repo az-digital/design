@@ -1,8 +1,10 @@
-import { Meta } from '@storybook/addon-docs/blocks';
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ForLibrary } from '@az-digital/storybook-addon-libraries';
 import { Token, getTokenData } from '@az-digital/storybook-addon-tokens';
 import { TypeScale } from './TypeScale';
+import * as TypographyStories from './Typography.stories';
 
-<Meta title="Primary/Foundations/Typography" />
+<Meta of={TypographyStories} name="Docs" />
 
 # Typography
 
@@ -24,9 +26,46 @@ Each font family token is a font stack: the brand typeface first, then the brand
 
 Fenway Banner Variable and Hepta Slab are complementary brand typefaces for campaigns and editorial layouts. They have no tokens yet.
 
+## Headings
+
+Choose a heading level by its place in the page, not by its appearance. Start with an `h1` for the page title, use `h2` for main sections and nest lower levels in order. Each example includes HTML you can copy.
+
+<Canvas of={TypographyStories.DefaultHeadings} sourceState="shown" />
+
+### Heading styles without heading semantics
+
+Use `.h1` through `.h6` to give text the appearance of a heading without adding it to the page outline. For example, a short intro can look like an `h2` and still be a paragraph. If the text actually titles a section, use a heading element instead.
+
+<Canvas of={TypographyStories.HeadingClasses} sourceState="shown" />
+
+### Serif headings
+
+Proxima Nova is the default. Add `az-headings-serif` to a section to use Garamond Premier Pro for its headings without changing the body copy. Put the class on `<body>` to apply the mode across the page, or on one heading to change just that heading.
+
+<Canvas of={TypographyStories.HeadingModes} sourceState="shown" />
+
+<ForLibrary value="web">
+
+Load `@az-digital/components-web/typography.css` after the design token stylesheet. Serif mode changes both the font family and the size scale. To keep one heading in the default style inside a serif section, put `az-headings-sans` on that heading:
+
+```html
+<section class="az-headings-serif">
+  <h2>Explore the Sonoran Desert</h2>
+  <h3 class="az-headings-sans">Plan your route</h3>
+</section>
+```
+
+</ForLibrary>
+
+<ForLibrary value="html">
+
+Arizona Bootstrap also supports `az-headings-mixed` on a wrapper to make the first three heading levels serif and leave the smaller ones sans serif. Its one-heading font override changes the typeface without switching to the serif size scale. See the [Arizona Bootstrap heading documentation](https://digital.arizona.edu/arizona-bootstrap/v5/docs/5.3/content/typography/#headings) for both patterns.
+
+</ForLibrary>
+
 ## Heading scales
 
-Headings are Semibold (<Token data={getTokenData('az.font-weight.semibold')} />), in Proxima Nova or Garamond Premier Pro. Each level has a mobile size and a desktop size, and a fluid size that grows from one to the other as the screen widens. Resize the window to see the samples change.
+The design system specifies Semibold headings (<Token data={getTokenData('az.font-weight.semibold')} />) in Proxima Nova or Garamond Premier Pro. The tables list the design tokens; the live samples use the selected library's stylesheet, so their appearance can differ from the token values. Switch libraries to compare, or resize the window to see the samples respond.
 
 ### Proxima Nova
 
@@ -39,6 +78,10 @@ Headings are Semibold (<Token data={getTokenData('az.font-weight.semibold')} />)
 ## Line heights
 
 Every line height is a ratio of the font size, so one token works at any size. The number in a token's name is the ratio as a percent: `az.line-height.120` is 120% of the font size. Choose it by what the text is, not by how big it is.
+
+Arizona Bootstrap v5.3.1 uses its released typography values in Storybook. For example,
+its body text line-height is 1.5556 (28px at 18px), while this design system specifies
+`az.line-height.150` (27px at 18px). The Storybook example is not patched to match.
 
 <table>
   <tbody>
