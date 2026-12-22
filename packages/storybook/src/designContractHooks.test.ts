@@ -2,6 +2,8 @@ import type { StoryContext } from '@storybook/react-vite';
 import { describe, expect, it, vi } from 'vitest';
 import {
   createDesignContractHooks,
+  mergeCaseViolations,
+  type CaseAccessibility,
   type ComponentContractRun,
 } from '@az-digital/storybook-addon-libraries/design-contracts';
 
@@ -33,20 +35,16 @@ function reportingContext() {
   return { story, reports };
 }
 
-const violation = { id: 'color-contrast', impact: 'serious', help: 'Elements must meet minimum color contrast ratio thresholds', helpUrl: 'https://dequeuniversity.com/rules/axe/4.14/color-contrast', targets: ['button'] };
-const inaccessibleRun: ComponentContractRun = {
-  ...run,
-  report: {
-    component: 'button',
-    needsAttention: false,
-    libraries: [{
-      key: 'web',
-      title: 'Web Components',
-      kind: 'tested',
-      cases: [{ fixture: 'button', options: ['color.outline-white'], ok: true, counts: { passed: 1, failed: 0, unsupported: 0, unmapped: 0, blocked: 0, skipped: 0 }, coverage: '', findings: [], accessibility: [violation] }],
-    }],
-  },
+const violation = {
+  id: 'color-contrast',
+  impact: 'serious',
+  help: 'Elements must meet minimum color contrast ratio thresholds',
+  helpUrl: 'https://dequeuniversity.com/rules/axe/4.14/color-contrast',
+  nodes: [{ html: '<button class="btn">Label</button>', target: ['button'], failureSummary: 'Fix: contrast is 2.1:1' }],
 };
+const inaccessible: CaseAccessibility[] = [{ library: 'Web Components', fixture: 'button', options: ['color.outline-white'], violations: [violation] }];
+const accessible: CaseAccessibility[] = [{ library: 'Web Components', fixture: 'button', options: ['color.red'], violations: [] }];
+const a11yReport = () => ({ type: 'a11y', version: 1, status: 'passed' as const, result: { violations: [] as unknown[] } });
 
 describe('design contract lifecycle hooks', () => {
   it('runs measurements beforeEach and attaches the report afterEach', async () => {
@@ -85,53 +83,79 @@ describe('design contract lifecycle hooks', () => {
     expect(runTests).toHaveBeenCalledWith(expect.objectContaining({ variant: { color: 'outline-white' } }));
   });
 
-  it('passes the story\'s accessibility settings and surfaces to the runner', async () => {
-    const runTests = vi.fn(async () => run);
-    const hooks = createDesignContractHooks(runTests, vi.fn(async () => {}));
+  it('checks each case for accessibility after the story draws, with its settings and surfaces', async () => {
+    const check = vi.fn(async () => accessible);
+    const hooks = createDesignContractHooks(vi.fn(async () => run), vi.fn(async () => {}), check);
     const surface = () => 'white';
     const story = context(vi.fn());
     story.parameters.a11y = { test: 'error', options: { runOnly: ['wcag2aa'] } };
-    story.parameters.designContracts = { surface };
+    story.parameters.designContracts = { surface, variant: { color: 'red' } };
     await hooks.beforeEach(story);
-    expect(runTests).toHaveBeenCalledWith(expect.objectContaining({
-      accessibility: { a11y: story.parameters.a11y, surface },
-    }));
+    expect(check).not.toHaveBeenCalled();
+    await hooks.afterEach(story);
+    expect(check).toHaveBeenCalledWith(expect.objectContaining({ a11y: story.parameters.a11y, surface, variant: { color: 'red' } }));
   });
 
-  it('leaves accessibility out when the story turns its check off', async () => {
-    const runTests = vi.fn(async () => run);
-    const hooks = createDesignContractHooks(runTests, vi.fn(async () => {}));
-    const story = context(vi.fn());
-    story.parameters.a11y = { test: 'off' };
-    await hooks.beforeEach(story);
-    expect(runTests).toHaveBeenCalledWith(expect.objectContaining({ accessibility: undefined }));
+  it('skips the cases when the story turns its accessibility check off, or on a docs page', async () => {
+    const check = vi.fn(async () => accessible);
+    const hooks = createDesignContractHooks(vi.fn(async () => run), vi.fn(async () => {}), check);
+    const off = context(vi.fn());
+    off.parameters.a11y = { test: 'off' };
+    await hooks.afterEach(off);
+    const docs = context(vi.fn());
+    (docs as { viewMode: string }).viewMode = 'docs';
+    await hooks.afterEach(docs);
+    expect(check).not.toHaveBeenCalled();
   });
 
-  it('fails the story\'s accessibility report, added after it, when a case breaks a rule', async () => {
-    const hooks = createDesignContractHooks(vi.fn(async () => inaccessibleRun), vi.fn(async () => {}));
+  it('adds the cases\' violations to the story\'s accessibility report, added after it, and fails it', async () => {
+    const hooks = createDesignContractHooks(vi.fn(async () => run), vi.fn(async () => {}), vi.fn(async () => inaccessible));
     const { story, reports } = reportingContext();
     await hooks.beforeEach(story);
     await hooks.afterEach(story);
-    story.reporting.addReport({ type: 'a11y', version: 1, status: 'passed', result: { violations: [] } });
-    expect(reports.find(({ type }) => type === 'a11y')?.status).toBe('failed');
+    story.reporting.addReport(a11yReport());
+    const report = reports.find(({ type }) => type === 'a11y') as unknown as ReturnType<typeof a11yReport>;
+    expect(report.status).toBe('failed');
+    expect(report.result.violations).toEqual([expect.objectContaining({
+      id: 'color-contrast',
+      nodes: [expect.objectContaining({
+        html: '<!-- Web Components, button (color.outline-white) -->\n<button class="btn">Label</button>',
+        failureSummary: 'Web Components, button (color.outline-white): Fix: contrast is 2.1:1',
+      })],
+    })]);
   });
 
-  it('raises an accessibility report that\'s already there, to a warning for a todo story', async () => {
-    const hooks = createDesignContractHooks(vi.fn(async () => inaccessibleRun), vi.fn(async () => {}));
+  it('adds to an accessibility report that\'s already there, as a warning for a todo story', async () => {
+    const hooks = createDesignContractHooks(vi.fn(async () => run), vi.fn(async () => {}), vi.fn(async () => inaccessible));
     const { story, reports } = reportingContext();
     story.parameters.a11y = { test: 'todo' };
-    story.reporting.addReport({ type: 'a11y', version: 1, status: 'passed', result: { violations: [] } });
+    story.reporting.addReport(a11yReport());
     await hooks.beforeEach(story);
     await hooks.afterEach(story);
     expect(reports.find(({ type }) => type === 'a11y')?.status).toBe('warning');
   });
 
   it('leaves the accessibility report alone when every case passes', async () => {
-    const hooks = createDesignContractHooks(vi.fn(async () => run), vi.fn(async () => {}));
+    const hooks = createDesignContractHooks(vi.fn(async () => run), vi.fn(async () => {}), vi.fn(async () => accessible));
     const { story, reports } = reportingContext();
     await hooks.beforeEach(story);
     await hooks.afterEach(story);
-    story.reporting.addReport({ type: 'a11y', version: 1, status: 'passed', result: { violations: [] } });
+    story.reporting.addReport(a11yReport());
     expect(reports.find(({ type }) => type === 'a11y')?.status).toBe('passed');
+  });
+});
+
+describe('merging case violations', () => {
+  it('adds a case\'s elements to a rule the story already breaks', () => {
+    const result = { violations: [{ ...violation, nodes: [{ html: '<a>', target: ['a'] }] }] };
+    mergeCaseViolations(result, inaccessible);
+    expect(result.violations).toHaveLength(1);
+    expect(result.violations[0].nodes).toHaveLength(2);
+  });
+
+  it('leaves an errored result alone', () => {
+    const result = { error: 'axe failed' } as unknown as { violations?: [] };
+    mergeCaseViolations(result, inaccessible);
+    expect(result).toEqual({ error: 'axe failed' });
   });
 });

@@ -8,7 +8,8 @@ import {
   type LibraryContractSummary,
 } from './report';
 import type {
-  AccessibilityViolation,
+  CaseAccessibility,
+  CaseAccessibilityInput,
   ComponentContractTestInput,
   DesignContractData,
   DesignContractEngine,
@@ -31,9 +32,6 @@ function describe(component: string, variant: string[] | undefined, summaries: L
     }
     const conforming = library.cases.filter((item) => item.ok).length;
     lines.push(`  ${library.title}: ${library.cases.length} cases, ${conforming} conform, ${library.cases.length - conforming} need attention`);
-    const inaccessible = library.cases.flatMap((item) => (item.accessibility ?? []).map((violation) =>
-      `    ${item.fixture} (${label(item.options)}): accessibility: ${violation.id}: ${violation.help} (${violation.targets.join(', ')})`));
-    if (inaccessible.length) lines.push(`  ${library.title} accessibility: ${inaccessible.length} rules broken`, ...inaccessible);
     const findings = library.cases.flatMap((item) => item.findings.map((line) => `    ${item.fixture} (${label(item.options)}): ${line}`));
     const limit = verbose ? findings.length : 6;
     lines.push(...findings.slice(0, limit));
@@ -71,7 +69,6 @@ export function createDesignContractTestRunner(data: DesignContractData, engine:
     container,
     library: selected,
     variant,
-    accessibility,
   }: ComponentContractTestInput): Promise<ComponentContractRun | undefined> {
     const [{ libraries, taggedLibraries }, { renderComponent }, { loadLibraryStylesheets }] = await Promise.all([
       import('../registry'),
@@ -113,15 +110,6 @@ export function createDesignContractTestRunner(data: DesignContractData, engine:
               cleanup = renderComponent(adapter, fixture.props(variants), frame);
               await Promise.all([...frame.querySelectorAll('img')].map((image) => image.decode()));
               const target = await config.target(frame);
-              // Check accessibility in the default state, on the variant's background, before
-              // the contract tests hover, focus and press it.
-              let violations: AccessibilityViolation[] | undefined;
-              if (accessibility && engine.checkAccessibility) {
-                const surface = accessibility.surface?.(variants);
-                if (surface) frame.style.backgroundColor = surface;
-                violations = await engine.checkAccessibility(frame, accessibility.a11y);
-                frame.style.backgroundColor = '';
-              }
               const result = await engine.compare(target, component, options, {
                 optionalParts: fixture.optionalParts,
                 skip: fixture.skip,
@@ -138,7 +126,6 @@ export function createDesignContractTestRunner(data: DesignContractData, engine:
                 findings: result.ok ? [] : engine.formatResult(result),
                 // A story scoped to one variant keeps every row, to show the contract with its results.
                 entries: scoped ? result.entries : result.entries.filter((entry) => entry.status !== 'passed' && entry.status !== 'skipped'),
-                ...(violations ? { accessibility: violations } : {}),
               });
               cases.push({ library: library.key, component, fixture: fixture.name, options, result });
             } catch (error) {
@@ -168,5 +155,73 @@ export function createDesignContractTestRunner(data: DesignContractData, engine:
       details: describe(component, scopedOptions, summaries, engine, true),
       cases,
     };
+  };
+}
+
+/**
+ * Create the check that draws each design contract case, in each library the
+ * story lists, on the background its variant is for, and checks its default
+ * state for accessibility. It's separate from the contract tests, so a story's
+ * own accessibility result can include every case wherever it's viewed.
+ */
+export function createCaseAccessibilityCheck(data: DesignContractData, engine: DesignContractEngine) {
+  return async function checkCaseAccessibility({
+    component,
+    tags,
+    container,
+    library: selected,
+    variant,
+    a11y,
+    surface,
+  }: CaseAccessibilityInput): Promise<CaseAccessibility[]> {
+    const check = engine.checkAccessibility;
+    if (!check) return [];
+    const [{ libraries, taggedLibraries }, { renderComponent }, { loadLibraryStylesheets }] = await Promise.all([
+      import('../registry'),
+      import('../componentStories'),
+      import('../preview'),
+    ]);
+    const plan = planComponentTests(libraries, data.contracts, component, taggedLibraries(tags));
+    const contract = Object.hasOwn(data.contracts, component) ? data.contracts[component] : undefined;
+    const scoped = variant && contract ? storyVariantCase(component, contract.variants, variant) : undefined;
+    const results: CaseAccessibility[] = [];
+    try {
+      await document.fonts.ready;
+      for (const item of plan) {
+        if (item.kind !== 'test') continue;
+        const { library, adapter, contract } = item;
+        const config = adapter.designContractTest;
+        if (!config?.fixtures?.length) continue;
+        await loadLibraryStylesheets(library.key);
+        for (const fixture of config.fixtures) {
+          for (const variants of scoped ? [scoped] : variantCases(contract.variants)) {
+            const options = Object.entries(variants).map(([axis, option]) => `${axis}.${option}`);
+            const frame = document.createElement('div');
+            container.append(frame);
+            let cleanup: (() => void) | undefined;
+            try {
+              await config.prepare?.(frame);
+              const background = surface?.(variants);
+              if (background) frame.style.backgroundColor = background;
+              cleanup = renderComponent(adapter, fixture.props(variants), frame);
+              await Promise.all([...frame.querySelectorAll('img')].map((image) => image.decode()));
+              await config.target(frame);
+              results.push({ library: library.title, fixture: fixture.name, options, violations: await check(frame, a11y) });
+            } catch (error) {
+              throw new Error(`Could not check ${library.title} / ${component} / ${fixture.name} (${label(options)}) for accessibility.`, { cause: error });
+            } finally {
+              try {
+                cleanup?.();
+              } finally {
+                frame.remove();
+              }
+            }
+          }
+        }
+      }
+    } finally {
+      await loadLibraryStylesheets(selected);
+    }
+    return results;
   };
 }

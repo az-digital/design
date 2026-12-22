@@ -23,13 +23,17 @@ export type DesignContractComparator = (
   testOptions: DesignContractTestOptions,
 ) => Promise<DesignContractTestResult>;
 
-/** One accessibility rule a rendered case breaks, and where. */
+/** One rendered element an accessibility rule fails on, as axe-core reports it. */
+export type AccessibilityNode = { html: string; target: unknown[]; failureSummary?: string; impact?: string | null; [key: string]: unknown };
+
+/** One accessibility rule a rendered case breaks, as axe-core reports it. */
 export type AccessibilityViolation = {
   id: string;
-  impact: string | null;
+  impact?: string | null;
   help: string;
   helpUrl: string;
-  targets: string[];
+  nodes: AccessibilityNode[];
+  [key: string]: unknown;
 };
 
 /**
@@ -37,6 +41,21 @@ export type AccessibilityViolation = {
  * (its axe `config` and `options`), and returns the rules it breaks.
  */
 export type AccessibilityChecker = (element: HTMLElement, a11y: unknown) => Promise<AccessibilityViolation[]>;
+
+/** The rules one design contract case breaks. */
+export type CaseAccessibility = {
+  library: string;
+  fixture: string;
+  options: string[];
+  violations: AccessibilityViolation[];
+};
+
+export type CaseAccessibilityInput = Omit<ComponentContractTestInput, 'variant'> & {
+  variant?: Record<string, string>;
+  a11y: unknown;
+  /** The background a variant is meant for, such as a CSS color, so contrast is checked on it. */
+  surface?: (variant: Record<string, string>) => string | undefined;
+};
 
 export type DesignContractEngine = {
   compare: DesignContractComparator;
@@ -52,12 +71,6 @@ export type ComponentContractTestInput = {
   library: unknown;
   /** Test only this variant, such as `{ color: 'outline-white' }`, instead of every combination. */
   variant?: Record<string, string>;
-  /** Also check each case's default state for accessibility, with the story's `a11y` parameter. */
-  accessibility?: {
-    a11y: unknown;
-    /** The background a variant is meant for, such as a CSS color, so contrast is checked on it. */
-    surface?: (variant: Record<string, string>) => string | undefined;
-  };
 };
 
 export type PlannedLibraryTest =

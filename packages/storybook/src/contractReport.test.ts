@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  accessibilityViolationCount,
   DESIGN_CONTRACT_REPORT_TYPE,
   DESIGN_CONTRACT_STATUS_TYPE_ID,
   getContractAttentionCount,
@@ -10,6 +9,8 @@ import {
   mergePublishedContractResults,
   readPublishedContractResults,
   lastCompletedRun,
+  savedRun,
+  saveRun,
   updateContractResults,
   type ComponentContractReport,
   type ContractCaseSummary,
@@ -81,17 +82,16 @@ describe('design contract results', () => {
     expect(updateContractResults(next, run('button', []))).toEqual({ other: { report } });
   });
 
-  it('accepts a case\'s accessibility results and counts the rules broken', () => {
-    const violation = { id: 'color-contrast', impact: 'serious', help: 'Contrast', helpUrl: 'https://example.test/rule', targets: ['button'] };
-    const checked: ComponentContractReport = {
-      ...report,
-      needsAttention: false,
-      libraries: [{ key: 'web', title: 'Web Components', kind: 'tested', cases: [{ fixture: 'button', options: [], ok: true, counts: passedCounts, coverage: '', findings: [], accessibility: [violation] }] }],
-    };
-    expect(readPublishedContractResults({ version: 1, stories: { button: checked } })).toEqual({ button: { report: checked } });
-    expect(accessibilityViolationCount(checked)).toBe(1);
-    const invalid = { ...checked, libraries: [{ ...checked.libraries[0], cases: [{ fixture: 'button', options: [], ok: true, counts: passedCounts, coverage: '', findings: [], accessibility: [{ id: 'x' }] }] }] };
-    expect(() => readPublishedContractResults({ version: 1, stories: { button: invalid } })).toThrow();
+  it('saves the last run and reads it back after a restart', () => {
+    const items = new Map<string, string>();
+    const storage = { setItem: (key: string, value: string) => { items.set(key, value); }, getItem: (key: string) => items.get(key) ?? null };
+    const run = { componentTestStatuses: [{ storyId: 'button--default' }], reports: { 'button--default': [] } };
+    expect(savedRun(storage)).toBeUndefined();
+    saveRun(storage, run);
+    expect(savedRun(storage)).toEqual(run);
+    items.set([...items.keys()][0], '{not json');
+    expect(savedRun(storage)).toBeUndefined();
+    expect(() => saveRun({ setItem: () => { throw new Error('full'); } }, run)).not.toThrow();
   });
 
   it('reads the last finished run from the Vitest addon\'s stored state', () => {

@@ -13,7 +13,6 @@ import { useTheme } from 'storybook/theming';
 import { BeakerIcon } from '@storybook/icons';
 import type { TestRunResult } from '@storybook/addon-vitest/constants';
 import type { Entry } from '@az-digital/design-contract-testing';
-import type { AccessibilityViolation } from './types';
 import { GLOBAL } from '../constants';
 import {
   DESIGN_CONTRACT_STATUS_TYPE_ID,
@@ -22,6 +21,8 @@ import {
   getContractStatuses,
   groupContractCases,
   lastCompletedRun,
+  savedRun,
+  saveRun,
   mergePublishedContractResults,
   readPublishedContractResults,
   updateContractResults,
@@ -63,6 +64,7 @@ function setResultsState(next: ResultsState) {
 function recordRun(run: Parameters<typeof updateContractResults>[1]) {
   for (const { storyId } of run.componentTestStatuses) completedStoryIds.add(storyId);
   setResultsState({ ...resultsState, results: updateContractResults(resultsState.results, run) });
+  saveRun(localStorage, run);
 }
 
 async function loadPublishedResults() {
@@ -297,14 +299,6 @@ function VariantResults({
               {issues ? <Badge compact status="warning">{issues} need attention</Badge> : <Badge compact status="positive">Conforms</Badge>}{' '}
               {item.coverage}
             </p>
-            {item.accessibility && (
-              <div style={{ margin: '0 4px 8px' }}>
-                {item.accessibility.length
-                  ? <Badge compact status="negative">{item.accessibility.length} accessibility issues</Badge>
-                  : <Badge compact status="positive">Passes the accessibility check</Badge>}
-                {item.accessibility.length > 0 && <AccessibilityViolations violations={item.accessibility} />}
-              </div>
-            )}
             {item.entries ? (
               <table style={{ borderCollapse: 'collapse', fontSize: 12, minWidth: 680, width: '100%' }}>
                 <thead>
@@ -361,43 +355,10 @@ function VariantResults({
   );
 }
 
-/** The accessibility rules each case breaks, with links to their guidance. */
-function AccessibilityList({ cases }: { cases: ContractCaseSummary[] }) {
-  const theme = useTheme();
-  const checked = cases.filter((item) => item.accessibility);
-  const failing = checked.filter((item) => item.accessibility?.length);
-  if (!checked.length) return <EmptyTabContent title="This story's cases weren't checked for accessibility." />;
-  if (!failing.length) return <EmptyTabContent title={`All ${checked.length} cases pass the accessibility check.`} />;
-  return (
-    <ul style={{ listStyle: 'none', margin: 0, padding: '0 12px 12px' }}>
-      {failing.map((item) => (
-        <li key={CASE_LABEL(item.fixture, item.options)} style={{ borderBottom: `1px solid ${theme.appBorderColor}`, padding: '12px 0' }}>
-          <strong>{CASE_LABEL(item.fixture, item.options)}</strong>
-          <AccessibilityViolations violations={item.accessibility ?? []} />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function AccessibilityViolations({ violations }: { violations: AccessibilityViolation[] }) {
-  return (
-    <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
-      {violations.map((violation) => (
-        <li key={violation.id} style={{ marginBottom: 4 }}>
-          <a href={violation.helpUrl} target="_blank" rel="noreferrer">{violation.help}</a>{' '}
-          (<code>{violation.id}</code>{violation.impact ? `, ${violation.impact}` : ''}): {violation.targets.join(', ')}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function LibraryResults({ library }: { library: Extract<LibraryContractSummary, { kind: 'tested' }> }) {
   const theme = useTheme();
   const groups = groupContractCases(library.cases);
-  const inaccessible = library.cases.filter((item) => item.accessibility?.length);
-  const initialTab = inaccessible.length ? 'accessibility' : groups.findings.length ? 'findings' : groups.incomplete.length ? 'incomplete' : 'conforming';
+  const initialTab = groups.findings.length ? 'findings' : groups.incomplete.length ? 'incomplete' : 'conforming';
   const tab = (id: string, title: string, cases: ContractCaseSummary[], empty: string) => ({
     id,
     title: <span>{title} <Badge compact>{cases.length}</Badge></span>,
@@ -414,11 +375,6 @@ function LibraryResults({ library }: { library: Extract<LibraryContractSummary, 
           tab('findings', 'Findings', groups.findings, 'No cases with failed checks.'),
           tab('conforming', 'Conforming', groups.conforming, 'No conforming cases.'),
           tab('incomplete', 'Incomplete', groups.incomplete, 'No incomplete cases.'),
-          {
-            id: 'accessibility',
-            title: <span>Accessibility <Badge compact>{inaccessible.length}</Badge></span>,
-            children: <AccessibilityList cases={library.cases} />,
-          },
         ]}
       />
     </div>
@@ -513,6 +469,6 @@ addons.register(ADDON_ID, (api) => {
 async function loadLastRun() {
   const store = experimental_UniversalStore.create({ id: TEST_STORE_ID, leader: false });
   await store.untilReady();
-  const run = lastCompletedRun(store.getState());
+  const run = lastCompletedRun(store.getState()) ?? savedRun(localStorage);
   if (run) recordRun(run);
 }

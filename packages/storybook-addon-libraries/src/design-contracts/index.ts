@@ -1,7 +1,6 @@
-export { checkVariantArgs, createDesignContractHooks } from './hooks';
-export { createDesignContractTestRunner } from './runner';
+export { checkVariantArgs, createDesignContractHooks, mergeCaseViolations } from './hooks';
+export { createCaseAccessibilityCheck, createDesignContractTestRunner } from './runner';
 export {
-  accessibilityViolationCount,
   DESIGN_CONTRACT_REPORT_TYPE,
   DESIGN_CONTRACT_STATUS_TYPE_ID,
   getContractAttentionCount,
@@ -14,6 +13,8 @@ export {
   needsAttention,
   readPublishedContractResults,
   lastCompletedRun,
+  savedRun,
+  saveRun,
   updateContractResults,
 } from './report';
 export { planComponentTests, storyVariantCase, variantCases } from './plan';
@@ -28,7 +29,10 @@ export type {
 } from './report';
 export type {
   AccessibilityChecker,
+  AccessibilityNode,
   AccessibilityViolation,
+  CaseAccessibility,
+  CaseAccessibilityInput,
   ComponentContractTestInput,
   DesignContractComparator,
   DesignContractData,

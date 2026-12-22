@@ -1,5 +1,4 @@
 import type { DesignContractTestResult, Entry } from '@az-digital/design-contract-testing';
-import type { AccessibilityViolation } from './types';
 
 /** The `reporting.addReport` type for a component story's design contract tests. */
 export const DESIGN_CONTRACT_REPORT_TYPE = 'az-digital/design-contracts';
@@ -14,8 +13,6 @@ export type ContractCaseSummary = {
   coverage: string;
   findings: string[];
   entries?: Entry[];
-  /** The accessibility rules the case's default state breaks, when the story checks accessibility. */
-  accessibility?: AccessibilityViolation[];
 };
 
 export type LibraryContractSummary =
@@ -90,21 +87,13 @@ function isEntry(value: unknown): value is Entry {
     && isString(item.message);
 }
 
-function isViolation(value: unknown): value is AccessibilityViolation {
-  if (!value || typeof value !== 'object') return false;
-  const item = value as Record<string, unknown>;
-  return isString(item.id) && isStringOrNull(item.impact) && isString(item.help) && isString(item.helpUrl)
-    && Array.isArray(item.targets) && item.targets.every(isString);
-}
-
 function isCase(value: unknown): value is ContractCaseSummary {
   if (!value || typeof value !== 'object') return false;
   const item = value as Record<string, unknown>;
   if (!isString(item.fixture) || !Array.isArray(item.options) || !item.options.every(isString)
     || typeof item.ok !== 'boolean' || !isCounts(item.counts) || !isString(item.coverage)
     || !Array.isArray(item.findings) || !item.findings.every(isString)
-    || (item.entries !== undefined && (!Array.isArray(item.entries) || !item.entries.every(isEntry)))
-    || (item.accessibility !== undefined && (!Array.isArray(item.accessibility) || !item.accessibility.every(isViolation)))) return false;
+    || (item.entries !== undefined && (!Array.isArray(item.entries) || !item.entries.every(isEntry)))) return false;
   const { passed, failed, unsupported, unmapped, blocked } = item.counts;
   return item.ok === (passed > 0 && failed + unsupported + unmapped + blocked === 0);
 }
@@ -123,12 +112,6 @@ export function isComponentContractReport(value: unknown): value is ComponentCon
   return isString(report.component) && typeof report.needsAttention === 'boolean'
     && (report.variant === undefined || (Array.isArray(report.variant) && report.variant.every(isString)))
     && Array.isArray(report.libraries) && report.libraries.every(isLibrary);
-}
-
-/** How many accessibility rules a report's cases break, in every library. */
-export function accessibilityViolationCount(report: ComponentContractReport) {
-  return report.libraries.reduce((count, library) => count
-    + (library.kind === 'tested' ? library.cases.reduce((sum, item) => sum + (item.accessibility?.length ?? 0), 0) : 0), 0);
 }
 
 /** Drift and missing tests warn; only a broken test setup fails. */
@@ -304,4 +287,25 @@ export function updateContractResults(previous: Record<string, StoryContractResu
     else next[storyId] = readReport(found[0]);
   }
   return next;
+}
+
+// The last run's results, kept in the browser so they show again after
+// Storybook restarts, until a new run finishes.
+const SAVED_RUN_KEY = 'az-digital/design-contracts/last-run';
+
+export function saveRun(storage: Pick<Storage, 'setItem'>, run: CompletedRun) {
+  try {
+    storage.setItem(SAVED_RUN_KEY, JSON.stringify(run));
+  } catch {
+    // Storage full or unavailable: the results still show until a reload.
+  }
+}
+
+export function savedRun(storage: Pick<Storage, 'getItem'>) {
+  try {
+    const saved = storage.getItem(SAVED_RUN_KEY);
+    return saved ? lastCompletedRun({ currentRun: { ...JSON.parse(saved), finishedAt: 0 } }) : undefined;
+  } catch {
+    return undefined;
+  }
 }

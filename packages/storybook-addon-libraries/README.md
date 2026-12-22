@@ -179,8 +179,11 @@ from an adapter are not. The `lib:*` tags define the implementations in scope
 for that story's test. Record the agreed implementation scope in the component
 issue.
 
-The panel groups cases in **Findings**, **Conforming**, **Incomplete** and
-**Accessibility** tabs.
+The panel shows the last finished test run's results until the next run
+finishes. It keeps them in the browser's local storage, so they show again after
+a reload or a Storybook restart.
+
+The panel groups cases in **Findings**, **Conforming**, and **Incomplete** tabs.
 Counts are cases, not individual checks. A case with both failed and incomplete
 checks appears in both tabs; deliberately skipped checks do not make a case
 incomplete unless every check was skipped or no check was reported. The panel
@@ -208,15 +211,17 @@ every combination of the contract's variants. The test command doesn't repeat a
 variant story's cases or summary when a full-matrix story of the same component
 has run.
 
-In a test run, each case's default state is also checked for accessibility
-with axe-core, using the story's `a11y` parameter; `a11y: { test: 'off' }`
-skips it. Set `parameters.designContracts.surface` to a function from a case's
-variant to the CSS background it's meant for, such as
+Wherever Storybook's accessibility addon checks a story (browsing a story or a
+test run, not a docs page), each of its design contract cases is also drawn and
+checked with axe-core in its default state, using the story's `a11y` parameter;
+`a11y: { test: 'off' }` skips it. Set `parameters.designContracts.surface` to a
+function from a case's variant to the CSS background it's meant for, such as
 `({ color }) => color === 'outline-white' ? 'var(--az-color-brand-red)' : undefined`,
-so contrast is measured on it. A broken rule appears on the panel's
-**Accessibility** tab, and under each case in a variant story, and marks the
-story's accessibility result in the sidebar, as a warning for
-`a11y: { test: 'todo' }`. A command-line run fails the story.
+so contrast is measured on it. A broken rule is added to the story's own
+accessibility result, so it shows in the **Accessibility** panel, with each
+element's HTML starting with a comment naming its library and case, and marks the story in the sidebar, as
+a warning for `a11y: { test: 'todo' }`. A command-line run fails the story. The
+**Design contracts** panel shows contract results only.
 
 When `@az-digital/storybook-addon-tokens` is also installed, the variant view
 uses its token pill component for token values, including its details view and

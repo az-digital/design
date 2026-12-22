@@ -1,7 +1,7 @@
 import type { StoryContext } from '@storybook/react-vite';
 import type { LibrariesParameter } from '../types';
-import { accessibilityViolationCount, DESIGN_CONTRACT_REPORT_TYPE, type ComponentContractRun } from './report';
-import type { ComponentContractTestInput } from './types';
+import { DESIGN_CONTRACT_REPORT_TYPE, type ComponentContractRun } from './report';
+import type { AccessibilityViolation, CaseAccessibility, CaseAccessibilityInput, ComponentContractTestInput } from './types';
 
 /**
  * `parameters.designContracts`: `test: 'off'` leaves a story's checks out;
@@ -37,36 +37,60 @@ const isStandaloneRun = () => {
   }
 };
 
+const caseLabel = (item: CaseAccessibility) => `${item.library}, ${item.fixture} (${item.options.join(', ') || 'defaults'})`;
+
 /**
- * Fold the cases' accessibility failures into the story's own accessibility
- * report, so its sidebar mark and the test run's counts include every variant
- * in every library. A command-line run fails the story, as the addon does.
+ * Merge the cases' violations into an accessibility report's axe results, one
+ * entry per rule, each element labeled with its library and case.
  */
-function reportAccessibility(context: StoryContext, report: ComponentContractRun['report']) {
-  const count = accessibilityViolationCount(report);
-  if (!count) return;
+export function mergeCaseViolations(result: { violations?: AccessibilityViolation[] } | undefined, cases: CaseAccessibility[]) {
+  if (!result || typeof result !== 'object' || 'error' in result) return;
+  const violations = (result.violations ??= []);
+  for (const item of cases) {
+    for (const violation of item.violations) {
+      // The Accessibility panel shows each element's HTML, so name the case there too.
+      const nodes = violation.nodes.map((node) => ({
+        ...node,
+        html: `<!-- ${caseLabel(item)} -->\n${node.html}`,
+        failureSummary: `${caseLabel(item)}: ${node.failureSummary ?? violation.help}`,
+      }));
+      const existing = violations.find(({ id }) => id === violation.id);
+      if (existing) existing.nodes.push(...nodes);
+      else violations.push({ ...violation, nodes });
+    }
+  }
+}
+
+/**
+ * Put the cases' violations in the story's own accessibility report, which the
+ * Accessibility panel shows and the sidebar mark comes from. The accessibility
+ * addon adds that report after this hook, so merge as it's added. A
+ * command-line run fails the story, as the addon does.
+ */
+function reportAccessibility(context: StoryContext, cases: CaseAccessibility[]) {
+  const failing = cases.filter((item) => item.violations.length);
+  if (!failing.length) return;
   const mode = (context.parameters.a11y as A11yParameter | undefined)?.test === 'todo' ? 'warning' : 'failed';
-  const upgrade = (item: StoryReport) => {
-    if (item.type === 'a11y' && item.status !== 'failed') item.status = mode;
+  const merge = (item: StoryReport) => {
+    if (item.type !== 'a11y') return;
+    mergeCaseViolations(item.result as { violations?: AccessibilityViolation[] }, failing);
+    if (item.status !== 'failed') item.status = mode;
   };
   const reporting = context.reporting as unknown as { reports: StoryReport[]; addReport: (item: StoryReport) => unknown };
   const existing = reporting.reports.find((item) => item.type === 'a11y');
   if (existing) {
-    upgrade(existing);
+    merge(existing);
   } else {
-    // The accessibility addon's own check usually runs after this hook: raise
-    // its report's status as it's added.
     const addReport = reporting.addReport.bind(reporting);
     reporting.addReport = (item) => {
-      upgrade(item);
+      merge(item);
       return addReport(item);
     };
   }
   if (mode === 'failed' && isStandaloneRun()) {
-    const lines = report.libraries.flatMap((library) => library.kind !== 'tested' ? [] : library.cases.flatMap((item) =>
-      (item.accessibility ?? []).map((violation) =>
-        `${library.title} / ${item.fixture} (${item.options.join(', ') || 'defaults'}): ${violation.id}: ${violation.help} (${violation.targets.join(', ')})`)));
-    throw new Error(`The design contract fixtures break ${count} accessibility rules:\n${lines.join('\n')}`);
+    const lines = failing.flatMap((item) => item.violations.map((violation) =>
+      `${caseLabel(item)}: ${violation.id}: ${violation.help}`));
+    throw new Error(`The design contract cases break accessibility rules:\n${lines.join('\n')}`);
   }
 }
 
@@ -90,6 +114,8 @@ export type ComponentContractTestRunner = (
   input: ComponentContractTestInput,
 ) => Promise<ComponentContractRun | undefined>;
 
+export type CaseAccessibilityCheck = (input: CaseAccessibilityInput) => Promise<CaseAccessibility[]>;
+
 function describeError(error: unknown) {
   const messages: string[] = [];
   for (let current = error; current && messages.length < 5; current = current instanceof Error ? current.cause : undefined) {
@@ -102,20 +128,22 @@ function describeError(error: unknown) {
  * Run contract measurements before Storybook pauses transitions, then attach
  * their report in `afterEach`, alongside other Storybook test reports.
  * Supply the repository's contract data and browser-checking engine through
- * `runComponentContractTests`; browsing Storybook never runs the checks.
+ * `runComponentContractTests`; browsing Storybook never runs the contract
+ * tests. `checkCaseAccessibility` checks each case for accessibility, whenever
+ * the story's own accessibility check runs, and adds its results to that check's.
  */
 export function createDesignContractHooks(
   runComponentContractTests: ComponentContractTestRunner,
   reportRun: (run: ComponentContractRun, storyId: string) => Promise<void>,
+  checkCaseAccessibility?: CaseAccessibilityCheck,
 ) {
   type PendingResult = { run: ComponentContractRun } | { error: string; cause: unknown };
   const pending = new Map<string, PendingResult>();
 
   const beforeEach = async (context: StoryContext) => {
-    if (import.meta.env.MODE !== 'test') return;
     const component = (context.parameters.azLibraries as LibrariesParameter | undefined)?.component;
     const parameter = context.parameters.designContracts as DesignContractsParameter | undefined;
-    if (!component || parameter?.test === 'off') return;
+    if (!component || import.meta.env.MODE !== 'test' || parameter?.test === 'off') return;
     pending.delete(context.id);
     try {
       checkVariantArgs(context, parameter?.variant);
@@ -125,9 +153,6 @@ export function createDesignContractHooks(
         container: context.canvasElement,
         library: context.globals.library,
         variant: parameter?.variant,
-        accessibility: checksAccessibility(context)
-          ? { a11y: context.parameters.a11y, surface: parameter?.surface }
-          : undefined,
       });
       if (run) pending.set(context.id, { run });
     } catch (error) {
@@ -135,7 +160,8 @@ export function createDesignContractHooks(
     }
   };
 
-  const afterEach = async (context: StoryContext) => {
+  /** Attach the contract tests' report, from a test run's beforeEach. */
+  const reportContractTests = async (context: StoryContext) => {
     const result = pending.get(context.id);
     pending.delete(context.id);
     if (!result) return;
@@ -153,7 +179,26 @@ export function createDesignContractHooks(
       result: result.run.report,
     });
     await reportRun(result.run, context.id);
-    reportAccessibility(context, result.run.report);
+  };
+
+  const afterEach = async (context: StoryContext) => {
+    await reportContractTests(context);
+    // The cases' accessibility check runs wherever the story's own check does,
+    // after the story has drawn (axe skips a canvas that isn't shown yet), so
+    // the Accessibility panel and the sidebar mark agree. Docs pages skip it.
+    const component = (context.parameters.azLibraries as LibrariesParameter | undefined)?.component;
+    const parameter = context.parameters.designContracts as DesignContractsParameter | undefined;
+    if (component && checkCaseAccessibility && checksAccessibility(context) && context.viewMode !== 'docs') {
+      reportAccessibility(context, await checkCaseAccessibility({
+        component,
+        tags: context.tags,
+        container: context.canvasElement,
+        library: context.globals.library,
+        variant: parameter?.variant,
+        a11y: context.parameters.a11y,
+        surface: parameter?.surface,
+      }));
+    }
   };
 
   return { beforeEach, afterEach };

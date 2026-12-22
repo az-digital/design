@@ -28,11 +28,5 @@ export async function checkAccessibility(element: HTMLElement, a11y: unknown): P
   axe.reset();
   axe.configure(config);
   const result = await axe.run(element, options);
-  return result.violations.map((violation) => ({
-    id: violation.id,
-    impact: violation.impact ?? null,
-    help: violation.help,
-    helpUrl: violation.helpUrl,
-    targets: violation.nodes.map((node) => node.target.join(' ')),
-  }));
+  return result.violations as unknown as AccessibilityViolation[];
 }
