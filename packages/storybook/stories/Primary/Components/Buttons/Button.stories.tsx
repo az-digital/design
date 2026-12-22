@@ -128,5 +128,13 @@ const renderAllButtons: Story['render'] = (_args, { globals, tags }) => <AllButt
 // Write each story's tags and globals out in full: Storybook's indexer reads them
 // from the file without running it, so it can't see them through a shared object,
 // and the stories would then show in the sidebar.
-export const AllColorsAndSizes: Story = { tags: ['!dev', '!autodocs'], render: renderAllButtons };
-export const WebComponentsAllColorsAndSizes: Story = { tags: ['!dev', '!autodocs'], globals: { library: 'web' }, render: renderAllButtons };
+// These two stories are for the accessibility checks. Default already runs every
+// design contract case, so they don't run them again.
+const accessibilityOnly = { designContracts: { test: 'off' } };
+export const AllColorsAndSizes: Story = { tags: ['!dev', '!autodocs'], parameters: accessibilityOnly, render: renderAllButtons };
+export const WebComponentsAllColorsAndSizes: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: { library: 'web' },
+  parameters: accessibilityOnly,
+  render: renderAllButtons,
+};
