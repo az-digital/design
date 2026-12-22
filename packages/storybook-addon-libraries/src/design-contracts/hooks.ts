@@ -10,6 +10,11 @@ import type { ComponentContractTestInput } from './types';
 export type DesignContractsParameter = {
   test?: 'todo' | 'off';
   variant?: Record<string, string>;
+  /**
+   * Contract options with no story of their own, each with the reason, such as
+   * `{ 'color.blue': "Not one of the Figma component's colors." }`.
+   */
+  noStory?: Record<string, string>;
   /** The background each variant is meant for, such as a CSS color, for its accessibility check. */
   surface?: (variant: Record<string, string>) => string | undefined;
 };
@@ -65,6 +70,22 @@ function reportAccessibility(context: StoryContext, report: ComponentContractRun
   }
 }
 
+/**
+ * A variant story names its variant and sets the args that show it; check
+ * they agree, so its panel never shows one variant's results beside another.
+ * Only the props named like a contract axis, such as `color`, are compared.
+ */
+export function checkVariantArgs(context: Pick<StoryContext, 'id' | 'args' | 'parameters'>, variant: Record<string, string> | undefined) {
+  const props = (context.parameters.azLibraries as LibrariesParameter | undefined)?.props;
+  if (!variant || !props) return;
+  const drawn = props(context.args) as Record<string, unknown> | undefined;
+  for (const [axis, option] of Object.entries(variant)) {
+    if (drawn && Object.hasOwn(drawn, axis) && drawn[axis] !== option) {
+      throw new Error(`${context.id}: its variant has ${axis} "${option}", but its args draw ${axis} "${String(drawn[axis])}". Set args that show the variant.`);
+    }
+  }
+}
+
 export type ComponentContractTestRunner = (
   input: ComponentContractTestInput,
 ) => Promise<ComponentContractRun | undefined>;
@@ -97,6 +118,7 @@ export function createDesignContractHooks(
     if (!component || parameter?.test === 'off') return;
     pending.delete(context.id);
     try {
+      checkVariantArgs(context, parameter?.variant);
       const run = await runComponentContractTests({
         component,
         tags: context.tags,

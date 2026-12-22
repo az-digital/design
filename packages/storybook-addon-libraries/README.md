@@ -191,7 +191,15 @@ row's details for the full finding and suggested fix.
 
 A story can test only the variant it shows by setting
 `parameters.designContracts.variant`, with one option per contract axis, for
-example `{ color: 'outline-white' }`. Its panel then shows that variant's
+example `{ color: 'outline-white' }`. `variantStory(variant, args)` makes such
+a story, with the args that show the variant in the controls:
+
+```tsx
+export const OutlineRed = variantStory<ButtonArgs>({ color: 'outline-red' }, { Style: 'Outline' });
+```
+
+A test run fails a variant story whose args draw a different option for an
+axis the component's props share, such as `color`. Its panel then shows that variant's
 contract rows by part, state, property and value, each with its result and
 drawn value; rows that fail or can't be checked are annotated with what was
 found and the suggested fix. A link opens the component's docs page for the

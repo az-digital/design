@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { componentStories } from '@az-digital/storybook-addon-libraries';
+import { componentStories, variantStory } from '@az-digital/storybook-addon-libraries';
 import type { ButtonColor, ButtonProps, ButtonSize } from '@az-digital/components-html';
 
 // The button in whichever component library the toolbar selects. The controls
@@ -53,6 +53,10 @@ const meta = {
     }),
     parameters: {
       designContracts: {
+        noStory: {
+          'color.blue': "Not one of the Figma component's colors, which the controls follow.",
+          'color.outline-blue': "Not one of the Figma component's colors, which the controls follow.",
+        },
         surface: ({ color = 'red' }: Record<string, string>) => `var(--az-color-brand-${surfaces[color as ButtonColor]})`,
       },
     },
@@ -89,28 +93,14 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = { tags: ['!dev'] };
 
 // One story per contract variant the controls can show, so its drawer has the
-// contract for that variant with the selected library's results. The
-// contract's Blue buttons aren't in the Figma component's colors.
-const variantStory = (args: Partial<ButtonArgs>): Story => {
-  const { Color, Size, Style } = { ...meta.args, ...args };
-  const size = sizes[Size];
-  return {
-    args,
-    parameters: {
-      designContracts: {
-        variant: { color: colors[Color][Style], ...(size ? { size } : {}) },
-      },
-    },
-  };
-};
-
-export const Red = variantStory({});
-export const OutlineRed = variantStory({ Style: 'Outline' });
-export const Rain = variantStory({ Color: 'Rain' });
-export const OutlineRain = variantStory({ Color: 'Rain', Style: 'Outline' });
-// Storybook reads a story's name statically, so set it here, not in variantStory.
-export const WhiteRedText: Story = { ...variantStory({ Color: 'White on Red' }), name: 'White, Red text' };
-export const WhiteBlueText: Story = { ...variantStory({ Color: 'White on Arroyo Blue' }), name: 'White, Blue text' };
-export const OutlineWhite = variantStory({ Color: 'White on Red', Style: 'Outline' });
-export const Small = variantStory({ Size: 'Small' });
-export const Large = variantStory({ Size: 'Large' });
+// contract for that variant with the selected library's results.
+export const Red = variantStory<ButtonArgs>({ color: 'red' });
+export const OutlineRed = variantStory<ButtonArgs>({ color: 'outline-red' }, { Style: 'Outline' });
+export const Rain = variantStory<ButtonArgs>({ color: 'rain' }, { Color: 'Rain' });
+export const OutlineRain = variantStory<ButtonArgs>({ color: 'outline-rain' }, { Color: 'Rain', Style: 'Outline' });
+// Storybook reads a story's name statically, so set it here.
+export const WhiteRedText: Story = { ...variantStory<ButtonArgs>({ color: 'white-text-red' }, { Color: 'White on Red' }), name: 'White, Red text' };
+export const WhiteBlueText: Story = { ...variantStory<ButtonArgs>({ color: 'white-text-blue' }, { Color: 'White on Arroyo Blue' }), name: 'White, Blue text' };
+export const OutlineWhite = variantStory<ButtonArgs>({ color: 'outline-white' }, { Color: 'White on Red', Style: 'Outline' });
+export const Small = variantStory<ButtonArgs>({ color: 'red', size: 'small' }, { Size: 'Small' });
+export const Large = variantStory<ButtonArgs>({ color: 'red', size: 'large' }, { Size: 'Large' });

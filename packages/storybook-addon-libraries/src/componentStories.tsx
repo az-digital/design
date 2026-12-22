@@ -112,3 +112,18 @@ export function componentStories<Args, Props>(
     },
   };
 }
+
+/**
+ * A story for one design contract variant, such as `{ color: 'outline-red' }`,
+ * with the args that show it in the controls. Its Design contracts panel lists
+ * that variant's contract rows and results, and its tests run only that
+ * variant's cases. Write the variant out in full: the Storybook package's
+ * tests read it from the file to check that every contract option has a story.
+ *
+ * ```tsx
+ * export const OutlineRed = variantStory<ButtonArgs>({ color: 'outline-red' }, { Style: 'Outline' });
+ * ```
+ */
+export function variantStory<Args>(variant: Record<string, string>, args: Partial<Args> = {}) {
+  return { args, parameters: { designContracts: { variant } } };
+}

@@ -1,4 +1,4 @@
-export { createDesignContractHooks } from './hooks';
+export { checkVariantArgs, createDesignContractHooks } from './hooks';
 export { createDesignContractTestRunner } from './runner';
 export {
   accessibilityViolationCount,
