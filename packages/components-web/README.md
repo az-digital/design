@@ -45,7 +45,8 @@ A starting page that uses everything above. `main.js` is bundled by your build t
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Page title | The University of Arizona</title>
-    <!-- Proxima Nova and Garamond Premier Pro, from the Adobe Fonts kit Storybook uses. -->
+    <!-- Proxima Nova and Garamond Premier Pro, from the university's Adobe Fonts kit, which Storybook
+         uses too. If the fonts don't load on your site's domain, ask Arizona Digital to add it. -->
     <link rel="stylesheet" href="https://use.typekit.net/sgx0zzg.css" crossorigin="anonymous">
     <script type="module" src="./main.js"></script>
   </head>
@@ -128,6 +129,7 @@ This package is TypeScript source with no build step; Storybook reads it directl
 
 - [ ] Review each element in Storybook with the Library toolbar set to Web Components, including its **Code** panel.
 - [ ] Its contract check story passes in `npm run test:storybook`.
+- [ ] Every component has a story pinned to Web Components (`globals: { library: 'web' }`), so `npm run test:storybook` checks its accessibility with axe, shadow DOM included. Review keyboard operation, focus and screen reader behavior by hand: automated checks don't replace that.
 - [ ] Test the elements on a plain page with only `tokens.css` and Proxima Nova: registration, attribute changes after render, keyboard behavior and accessible names.
 - [ ] Before moving the package from `preview` to `supported`, verify it on a real site and record what was checked.
 - [ ] Follow the shared [component contribution and definition-of-done checklist](../storybook/stories/Primary/Components/Contributing.mdx).

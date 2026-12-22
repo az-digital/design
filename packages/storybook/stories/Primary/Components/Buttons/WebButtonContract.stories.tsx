@@ -34,6 +34,16 @@ const hover = {
 const meta = {
   title: 'Primary/Components/Buttons/Web Components contract check',
   tags: ['!dev', '!autodocs'],
+  parameters: {
+    // Accessibility checks are off for this story only, because it isn't an
+    // audit of the component: it draws every color on one white page to compare
+    // each with the contract, so the Rain and white buttons, which are for blue
+    // and red surfaces, have no contrast to measure. Button's "Web Components
+    // all colors and sizes" story draws the same <az-button> markup on each
+    // color's own surface and runs the accessibility checks. Remove this
+    // exception if this story ever draws each color on its surface.
+    a11y: { test: 'off' },
+  },
   render: () => {
     defineAzButton();
     return <div dangerouslySetInnerHTML={{ __html: markup }} />;
