@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { readPublishedContractResults } from '../packages/storybook-addon-libraries/src/design-contracts/report.ts';
+import { readPublishedContractResults, reportedRuns } from '../packages/storybook-addon-libraries/src/design-contracts/report.ts';
 
 const args = process.argv.slice(2);
 const reportPrefix = '--storybook-report=';
@@ -44,9 +44,7 @@ if (unknown.length || reportOptions.length > 1 || reportOptions.some((arg) => ar
         && run.report && typeof run.report.component === 'string' && typeof run.report.needsAttention === 'boolean'
         && Array.isArray(run.report.libraries) && Array.isArray(run.cases);
       if (!runs.every(valid)) throw new Error('A component story produced an invalid design contract report.');
-      // A story scoped to one variant repeats cases a full-matrix story of its component has tested.
-      const full = new Set(runs.filter((run) => !run.report.variant).map((run) => run.report.component));
-      const reported = runs.filter((run) => !run.report.variant || !full.has(run.report.component));
+      const reported = reportedRuns(runs);
       const keys = new Set();
       const cases = runs.flatMap((run) => run.cases).filter((item) => {
         const key = JSON.stringify([item.library, item.component, item.fixture, item.options]);

@@ -164,7 +164,7 @@ untested implementations and components without contracts. Drift and missing
 coverage are reported without blocking CI, while setup errors fail. Agree on
 the implementations and cases in the component issue; discovery cannot decide
 which implementations are in scope. See the
-[library addon guide](https://github.com/az-digital/design/tree/main/packages/storybook-addon-libraries#library-registration-and-design-contract-tests).
+[library addon guide](https://github.com/az-digital/design/tree/main/packages/storybook-addon-libraries#design-contract-tests).
 
 ## Format interoperability
 

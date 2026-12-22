@@ -8,7 +8,7 @@ data; each implementation supplies its own fixtures and part mappings.
 ## Tests in the design repository
 
 Each library configures tests on its Storybook adapter, alongside the rendering
-it already registers. The [library addon guide](https://github.com/az-digital/design/tree/main/packages/storybook-addon-libraries#library-registration-and-design-contract-tests)
+it already registers. The [library addon guide](https://github.com/az-digital/design/tree/main/packages/storybook-addon-libraries#design-contract-tests)
 explains fixtures, variant props, part mappings, optional parts and skips.
 
 In a source checkout, run `npm run test:design-contracts` to test the component

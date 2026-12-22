@@ -98,7 +98,7 @@ The element's shadow-root styles provide all of its component styling, including
 - Name elements with the `az-` prefix and attributes after the contract's variant axes and option names. Put shared prop types in `src/types.ts`.
 - Add a markup function to `src/markup.ts` and the component to `storybook/adapter.ts`, keyed by its contract id, so the **Code** panel shows exactly what renders.
 - Configure fixtures and map the element's shadow-root parts on its Storybook
-  adapter. The [library addon guide](https://github.com/az-digital/design/tree/main/packages/storybook-addon-libraries#library-registration-and-design-contract-tests)
+  adapter. The [library addon guide](https://github.com/az-digital/design/tree/main/packages/storybook-addon-libraries#design-contract-tests)
   describes the configuration. The browser driver uses real pointer and
   keyboard input; don't substitute custom properties for hovered or pressed styles.
 
@@ -120,7 +120,7 @@ This package is TypeScript source with no build step; Storybook reads it directl
 
 - [ ] Review each element in Storybook with the Library toolbar set to Web Components, including its **Code** panel.
 - [ ] Its design contract results conform, with any findings and skips reviewed. See the [testing library guide](https://github.com/az-digital/design/tree/main/packages/design-contract-testing).
-- [ ] Every component has a story pinned to Web Components (`globals: { library: 'web' }`), so `npm run test:storybook` checks its accessibility with axe, shadow DOM included. Review keyboard operation, focus and screen reader behavior by hand: automated checks don't replace that.
+- [ ] Every component has a design contract test, so `npm run test:storybook` checks each variant's accessibility with axe, shadow DOM included. Web Components is Storybook's default library, so its stories need no pinned copies. Review keyboard operation, focus and screen reader behavior by hand: automated checks don't replace that.
 - [ ] Test the elements on a plain page with only `tokens.css` and Proxima Nova: registration, attribute changes after render, keyboard behavior and accessible names.
 - [ ] Before moving the package from `preview` to `supported`, verify it on a real site and record what was checked.
 - [ ] Follow the shared [component contribution and definition-of-done checklist](https://github.com/az-digital/design/blob/main/packages/storybook/stories/Primary/Components/Contributing.mdx).

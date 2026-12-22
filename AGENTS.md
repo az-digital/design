@@ -65,7 +65,7 @@ When you add or fill in a docs page, link it from every overview above it, so it
 Lay out a component's docs page the way the Button page is (`Primary/Components/Buttons/Button.mdx` and `Button.stories.tsx`):
 
 1. A one-sentence description, then `<Canvas of={…Stories.Default} sourceState="hidden" />` and `<Controls />` for a story that renders the component in the library the toolbar selects: the Web Component, the contract-matched visual reference, or Arizona Bootstrap's markup as its latest release ships it. Tag the story `'!dev'` so it shows on the docs page, not as its own sidebar entry. Its controls follow the Figma component's properties where there is one. Its design contract tests cover every combination of the contract's variants.
-   Add a story for each contract variant the controls can show, with `parameters.designContracts.variant` set to that variant, so its **Design contracts** panel shows the variant's contract and results.
+   Add a story for each contract option the controls can show, made with `variantStory`, so its **Design contracts** panel shows that option's contract rows and results; list an option the controls can't show in `designContracts.noStory` with the reason. When the design contract test draws more than one form, such as a card with and without a header, add a story per form with `parameters.designContracts.fixture`. Every component needs at least one story in the sidebar besides `Default`; `packages/storybook/src/variantStories.test.ts` checks all of this.
    The Actions and Interactions tabs are off by default; turn Interactions on (`interactions: { disable: false }`) only for stories with a play function.
 2. A short note for each library, in `<ForLibrary value="…">`: for Web Components, that it's checked against the contract; for Arizona Bootstrap, where its release differs from the contract, if it does. Check computed styles in the browser rather than guessing.
 3. The design decisions, by topic (colors, size, keyboard focus, motion), with design token pills.
@@ -108,7 +108,7 @@ finishing. Follow its refusals; don't work around them.
   differences; they don't fail the build.
 - **Tests:** configure fixtures and part mappings in each implementation's
   Storybook adapter, not in the contract. Follow the
-  [library addon guide](./packages/storybook-addon-libraries/README.md#library-registration-and-design-contract-tests)
+  [library addon guide](./packages/storybook-addon-libraries/README.md#design-contract-tests)
   and [testing library guide](./packages/design-contract-testing/README.md). Run `npm run
   test:design-contracts`, `npm run test:design-contract-testing` when changing the testing library,
   and the relevant platform and Storybook tests; `npm run test:storybook` must pass. Review untested components

@@ -155,6 +155,22 @@ export function mergePublishedContractResults(
 }
 
 /** The rows that didn't pass, or weren't checked, in a case. */
+/**
+ * The runs a test summary reports: one story per component that tests every
+ * combination, and a variant or form story only for a component without one,
+ * since otherwise its cases are repeats.
+ */
+export function reportedRuns<Run extends { report: ComponentContractReport }>(runs: readonly Run[]) {
+  const full = new Set(runs.filter(({ report }) => !isScopedReport(report)).map(({ report }) => report.component));
+  const seen = new Set<string>();
+  return runs.filter(({ report }) => {
+    if (isScopedReport(report)) return !full.has(report.component);
+    if (seen.has(report.component)) return false;
+    seen.add(report.component);
+    return true;
+  });
+}
+
 /** Whether a story tests one variant or form, so its panel shows that case's contract rows. */
 export function isScopedReport(report: ComponentContractReport) {
   return Boolean(report.variant || report.fixture);

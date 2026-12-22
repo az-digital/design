@@ -231,7 +231,7 @@ Component implementation and design contract results, and a test plan:
 Each library's Storybook adapter configures a component's design contract test
 (`designContractTest`): its fixtures, and a `target` that maps contract parts to the
 rendered elements. See the
-[library addon guide](../../../packages/storybook-addon-libraries/README.md#library-registration-and-design-contract-tests)
+[library addon guide](../../../packages/storybook-addon-libraries/README.md#design-contract-tests)
 and the [testing library guide](../../../packages/design-contract-testing/README.md).
 
 - Map `root` and every part the contract has, even when two parts are one element: a

@@ -4,6 +4,7 @@ import {
   DESIGN_CONTRACT_STATUS_TYPE_ID,
   getContractAttentionCount,
   isScopedReport,
+  reportedRuns,
   getContractStatus,
   getContractStatuses,
   groupContractCases,
@@ -238,6 +239,19 @@ describe('design contract results', () => {
     expect(getContractAttentionCount({ report: scoped }, 'html')).toBe(2);
     expect(readPublishedContractResults({ version: 1, stories: { 'button--red': scoped } })['button--red']).toEqual({ report: scoped });
     expect(() => readPublishedContractResults({ version: 1, stories: { 'button--red': { ...scoped, variant: 'color.red' } } })).toThrow('invalid');
+  });
+
+  it('reports one every-combination story per component, and scoped stories only without one', () => {
+    const run = (component: string, scope: Partial<ComponentContractReport> = {}) => ({
+      report: { component, needsAttention: false, libraries: [], ...scope } as ComponentContractReport,
+    });
+    const button = run('button');
+    const header = run('brand-header');
+    const runs = [
+      run('button', { variant: ['color.red'] }), button, run('card', { fixture: 'with header and footer' }),
+      header, run('brand-header'), run('card', { fixture: 'without header or footer' }),
+    ];
+    expect(reportedRuns(runs)).toEqual([button, runs[2], header, runs[5]]);
   });
 
   it('treats a story scoped to one form like one scoped to a variant', () => {

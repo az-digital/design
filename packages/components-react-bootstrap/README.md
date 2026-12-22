@@ -27,7 +27,7 @@ Use the design tokens referenced by a component's contract for shared decisions,
 - Add or update the corresponding Storybook story and docs.
 - When implementing a component, configure its fixtures and part mappings on
   its Storybook adapter. See
-  the [library addon guide](https://github.com/az-digital/design/tree/main/packages/storybook-addon-libraries#library-registration-and-design-contract-tests).
+  the [library addon guide](https://github.com/az-digital/design/tree/main/packages/storybook-addon-libraries#design-contract-tests).
 
 ### Build and lint
 

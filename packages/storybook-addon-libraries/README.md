@@ -11,6 +11,9 @@ The design system has component libraries, including Arizona Bootstrap markup an
 - **Placeholders.** Selecting a library a component doesn't have shows a placeholder with a link to contribute it, instead of breaking.
 - **Stylesheets.** Each library's stylesheets load across the entire preview while it's selected, including docs pages without stories.
 - **Sidebar filtering.** Each component story carries a `lib:<key>` tag per library, so Storybook's built-in tag filter can show one library's components.
+- **Design contract tests.** A library's adapter can test each component against its design contract, in every variant, with results in a **Design contracts** panel and the sidebar. See [Design contract tests](#design-contract-tests).
+- **Variant and form stories.** `variantStory` makes a story for one contract option, so reviewers can open it and see only its results.
+- **Accessibility in every variant.** A design contract test also checks each variant it draws with axe-core, in every library, on the background it's meant for.
 
 ## Add a library
 
@@ -55,7 +58,7 @@ A library is any package, in this workspace or a dependency of the Storybook pro
   </tbody>
 </table>
 
-[`library.schema.json`](./library.schema.json) is the JSON Schema for the manifest. Storybook refuses to start with an invalid manifest or two libraries sharing a key, including keys changed by `overrides`. A manifest saved with an error while Storybook runs is logged, and the last valid libraries stay until it's fixed. In the Arizona Digital design repository, `npm run test:storybook` checks every manifest and adapter.
+[`library.schema.json`](./library.schema.json) is the JSON Schema for the manifest. Storybook refuses to start with an invalid manifest or two libraries sharing a key, including keys changed by `overrides`. A manifest saved with an error while Storybook runs is logged, and the last valid libraries stay until it's fixed.
 
 The field is `azDesign`, not `storybook`, because Storybook Composition already uses `storybook` in `package.json`. The manifest doesn't list components: the adapter does.
 
@@ -116,12 +119,13 @@ const meta = {
 - `componentStories` turns on the **Code** panel. On an MDX page, `<Canvas sourceState="hidden">` gives reviewers a **Show code** button that follows the toolbar.
 - Pass any other parameters (say a Figma design link) through `componentStories`' `parameters` option — it merges them with its own, including nested `docs`. A meta-level `parameters` after the spread would replace the helper's and hide the Code panel.
 
-## Library registration and design contract tests
+## Design contract tests
 
-The same adapter that draws a component can configure its browser design contract
-test. This keeps the fixture and the mapping from contract parts to rendered
-elements with the library, not in the shared contract or a separate registry.
-For example, an HTML button can add:
+A library's adapter can also give each component a design contract test: a browser check that draws the component in every combination of its contract's variants and compares what it draws with the contract. The fixtures and the mapping from contract parts to rendered elements stay with the library, not in the shared contract.
+
+### Configure a test
+
+Add `designContractTest` to the component in the adapter, beside `render` and `source`:
 
 ```ts
 import type { DesignContractTest } from '@az-digital/storybook-addon-libraries';
@@ -139,124 +143,66 @@ const buttonTest: DesignContractTest<ButtonProps> = {
   },
 };
 
-// In the adapter's components.button, alongside render and source:
-// designContractTest: buttonTest
+// In the adapter's components.button: designContractTest: buttonTest
 ```
 
-- Each fixture names the case and supplies shared props from contract variant
-  options. The runner tries omitted axes as well as every explicit option
-  combination, so the real default is tested too. Translate the options to
-  the library's API in `props` when their names differ.
-- `target` finds the rendered elements. Map `root` and every applicable
-  contract part; use `focus`, `hover` or `press` when the interaction target
-  differs from `root`. It can be async, for example to wait for a custom
-  element and map elements inside its shadow root.
-- Use `prepare(container)` for necessary containing layout, and
-  `implementation: { name, file }` to identify where to fix findings.
-  A fixture may declare `optionalParts` and narrow `skip` rules with reasons.
-  Missing required parts, unsupported properties and unreachable states are
-  reported, not silently counted as passes.
+- Each fixture names a form of the component and supplies its shared props from the contract's variant options. The test tries each axis left out as well as every option, so the real default is tested too. Translate the options to the library's API in `props` when their names differ.
+- `target` finds the rendered elements. Map `root` and every applicable contract part; use `focus`, `hover` or `press` when the interaction target differs from `root`. It can be async, for example to wait for a custom element and map elements inside its shadow root.
+- `prepare(container)` sets up any containing layout the component needs, and `implementation: { name, file }` says where to fix findings. A fixture can declare `optionalParts`, and narrow `skip` rules with reasons.
+- Missing required parts, unsupported properties and unreachable states are reported, not counted as passes.
 
-The libraries addon owns the Storybook lifecycle integration, per-story
-statuses, and **Design contracts** panel. A Storybook project supplies its
-contract data and browser-checking engine to `createDesignContractTestRunner`,
-then registers the returned `beforeEach` and `afterEach` hooks in preview
-annotations. The addon measures before Storybook pauses transitions and attaches
-the result in `afterEach`. This keeps contract/token data and browser-checker
-setup with the project, while the addon associates checks and results with
-component stories.
+A story tests the libraries its `lib:*` tags name, or every registered library when it has none. A library's component with no `designContractTest` is reported as **untested**; components with no contract, and libraries with a `ref`, are reported too. Components a library doesn't have aren't.
 
-In the Arizona Digital design repository, each story checks the
-implementations named by its `lib:*` tags (or all registered libraries when it
-has no such tags). The panel shows only the selected library's latest results;
-use the Library switch to inspect another implementation. The story's sidebar
-status indicator follows that selection. `npm run test:design-contracts` runs
-the same story checks in Chromium and returns their coverage and findings.
+### Run the tests
 
-An adapter component with no test is **untested**. Components without
-contracts and libraries with a `ref` are also reported; components absent
-from an adapter are not. The `lib:*` tags define the implementations in scope
-for that story's test. Record the agreed implementation scope in the component
-issue.
+A Storybook project supplies its contract data and browser-checking engine to `createDesignContractTestRunner`, and registers the `beforeEach` and `afterEach` hooks it returns in its preview annotations. The tests run only in a test run, such as Storybook's testing widget or Vitest, not while browsing. The hooks measure before Storybook pauses transitions and attach the result to the story in `afterEach`.
 
-The panel shows the last finished test run's results until the next run
-finishes. It keeps them in the browser's local storage, so they show again after
-a reload or a Storybook restart.
+Drift and missing coverage are reported without failing the story; a broken test setup fails it. A library's `preview` or `supported` status describes the library, not its test results. The [testing library guide](https://github.com/az-digital/design/tree/main/packages/design-contract-testing) explains the result codes and coverage.
 
-The panel groups cases in **Findings**, **Conforming**, and **Incomplete** tabs.
-Counts are cases, not individual checks. A case with both failed and incomplete
-checks appears in both tabs; deliberately skipped checks do not make a case
-incomplete unless every check was skipped or no check was reported. The panel
-tab's badge counts the selected library's nonconforming cases, or shows one
-when it has no test or contract. Findings and incomplete checks are shown in a
-table by variant, state, property, expected value, and actual value. Expand a
-row's details for the full finding and suggested fix.
+### Stories for one variant or form
 
-A story can test only the form it shows by setting
-`parameters.designContracts.fixture` to the fixture's name, such as
-`'with header and footer'`, and only the variant it shows by setting
-`parameters.designContracts.variant`, with one option per contract axis, for
-example `{ color: 'outline-white' }`. `variantStory(variant, args)` makes such
-a story, with the args that show the variant in the controls:
+A component's Default story tests every combination. To let reviewers open one option or form and see just its results, give it a story of its own:
+
+- **One variant:** `variantStory(variant, args)` sets `parameters.designContracts.variant`, with one option per contract axis, and the args that show it in the controls. A test run fails the story if its args draw a different option for an axis the component's props share, such as `color`.
+
+  ```tsx
+  export const OutlineRed = variantStory<ButtonArgs>({ color: 'outline-red' }, { Style: 'Outline' });
+  ```
+
+- **One form:** set `parameters.designContracts.fixture` to the fixture's name, such as `'with header and footer'`.
+
+### Read the results
+
+The **Design contracts** panel shows the selected library's results for the open story, and the story's sidebar status follows the same library. Switch the library to see another implementation. The panel keeps the last finished run's results until the next run finishes, in the browser's local storage, so they show again after a reload or a Storybook restart.
+
+- **Default, or any story that tests every combination:** the cases are grouped in **Findings**, **Conforming** and **Incomplete** tabs. Counts are cases, not checks. A case with both failed and incomplete checks is in both tabs; deliberately skipped checks make a case incomplete only if every check was skipped or none was reported. Findings and incomplete checks are listed by variant, state, property, expected value and drawn value; expand a row for the full finding and suggested fix. The tab's badge counts the nonconforming cases.
+- **A variant or form story:** the panel lists that case's contract rows by part, state, property and value, each with its result and drawn value. Rows that fail or can't be checked show what was found and the suggested fix, and the badge counts them. **Open the full contract** opens the component's docs page.
+
+The badge shows one when the selected library has no test or the component has no contract. With `@az-digital/storybook-addon-tokens` installed, token values show as its token pills, with their details and color swatches; without it, as plain token names.
+
+### Published results
+
+A static Storybook has no test runs, so the panel loads published results from `design-contract-results.json` beside `index.html`: `{ "version": 1, "stories": { "<story-id>": <ComponentContractReport> } }`. It labels them as published, and reports a missing or invalid file instead of treating it as a pass. When results are published, a docs page's toolbar links to its stories' results, including stories hidden from the sidebar.
+
+### Accessibility of every variant
+
+In a test run of a story that tests every combination, each case is also drawn in its default state and checked with axe-core, in every library the story tests, with the story's `a11y` parameter; `a11y: { test: 'off' }` skips it. Set `parameters.designContracts.surface` to a function from a case's variant to the CSS background it's meant for, so contrast is measured on it:
+
+```ts
+surface: ({ color }) => (color === 'outline-white' ? 'var(--az-color-brand-red)' : undefined),
+```
+
+A broken rule is added to the story's own accessibility result. Each element's HTML starts with a comment naming its library and case, and the story is marked in the sidebar, as a warning for `a11y: { test: 'todo' }`. A command-line run fails the story. Browsing a story, and a variant or form story, checks only what's on the canvas.
+
+## Accessibility in every library
+
+A story's own accessibility check, such as `@storybook/addon-a11y`'s, sees only the library the story is drawn with: the toolbar's, or in a test run the default. A component is checked in each library it lists when that library's adapter has a design contract test for it (see [Accessibility of every variant](#accessibility-of-every-variant)), or when the story file has a story pinned to that library. Pin a story with `globals` at the story level, and keep it out of the sidebar and docs:
 
 ```tsx
-export const OutlineRed = variantStory<ButtonArgs>({ color: 'outline-red' }, { Style: 'Outline' });
+export const ArizonaBootstrap: Story = { tags: ['!dev', '!autodocs'], globals: { library: 'html' } };
 ```
 
-A test run fails a variant story whose args draw a different option for an
-axis the component's props share, such as `color`. Its panel then shows that variant's
-contract rows by part, state, property and value, each with its result and
-drawn value; rows that fail or can't be checked are annotated with what was
-found and the suggested fix. A link opens the component's docs page for the
-full contract. Its badge counts those rows. A story scoped to one form with
-`fixture` gets the same table for that form. Without a `variant` or `fixture`,
-a story tests every combination of the contract's variants and fixtures. The test command doesn't repeat a
-variant story's cases or summary when a full-matrix story of the same component
-has run.
-
-In a test run of a story that tests every combination (one with no `variant`
-or `fixture`, such as Default), each design contract case is also drawn and
-checked with axe-core in its default state, in every library the story lists,
-using the story's `a11y` parameter; `a11y: { test: 'off' }` skips it. Set
-`parameters.designContracts.surface` to a function from a case's variant to
-the CSS background it's meant for, such as
-`({ color }) => color === 'outline-white' ? 'var(--az-color-brand-red)' : undefined`,
-so contrast is measured on it. A broken rule is added to that story's
-accessibility result, with each element's HTML starting with a comment naming
-its library and case, so it shows in the test widget and marks the story's
-group in the sidebar, as a warning for `a11y: { test: 'todo' }`. A
-command-line run fails the story. Browsing a story, and a variant or form
-story, check only what's on the canvas. The **Design contracts** panel shows
-contract results only.
-
-When `@az-digital/storybook-addon-tokens` is also installed, the variant view
-uses its token pill component for token values, including its details view and
-color swatches. Without that addon, token names show as plain text.
-
-In a static Storybook, the addon loads published results from
-`design-contract-results.json` beside `index.html`. The file contains
-`{ "version": 1, "stories": { "<story-id>": <ComponentContractReport> } }`;
-the Arizona Digital repository's test command can write it. The panel labels
-these results as published and reports a missing or invalid file rather than
-treating it as a pass. When results are available, the docs toolbar links to
-the associated story's results, including stories hidden from the sidebar.
-Local test runs continue to show their latest results.
-
-Drift and missing coverage are reported rather than blocking CI; setup errors
-fail the run. The library's
-`preview`/`supported` status describes the library, not the test's status.
-See the [testing library guide](https://github.com/az-digital/design/tree/main/packages/design-contract-testing)
-for the result codes and coverage.
-
-## Check each library's accessibility
-
-A story is drawn with one library, and a test run uses the default, so a library is only audited (for example by `@storybook/addon-a11y`, which this addon works with) if a story pins it. Give the story file one story per library besides the default, with `globals` set at the story level, and keep it out of the sidebar and docs:
-
-```tsx
-export const WebComponents: Story = { tags: ['!dev', '!autodocs'], globals: { library: 'web' } };
-```
-
-The library toolbar is disabled for a pinned story. The Storybook package's `componentLibraries.test.ts` fails when a `lib:*` tag has no pinned story, except for the default library (every story already runs with it) and a library with a `ref` (it renders in its own Storybook).
+The library toolbar is disabled for a pinned story.
 
 This addon also adds an `afterEach` hook, which runs before the accessibility check as long as `@storybook/addon-a11y` is listed before this addon in `main.ts` (Storybook runs `afterEach` hooks in reverse order). For a story made with `componentStories`, in a test run and in a story that pins its library, it:
 
@@ -300,8 +246,12 @@ Add the addon to `.storybook/main.ts`. Every option is optional; they're only th
     <tr><td><code>src/node/discover.js</code></td><td>Node</td><td>Finds and validates manifests; applies <code>order</code>, <code>default</code>, <code>disable</code> and <code>overrides</code>.</td></tr>
     <tr><td><code>src/node/vite-plugin.js</code></td><td>Node</td><td>Serves the libraries, their adapters and stylesheet URLs to the preview.</td></tr>
     <tr><td><code>src/preview.ts</code></td><td>Preview</td><td>The <code>library</code> global, the Code panel transform and stylesheet loading.</td></tr>
-    <tr><td><code>src/componentStories.tsx</code></td><td>Preview</td><td><code>componentStories</code>, <code>LibraryCanvas</code> and the placeholder.</td></tr>
+    <tr><td><code>src/componentStories.tsx</code></td><td>Preview</td><td><code>componentStories</code>, <code>variantStory</code>, <code>LibraryCanvas</code> and the placeholder.</td></tr>
     <tr><td><code>src/manager.tsx</code></td><td>Manager</td><td>The Library toolbar.</td></tr>
-    <tr><td><code>src/design-contracts/</code></td><td>Preview and manager</td><td>Contract test lifecycle, result reporting, sidebar statuses and the Design contracts panel.</td></tr>
+    <tr><td><code>src/design-contracts/runner.ts</code></td><td>Preview</td><td><code>createDesignContractTestRunner</code>: draws each case, runs the engine, and builds the report and the cases' accessibility check.</td></tr>
+    <tr><td><code>src/design-contracts/hooks.ts</code></td><td>Preview</td><td>The <code>beforeEach</code> and <code>afterEach</code> hooks: when to test, the variant args check, and adding case accessibility results to the story's.</td></tr>
+    <tr><td><code>src/design-contracts/report.ts</code></td><td>Preview and manager</td><td>The report format, published and saved results, and sidebar statuses.</td></tr>
+    <tr><td><code>src/design-contracts/plan.ts</code>, <code>types.ts</code></td><td>Preview</td><td>Which libraries a story tests and which variant combinations it draws; the test and engine types.</td></tr>
+    <tr><td><code>src/design-contracts/panel.tsx</code></td><td>Manager</td><td>The Design contracts panel and the docs toolbar link.</td></tr>
   </tbody>
 </table>

@@ -69,7 +69,7 @@ Currently, each component's render function feeds the Storybook canvas and suppl
 - Escape caller-supplied text and attribute values with `escapeHtml`. The Card's documented rich-text `body` slot is HTML; sites must provide sanitized content for it.
 - Add the component to `storybook/adapter.ts`, keyed by its contract id, with the same function as `render` and `source`, so the **Code** panel shows exactly what renders.
 - Configure contract fixtures and part mappings on that adapter component. The
-  [library addon guide](https://github.com/az-digital/design/tree/main/packages/storybook-addon-libraries#library-registration-and-design-contract-tests)
+  [library addon guide](https://github.com/az-digital/design/tree/main/packages/storybook-addon-libraries#design-contract-tests)
   explains the configuration.
 
 ### Storybook registration

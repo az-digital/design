@@ -7,8 +7,8 @@ scripts, token builds and contribution guidance.
 ## How it fits together
 
 - `.storybook/main.ts` configures the addons, story discovery and asset builds.
-  `.storybook/preview.ts` loads design tokens and Arizona Bootstrap's patched
-  Sass for the preview; `preview-head.html` loads its fonts.
+  `.storybook/preview.ts` loads design tokens and Arizona Bootstrap's
+  unmodified Sass for the preview; `preview-head.html` loads its fonts.
 - `stories/` contains the component stories and documentation. Component
   stories use `componentStories` from the
   [libraries addon](../storybook-addon-libraries/README.md): the addon discovers
@@ -28,7 +28,7 @@ the story, and compares each registered implementation allowed by the story's
 `lib:*` tags with the contract in Chromium. It reports implementations without
 tests or design contracts and libraries hosted in another Storybook. It does
 not report components a library doesn't implement. The
-[libraries addon guide](../storybook-addon-libraries/README.md#library-registration-and-design-contract-tests)
+[libraries addon guide](../storybook-addon-libraries/README.md#design-contract-tests)
 describes the adapter fixtures and the addon's lifecycle, per-story statuses,
 and results panel. This package supplies the repository's contract data and
 browser-checking engine. The
@@ -52,3 +52,14 @@ without blocking CI, but a broken test setup fails. `npm run test:storybook`
 also runs the component stories and their design contract tests.
 Design contract tests complement, rather than replace, accessibility, behavior and
 target-platform testing.
+
+The test command reports each component's Default story, which tests every
+combination, and skips the variant and form stories that repeat its cases.
+
+`npm run test:storybook` also checks every library manifest and adapter, and
+its story-file tests enforce the story layout: `src/variantStories.test.ts`
+fails when a component has no story in the sidebar or a contract option has no
+`variantStory` (or a `noStory` reason), and `src/componentLibraries.test.ts`
+fails when a library a story lists is checked for accessibility neither by a
+design contract test nor by a story pinned to it. Web Components is the default
+library, so it needs neither.
