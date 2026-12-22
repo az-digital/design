@@ -26,7 +26,7 @@ Not every component needs an implementation in every library. The issue owner an
 
 Keep behavior and shared story args aligned across the implementations that are in scope. Adapt prop naming where a platform requires it, and document any difference rather than pretending the APIs are identical.
 
-The Web Components implementation is the visual reference for its contract. Its styles use the contract and design tokens, and a contract check verifies them. The Arizona Bootstrap library in Storybook shows the released implementation without local patches or overrides; document differences from the contract on the component's page.
+The Web Components implementation is the visual reference for its contract. Its styles use the contract and design tokens, and a contract check verifies them. The Arizona Bootstrap library in Storybook shows the released implementation without local patches or overrides; document differences from the contract on the component's page, and list them in its contract check as the mismatches it expects, so the check fails when one appears or goes away.
 
 ### 5. Add the Storybook story
 

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { componentStories } from '@az-digital/storybook-addon-libraries';
 import type { QuickLinksCardProps } from '@az-digital/components-html';
-import { Frame } from './cards';
+import { Frame, cardLineHeights, checkCard } from './cards';
 
 // A title, text and a list of links. The card isn't a link itself. The controls
 // are the card's props: Links is a list of links, each a label and the page it
@@ -49,4 +49,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 // Shown on the Quick Links Card docs page, not as its own page in the sidebar.
-export const Default: Story = {};
+// Shown on the Quick Links Card docs page. Its play function is the card's contract
+// check for Arizona Bootstrap, with the differences its release is known to have.
+export const Default: Story = {
+  play: checkCard('quick-links-card', [
+    ...cardLineHeights,
+    { difference: 'the links have no 12px gap between them', matches: /› link › gap: expected 12px .* got 0px$/ },
+  ]),
+};
