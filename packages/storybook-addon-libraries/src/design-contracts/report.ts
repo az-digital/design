@@ -235,6 +235,49 @@ function readReport({ status, result }: Report): StoryContractResult {
  * without a design contract report no longer has results; stories it didn't
  * run keep theirs.
  */
+type Loose = Record<string, unknown>;
+const isLoose = (value: unknown): value is Loose => typeof value === 'object' && value !== null;
+
+/**
+ * Storybook cuts off deeply nested arrays when it syncs the store to the page,
+ * so each entry's options arrive as text. They're always its case's options.
+ */
+function restoreEntryOptions(report: unknown) {
+  if (!isLoose(report) || report.type !== DESIGN_CONTRACT_REPORT_TYPE || !isLoose(report.result)) return report;
+  const libraries = report.result.libraries;
+  if (!Array.isArray(libraries)) return report;
+  return {
+    ...report,
+    result: {
+      ...report.result,
+      libraries: libraries.map((library) => !isLoose(library) || !Array.isArray(library.cases) ? library : {
+        ...library,
+        cases: library.cases.map((item) => !isLoose(item) || !Array.isArray(item.entries) ? item : {
+          ...item,
+          entries: item.entries.map((entry) => isLoose(entry) && !Array.isArray(entry.options)
+            ? { ...entry, options: item.options }
+            : entry),
+        }),
+      }),
+    },
+  };
+}
+
+/**
+ * The last finished run in the Vitest addon's store state, which the dev server
+ * keeps across page loads, or nothing if no run has finished.
+ */
+export function lastCompletedRun(state: unknown): CompletedRun | undefined {
+  const run = (state as { currentRun?: Partial<CompletedRun> & { finishedAt?: unknown } } | undefined)?.currentRun;
+  if (!run || typeof run.finishedAt !== 'number') return undefined;
+  if (!Array.isArray(run.componentTestStatuses) || !isLoose(run.reports)) return undefined;
+  const reports = Object.fromEntries(Object.entries(run.reports).map(([storyId, found]) => [
+    storyId,
+    Array.isArray(found) ? found.map(restoreEntryOptions) as Report[] : found,
+  ]));
+  return { componentTestStatuses: run.componentTestStatuses, reports };
+}
+
 export function updateContractResults(previous: Record<string, StoryContractResult>, run: CompletedRun) {
   const next = { ...previous };
   for (const { storyId } of run.componentTestStatuses) {

@@ -8,6 +8,7 @@ import {
   groupContractCases,
   mergePublishedContractResults,
   readPublishedContractResults,
+  lastCompletedRun,
   updateContractResults,
   type ComponentContractReport,
   type ContractCaseSummary,
@@ -77,6 +78,26 @@ describe('design contract results', () => {
     const next = updateContractResults(earlier, run('button', [{ type: DESIGN_CONTRACT_REPORT_TYPE, status: 'warning', result: report }]));
     expect(next).toEqual({ other: { report }, button: { report } });
     expect(updateContractResults(next, run('button', []))).toEqual({ other: { report } });
+  });
+
+  it('reads the last finished run from the Vitest addon\'s stored state', () => {
+    const finished = { ...run('button', []), finishedAt: 1 };
+    expect(lastCompletedRun({ currentRun: finished })).toEqual(run('button', []));
+    expect(lastCompletedRun({ currentRun: { ...finished, finishedAt: undefined } })).toBeUndefined();
+    expect(lastCompletedRun({ currentRun: { finishedAt: 1, reports: {} } })).toBeUndefined();
+    expect(lastCompletedRun(undefined)).toBeUndefined();
+  });
+
+  it('restores each entry\'s options when Storybook\'s sync cut them short', () => {
+    const tested: ComponentContractReport = {
+      ...report,
+      libraries: [{ key: 'html', title: 'Arizona Bootstrap', kind: 'tested', cases: [{ fixture: 'button', options: ['color.red'], ok: false, counts: failedCounts, coverage: '', findings: ['drift'], entries: [failedEntry] }] }],
+    };
+    const synced = structuredClone(tested) as unknown as { libraries: { cases: { entries: { options: unknown }[] }[] }[] };
+    synced.libraries[0].cases[0].entries[0].options = '[Array(1)]';
+    const stored = run('button', [{ type: DESIGN_CONTRACT_REPORT_TYPE, status: 'warning', result: synced }]);
+    const restored = lastCompletedRun({ currentRun: { ...stored, finishedAt: 1 } });
+    expect(updateContractResults({}, restored!)).toEqual({ button: { report: tested } });
   });
 
   it('loads published results by story and rejects invalid or inconsistent reports', () => {

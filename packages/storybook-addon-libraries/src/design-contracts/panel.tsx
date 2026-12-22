@@ -2,6 +2,7 @@ import React, { useEffect, useSyncExternalStore } from 'react';
 import {
   addons,
   experimental_getStatusStore,
+  experimental_UniversalStore,
   types,
   useGlobals,
   useStorybookApi,
@@ -19,6 +20,7 @@ import {
   getContractIssueEntries,
   getContractStatuses,
   groupContractCases,
+  lastCompletedRun,
   mergePublishedContractResults,
   readPublishedContractResults,
   updateContractResults,
@@ -31,6 +33,8 @@ const ADDON_ID = 'az-digital/design-contracts';
 const PANEL_ID = `${ADDON_ID}/panel`;
 // The Vitest addon's constants entry is Node-only; keep its browser channel name type-checked.
 const TEST_CHANNEL: typeof import('@storybook/addon-vitest/constants').STORYBOOK_ADDON_TEST_CHANNEL = 'storybook/test/channel';
+// The Vitest addon's store, named the same as its channel's addon ID.
+const TEST_STORE_ID = 'storybook/test';
 const statuses = experimental_getStatusStore(DESIGN_CONTRACT_STATUS_TYPE_ID);
 type PublishedState =
   | { kind: 'local' | 'loading' | 'ready' | 'missing' }
@@ -55,7 +59,7 @@ function setResultsState(next: ResultsState) {
   for (const listener of listeners) listener();
 }
 
-function recordRun(run: TestRunResult) {
+function recordRun(run: Parameters<typeof updateContractResults>[1]) {
   for (const { storyId } of run.componentTestStatuses) completedStoryIds.add(storyId);
   setResultsState({ ...resultsState, results: updateContractResults(resultsState.results, run) });
 }
@@ -454,4 +458,14 @@ addons.register(ADDON_ID, (api) => {
     render: () => <DesignContractDocsTool />,
   });
   if (resultsState.published.kind === 'loading') void loadPublishedResults();
+  else void loadLastRun();
 });
+
+// The dev server keeps the last finished run, so a page opened or reloaded after
+// it still shows its results.
+async function loadLastRun() {
+  const store = experimental_UniversalStore.create({ id: TEST_STORE_ID, leader: false });
+  await store.untilReady();
+  const run = lastCompletedRun(store.getState());
+  if (run) recordRun(run);
+}

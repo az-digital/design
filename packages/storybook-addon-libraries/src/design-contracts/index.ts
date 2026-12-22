@@ -12,6 +12,7 @@ export {
   mergePublishedContractResults,
   needsAttention,
   readPublishedContractResults,
+  lastCompletedRun,
   updateContractResults,
 } from './report';
 export { planComponentTests, storyVariantCase, variantCases } from './plan';
