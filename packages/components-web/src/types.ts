@@ -17,6 +17,5 @@ export type ButtonProps = {
   label: string;
   color?: ButtonColor;
   size?: ButtonSize;
-  /** Makes it a link that looks like the button, to this address. */
   href?: string;
 };
