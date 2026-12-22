@@ -69,6 +69,7 @@ export function createDesignContractTestRunner(data: DesignContractData, engine:
     container,
     library: selected,
     variant,
+    fixture: onlyFixture,
   }: ComponentContractTestInput): Promise<ComponentContractRun | undefined> {
     const [{ libraries, taggedLibraries }, { renderComponent }, { loadLibraryStylesheets }] = await Promise.all([
       import('../registry'),
@@ -96,7 +97,9 @@ export function createDesignContractTestRunner(data: DesignContractData, engine:
         await loadLibraryStylesheets(library.key);
         const names = new Set<string>();
         const tested: Extract<LibraryContractSummary, { kind: 'tested' }> = { key: library.key, title: library.title, kind: 'tested', cases: [] };
-        for (const fixture of config.fixtures) {
+        const fixtures = onlyFixture ? config.fixtures.filter(({ name }) => name === onlyFixture) : config.fixtures;
+        if (!fixtures.length) throw new Error(`${library.key} / ${component}: no fixture named "${onlyFixture}".`);
+        for (const fixture of fixtures) {
           validateFixture(component, fixture, data.rows);
           if (names.has(fixture.name)) throw new Error(`${library.key} / ${component}: duplicate fixture "${fixture.name}".`);
           names.add(fixture.name);

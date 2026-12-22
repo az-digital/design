@@ -89,22 +89,40 @@ describe('design contract lifecycle hooks', () => {
     const surface = () => 'white';
     const story = context(vi.fn());
     story.parameters.a11y = { test: 'error', options: { runOnly: ['wcag2aa'] } };
-    story.parameters.designContracts = { surface, variant: { color: 'red' } };
+    story.parameters.designContracts = { surface };
     await hooks.beforeEach(story);
     expect(check).not.toHaveBeenCalled();
     await hooks.afterEach(story);
-    expect(check).toHaveBeenCalledWith(expect.objectContaining({ a11y: story.parameters.a11y, surface, variant: { color: 'red' } }));
+    expect(check).toHaveBeenCalledWith(expect.objectContaining({ a11y: story.parameters.a11y, surface }));
   });
 
-  it('skips the cases when the story turns its accessibility check off, or on a docs page', async () => {
+  it('leaves a variant or form story to its own canvas check', async () => {
+    const check = vi.fn(async () => accessible);
+    const hooks = createDesignContractHooks(vi.fn(async () => run), vi.fn(async () => {}), check);
+    const variant = context(vi.fn());
+    variant.parameters.designContracts = { variant: { color: 'red' } };
+    await hooks.afterEach(variant);
+    const form = context(vi.fn());
+    form.parameters.designContracts = { fixture: 'with header and footer' };
+    await hooks.afterEach(form);
+    expect(check).not.toHaveBeenCalled();
+  });
+
+  it('passes a form story\'s fixture to the contract tests', async () => {
+    const runTests = vi.fn(async () => run);
+    const hooks = createDesignContractHooks(runTests, vi.fn(async () => {}));
+    const story = context(vi.fn());
+    story.parameters.designContracts = { fixture: 'with header and footer' };
+    await hooks.beforeEach(story);
+    expect(runTests).toHaveBeenCalledWith(expect.objectContaining({ fixture: 'with header and footer' }));
+  });
+
+  it('skips the cases when the story turns its accessibility check off', async () => {
     const check = vi.fn(async () => accessible);
     const hooks = createDesignContractHooks(vi.fn(async () => run), vi.fn(async () => {}), check);
     const off = context(vi.fn());
     off.parameters.a11y = { test: 'off' };
     await hooks.afterEach(off);
-    const docs = context(vi.fn());
-    (docs as { viewMode: string }).viewMode = 'docs';
-    await hooks.afterEach(docs);
     expect(check).not.toHaveBeenCalled();
   });
 

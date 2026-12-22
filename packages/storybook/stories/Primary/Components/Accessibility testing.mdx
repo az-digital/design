@@ -15,7 +15,7 @@ These checks catch regressions early. **They are not proof of WCAG conformance.*
    - **Violations**: broken rules. Each lists the rule, its impact, how many elements are affected and a link to Deque's guidance. Select a rule to see each affected element's HTML and what to fix, and use the highlight toggle to show where it is on the canvas.
    - **Passes**: rules that ran and found nothing.
    - **Inconclusive**: axe could not decide, such as text over an image or a gradient where it can't measure contrast. Each needs a person to check it. An inconclusive result never fails a test, so review the tab.
-3. The canvas results are for the **library selected in the toolbar**, because the panel scans what is on the canvas. For a component with a design contract test, the panel also lists the rules its contract cases break, in every library: each element's HTML starts with a comment naming the library and case, such as `<!-- Web Components, button (color.outline-rain) -->`. Those elements are drawn only for the check, so the panel can't highlight them on the canvas. A "No component library…" or "doesn't have this component yet" box is a placeholder with nothing to scan, so a clean panel there means nothing was checked. The automated tests never accept a placeholder; see [Coverage](#coverage).
+3. Results are for the **library selected in the toolbar**, because the panel scans what is on the canvas. A "No component library…" or "doesn't have this component yet" box is a placeholder with nothing to scan, so a clean panel there means nothing was checked. The automated tests never accept a placeholder; see [Coverage](#coverage).
 4. The same panel works in the published Storybook and in the review site, since the scan runs in the browser.
 
 ## Run the checks
@@ -46,7 +46,7 @@ Error: The design contract fixtures break 1 accessibility rules:
 Web Components / button (color.outline-rain): color-contrast: Elements must meet minimum color contrast ratio thresholds (az-button,.button)
 ```
 
-A story's own check prints the HTML it found instead. A failure in a design contract case names the library, the fixture and the variant. The **Accessibility** panel lists it with the story's own results, and each affected element's summary starts with its library and case.
+A story's own check prints the HTML it found instead. A failure in a design contract case, from a test run of the component's Default story, names the library, the fixture and the variant. Each affected element's HTML starts with a comment naming them, and the component's group is marked in the sidebar.
 
 1. Open the story in Storybook (`npm run dev:storybook`; the output links to it while it runs) and read the rule in the **Accessibility** panel; select the affected element to see where it is. For a design contract case, choose that variant and library in the controls and toolbar first.
 2. Decide whether it is a component defect, a problem with how the story sets the component up (a missing label, a background the component isn't meant for), or a false positive.
@@ -120,7 +120,7 @@ What the checks look at, and what they don't:
 
 - **Rendered markup.** axe scans the story as rendered in Chromium, after the story's `play` function: the component's real markup and styles, not its source. Contrast is measured from computed colors, so the story has to put the component on the surface it is designed for. The Button stories draw each color on its own surface for that reason.
 - **Shadow DOM.** axe scans inside open shadow roots, so the `<button>` in `<az-button>` is checked as part of the page, and its violations point at it. A closed shadow root would not be scanned.
-- **Every variant, in every library.** A component with a design contract test is checked once per case that test draws: each fixture and variant the contract has, in each library, in its default state. They're checked with the story's own `a11y` settings, when you open the story and in a test run, and a broken rule is part of the story's accessibility result: in the panel, the sidebar and the test widget. A variant story checks only its own variant; the docs page doesn't run them. Hover, focus and pressed states aren't checked this way.
+- **Every variant, in every library.** In a test run, a component's Default story, which tests every combination, also checks each case its design contract test draws: each fixture and variant the contract has, in each library, in its default state, with the story's own `a11y` settings. A broken rule is part of that story's accessibility result, in the test widget and the command-line output, and marks the component's group in the sidebar. Variant and form stories, and any story you open, check only what's on their canvas.
 - **On the right background.** A case is drawn alone, so give the story's `designContracts.surface` the background each variant is for, or its contrast is measured on the page's. Button's stories do:
 
   ```tsx

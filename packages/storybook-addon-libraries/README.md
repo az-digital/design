@@ -192,7 +192,9 @@ when it has no test or contract. Findings and incomplete checks are shown in a
 table by variant, state, property, expected value, and actual value. Expand a
 row's details for the full finding and suggested fix.
 
-A story can test only the variant it shows by setting
+A story can test only the form it shows by setting
+`parameters.designContracts.fixture` to the fixture's name, such as
+`'with header and footer'`, and only the variant it shows by setting
 `parameters.designContracts.variant`, with one option per contract axis, for
 example `{ color: 'outline-white' }`. `variantStory(variant, args)` makes such
 a story, with the args that show the variant in the controls:
@@ -211,17 +213,20 @@ every combination of the contract's variants. The test command doesn't repeat a
 variant story's cases or summary when a full-matrix story of the same component
 has run.
 
-Wherever Storybook's accessibility addon checks a story (browsing a story or a
-test run, not a docs page), each of its design contract cases is also drawn and
-checked with axe-core in its default state, using the story's `a11y` parameter;
-`a11y: { test: 'off' }` skips it. Set `parameters.designContracts.surface` to a
-function from a case's variant to the CSS background it's meant for, such as
+In a test run of a story that tests every combination (one with no `variant`
+or `fixture`, such as Default), each design contract case is also drawn and
+checked with axe-core in its default state, in every library the story lists,
+using the story's `a11y` parameter; `a11y: { test: 'off' }` skips it. Set
+`parameters.designContracts.surface` to a function from a case's variant to
+the CSS background it's meant for, such as
 `({ color }) => color === 'outline-white' ? 'var(--az-color-brand-red)' : undefined`,
-so contrast is measured on it. A broken rule is added to the story's own
-accessibility result, so it shows in the **Accessibility** panel, with each
-element's HTML starting with a comment naming its library and case, and marks the story in the sidebar, as
-a warning for `a11y: { test: 'todo' }`. A command-line run fails the story. The
-**Design contracts** panel shows contract results only.
+so contrast is measured on it. A broken rule is added to that story's
+accessibility result, with each element's HTML starting with a comment naming
+its library and case, so it shows in the test widget and marks the story's
+group in the sidebar, as a warning for `a11y: { test: 'todo' }`. A
+command-line run fails the story. Browsing a story, and a variant or form
+story, check only what's on the canvas. The **Design contracts** panel shows
+contract results only.
 
 When `@az-digital/storybook-addon-tokens` is also installed, the variant view
 uses its token pill component for token values, including its details view and

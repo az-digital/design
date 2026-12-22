@@ -10,6 +10,8 @@ import type { AccessibilityViolation, CaseAccessibility, CaseAccessibilityInput,
 export type DesignContractsParameter = {
   test?: 'todo' | 'off';
   variant?: Record<string, string>;
+  /** Test only this fixture, the form of the component the story shows, such as `with header and footer`. */
+  fixture?: string;
   /**
    * Contract options with no story of their own, each with the reason, such as
    * `{ 'color.blue': "Not one of the Figma component's colors." }`.
@@ -129,8 +131,9 @@ function describeError(error: unknown) {
  * their report in `afterEach`, alongside other Storybook test reports.
  * Supply the repository's contract data and browser-checking engine through
  * `runComponentContractTests`; browsing Storybook never runs the contract
- * tests. `checkCaseAccessibility` checks each case for accessibility, whenever
- * the story's own accessibility check runs, and adds its results to that check's.
+ * tests. In a test run of a story that tests every combination,
+ * `checkCaseAccessibility` checks each case for accessibility and adds its
+ * results to the story's own accessibility check.
  */
 export function createDesignContractHooks(
   runComponentContractTests: ComponentContractTestRunner,
@@ -153,6 +156,7 @@ export function createDesignContractHooks(
         container: context.canvasElement,
         library: context.globals.library,
         variant: parameter?.variant,
+        fixture: parameter?.fixture,
       });
       if (run) pending.set(context.id, { run });
     } catch (error) {
@@ -183,18 +187,21 @@ export function createDesignContractHooks(
 
   const afterEach = async (context: StoryContext) => {
     await reportContractTests(context);
-    // The cases' accessibility check runs wherever the story's own check does,
-    // after the story has drawn (axe skips a canvas that isn't shown yet), so
-    // the Accessibility panel and the sidebar mark agree. Docs pages skip it.
+    // Every case's accessibility is checked only in a test run of the story
+    // that tests every combination (one without a `variant` or `fixture`, such as Default),
+    // after it has drawn: axe skips a canvas that isn't shown yet. A story
+    // you browse, or a variant story, has only its own canvas checked.
     const component = (context.parameters.azLibraries as LibrariesParameter | undefined)?.component;
     const parameter = context.parameters.designContracts as DesignContractsParameter | undefined;
-    if (component && checkCaseAccessibility && checksAccessibility(context) && context.viewMode !== 'docs') {
+    if (
+      component && checkCaseAccessibility && checksAccessibility(context)
+      && import.meta.env.MODE === 'test' && !parameter?.variant && !parameter?.fixture && parameter?.test !== 'off'
+    ) {
       reportAccessibility(context, await checkCaseAccessibility({
         component,
         tags: context.tags,
         container: context.canvasElement,
         library: context.globals.library,
-        variant: parameter?.variant,
         a11y: context.parameters.a11y,
         surface: parameter?.surface,
       }));

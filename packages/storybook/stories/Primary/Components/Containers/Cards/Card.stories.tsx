@@ -49,9 +49,14 @@ type Story = StoryObj<typeof meta>;
 // Shown on the Card docs page, not as its own page in the sidebar.
 export const Default: Story = { tags: ['!dev'] };
 
-// The card's two forms, as its design contract test draws them.
-export const WithoutHeaderOrFooter: Story = { name: 'Without header or footer' };
+// The card's two forms, as its design contract test draws them. Each tests
+// only its own form; Default tests both.
+export const WithoutHeaderOrFooter: Story = {
+  name: 'Without header or footer',
+  parameters: { designContracts: { fixture: 'without header or footer' } },
+};
 export const WithHeaderAndFooter: Story = {
   name: 'With header and footer',
   args: { Header: 'Advising', Footer: 'Closed on university holidays.' },
+  parameters: { designContracts: { fixture: 'with header and footer' } },
 };

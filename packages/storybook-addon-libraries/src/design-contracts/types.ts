@@ -71,6 +71,8 @@ export type ComponentContractTestInput = {
   library: unknown;
   /** Test only this variant, such as `{ color: 'outline-white' }`, instead of every combination. */
   variant?: Record<string, string>;
+  /** Test only the fixture with this name, instead of every fixture. */
+  fixture?: string;
 };
 
 export type PlannedLibraryTest =
