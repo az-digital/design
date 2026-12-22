@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { componentStories } from '@az-digital/storybook-addon-libraries';
 import type { CallToActionCardProps } from '@az-digital/components-html';
-import { Frame } from './cards';
+import { Frame, cardLineHeights, checkCard } from './cards';
 
 // A title, text and one button. The whole card is clickable: .stretched-link on
 // the button makes its link cover the card. The controls are the card's props.
@@ -41,7 +41,11 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+// Shown on the Call to Action Card docs page. Its play function is the card's contract check
+// for Arizona Bootstrap, with the differences its release is known to have.
+export const Default: Story = {
+  play: checkCard('call-to-action-card', cardLineHeights),
+};
 
 // The Web Components card, for the accessibility checks (see Primary/Components/
 // Accessibility testing): `globals.library` pins the library, so the toolbar's

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { componentStories } from '@az-digital/storybook-addon-libraries';
 import type { TitleOnImageCardProps } from '@az-digital/components-html';
-import { Frame, squarePhoto } from './cards';
+import { Frame, cardLineHeights, checkCard, squarePhoto } from './cards';
 
 // A square photo with only a title on it, with the markup in Arizona Bootstrap's
 // "Title on Image" docs. The controls are the card's props; hover it, or press
@@ -38,7 +38,15 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+// Shown on the Title on Image Card docs page. Its play function is the card's contract check
+// for Arizona Bootstrap, with the differences its release is known to have.
+export const Default: Story = {
+  play: checkCard('title-on-image-card', [
+    cardLineHeights[0],
+    { difference: 'the title stays White on hover and focus, not Rain', matches: /› title › (hover|focus-visible) › (color|ring\.color): expected rgb\(129, 206, 235\) .* got rgb\(255, 255, 255\)$/ },
+    { difference: "the title's color doesn't fade", matches: /› title › transition\.(duration|easing)/ },
+  ]),
+};
 
 // The Web Components card, for the accessibility checks (see Primary/Components/
 // Accessibility testing): `globals.library` pins the library, so the toolbar's

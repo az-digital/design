@@ -3,8 +3,7 @@ import { componentStories, LibraryCanvas } from '@az-digital/storybook-addon-lib
 import type { ButtonColor, ButtonProps, ButtonSize } from '@az-digital/components-html';
 
 // The button in whichever component library the toolbar selects. The controls
-// copy the Figma Buttons component's properties: Color, Size, Style and Label,
-// and Link makes it a link.
+// copy the Figma Buttons component's properties: Color, Size, Style and Label.
 // Hover and focus come from the pointer and keyboard.
 // Each Figma color, the background it's for, and the contract color for each style.
 const colors: Record<string, { surface: string; Solid: ButtonColor; Outline: ButtonColor }> = {

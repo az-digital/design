@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { componentStories } from '@az-digital/storybook-addon-libraries';
 import type { LinkCardProps } from '@az-digital/components-html';
-import { Frame } from './cards';
+import { Frame, cardLineHeights, checkCard } from './cards';
 
 // A title and text that go to one page: the title link covers the whole card, and
 // .bg-cloud with .hover gives it the hover colors. The controls are the card's
@@ -32,7 +32,11 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+// Shown on the Link Card docs page. Its play function is the card's contract check
+// for Arizona Bootstrap, with the differences its release is known to have.
+export const Default: Story = {
+  play: checkCard('link-card', cardLineHeights),
+};
 
 // The Web Components card, for the accessibility checks (see Primary/Components/
 // Accessibility testing): `globals.library` pins the library, so the toolbar's
