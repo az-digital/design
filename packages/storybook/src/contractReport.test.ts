@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  accessibilityViolationCount,
   DESIGN_CONTRACT_REPORT_TYPE,
   DESIGN_CONTRACT_STATUS_TYPE_ID,
   getContractAttentionCount,
@@ -78,6 +79,19 @@ describe('design contract results', () => {
     const next = updateContractResults(earlier, run('button', [{ type: DESIGN_CONTRACT_REPORT_TYPE, status: 'warning', result: report }]));
     expect(next).toEqual({ other: { report }, button: { report } });
     expect(updateContractResults(next, run('button', []))).toEqual({ other: { report } });
+  });
+
+  it('accepts a case\'s accessibility results and counts the rules broken', () => {
+    const violation = { id: 'color-contrast', impact: 'serious', help: 'Contrast', helpUrl: 'https://example.test/rule', targets: ['button'] };
+    const checked: ComponentContractReport = {
+      ...report,
+      needsAttention: false,
+      libraries: [{ key: 'web', title: 'Web Components', kind: 'tested', cases: [{ fixture: 'button', options: [], ok: true, counts: passedCounts, coverage: '', findings: [], accessibility: [violation] }] }],
+    };
+    expect(readPublishedContractResults({ version: 1, stories: { button: checked } })).toEqual({ button: { report: checked } });
+    expect(accessibilityViolationCount(checked)).toBe(1);
+    const invalid = { ...checked, libraries: [{ ...checked.libraries[0], cases: [{ fixture: 'button', options: [], ok: true, counts: passedCounts, coverage: '', findings: [], accessibility: [{ id: 'x' }] }] }] };
+    expect(() => readPublishedContractResults({ version: 1, stories: { button: invalid } })).toThrow();
   });
 
   it('reads the last finished run from the Vitest addon\'s stored state', () => {

@@ -6,6 +6,7 @@ import {
   createDesignContractTestRunner,
 } from '@az-digital/storybook-addon-libraries/design-contracts';
 import type { StoryContext } from '@storybook/react-vite';
+import { checkAccessibility } from './accessibilityCheck';
 import {
   testDesignContract,
   describeCoverage,
@@ -21,6 +22,7 @@ const runComponentContractTests = createDesignContractTestRunner(
     compare: testDesignContract,
     describeCoverage,
     formatResult,
+    checkAccessibility,
   },
 );
 

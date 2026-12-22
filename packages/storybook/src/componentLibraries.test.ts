@@ -112,18 +112,20 @@ function pinnedLibraries(source: string) {
   return pinned;
 }
 
-// Accessibility checks run each story once, with the library it's pinned to
-// (`globals: { library: 'web' }`) or else the default one, so a library that's
-// never pinned would never be checked, however many components it has.
+// A story's own accessibility check runs once, with the library it's pinned to
+// (`globals: { library: 'web' }`) or else the default one. A library's design
+// contract test also checks every variant it draws, so a library is covered by
+// either a pinned story or a design contract test for the component.
 describe('accessibility coverage of each library', () => {
   it('finds the default library', () => {
     expect(libraries.map((library) => library.key)).toContain(defaultLibrary);
   });
 
-  it.each(storyFiles.map((file) => [file.path, file] as const))('%s: has a story pinned to each library besides the default', (_path, { tags, source }) => {
+  it.each(storyFiles.map((file) => [file.path, file] as const))('%s: checks each library besides the default', (_path, { component, tags, source }) => {
     const pinned = pinnedLibraries(source);
     for (const key of tags.filter((tag) => tag !== defaultLibrary && !libraries.find((library) => library.key === tag)?.ref)) {
-      expect(pinned.has(key), `add an exported story with \`globals: { library: '${key}' }\` that runs in tests, so ${key} is checked for accessibility`).toBe(true);
+      const tested = Boolean(adapters.get(key)?.components[component]?.designContractTest);
+      expect(pinned.has(key) || tested, `give ${key}'s adapter a design contract test for "${component}", or add an exported story with \`globals: { library: '${key}' }\` that runs in tests, so ${key} is checked for accessibility`).toBe(true);
     }
   });
 });

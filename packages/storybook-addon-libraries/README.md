@@ -179,7 +179,8 @@ from an adapter are not. The `lib:*` tags define the implementations in scope
 for that story's test. Record the agreed implementation scope in the component
 issue.
 
-The panel groups cases in **Findings**, **Conforming**, and **Incomplete** tabs.
+The panel groups cases in **Findings**, **Conforming**, **Incomplete** and
+**Accessibility** tabs.
 Counts are cases, not individual checks. A case with both failed and incomplete
 checks appears in both tabs; deliberately skipped checks do not make a case
 incomplete unless every check was skipped or no check was reported. The panel
@@ -198,6 +199,16 @@ full contract. Its badge counts those rows. Without a `variant`, a story tests
 every combination of the contract's variants. The test command doesn't repeat a
 variant story's cases or summary when a full-matrix story of the same component
 has run.
+
+In a test run, each case's default state is also checked for accessibility
+with axe-core, using the story's `a11y` parameter; `a11y: { test: 'off' }`
+skips it. Set `parameters.designContracts.surface` to a function from a case's
+variant to the CSS background it's meant for, such as
+`({ color }) => color === 'outline-white' ? 'var(--az-color-brand-red)' : undefined`,
+so contrast is measured on it. A broken rule appears on the panel's
+**Accessibility** tab, and under each case in a variant story, and marks the
+story's accessibility result in the sidebar, as a warning for
+`a11y: { test: 'todo' }`. A command-line run fails the story.
 
 When `@az-digital/storybook-addon-tokens` is also installed, the variant view
 uses its token pill component for token values, including its details view and
@@ -243,8 +254,8 @@ Add the addon to `.storybook/main.ts`. Every option is optional; they're only th
 {
   name: '@az-digital/storybook-addon-libraries',
   options: {
-    order: ['html', 'web'],  // toolbar order; unlisted libraries follow by title
-    default: 'html',         // selected when Storybook opens; the first library otherwise
+    order: ['web', 'html'],  // toolbar order; unlisted libraries follow by title
+    default: 'web',          // selected when Storybook opens; the first library otherwise
     disable: [],             // discovered libraries to leave out of this Storybook
     overrides: {},           // manifest fields to replace here, by key: { web: { title: 'Custom elements' } }
                              // adapter, readme and stylesheets resolve like the manifest's own, relative to the library's package

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { componentStories, LibraryCanvas } from '@az-digital/storybook-addon-libraries';
+import { componentStories } from '@az-digital/storybook-addon-libraries';
 import type { ButtonColor, ButtonProps, ButtonSize } from '@az-digital/components-html';
 
 // The button in whichever component library the toolbar selects. The controls
@@ -11,6 +11,20 @@ const colors: Record<string, { surface: string; Solid: ButtonColor; Outline: But
   Rain: { surface: 'blue', Solid: 'rain', Outline: 'outline-rain' },
   'White on Red': { surface: 'red', Solid: 'white-text-red', Outline: 'outline-white' },
   'White on Arroyo Blue': { surface: 'arroyo-blue', Solid: 'white-text-blue', Outline: 'outline-white' },
+};
+
+// The background each contract color is for, so its accessibility check measures
+// contrast on it. The contract's Blue buttons are for White, like Red.
+const surfaces: Record<ButtonColor, string> = {
+  red: 'white',
+  'outline-red': 'white',
+  blue: 'white',
+  'outline-blue': 'white',
+  rain: 'blue',
+  'outline-rain': 'blue',
+  'white-text-red': 'red',
+  'white-text-blue': 'arroyo-blue',
+  'outline-white': 'red',
 };
 
 // Figma has Default and Large; Small is the contract's third size.
@@ -37,6 +51,11 @@ const meta = {
       size: sizes[args.Size],
       href: args.Link,
     }),
+    parameters: {
+      designContracts: {
+        surface: ({ color = 'red' }: Record<string, string>) => `var(--az-color-brand-${surfaces[color as ButtonColor]})`,
+      },
+    },
   }),
   decorators: [
     (Story, { args }) => (
@@ -65,7 +84,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 // Shown on the Button docs page, not as its own page in the sidebar. Its design
-// contract tests cover every combination of the contract's variants.
+// contract tests cover every combination of the contract's variants in every
+// library, and check each one's accessibility on its background.
 export const Default: Story = { tags: ['!dev'] };
 
 // One story per contract variant the controls can show, so its drawer has the
@@ -94,47 +114,3 @@ export const WhiteBlueText: Story = { ...variantStory({ Color: 'White on Arroyo 
 export const OutlineWhite = variantStory({ Color: 'White on Red', Style: 'Outline' });
 export const Small = variantStory({ Size: 'Small' });
 export const Large = variantStory({ Size: 'Large' });
-
-// The accessibility checks (see Primary/Components/Accessibility testing). Each
-// draws every color, style and size on the surface it's for, once with each
-// library, since `globals.library` pins the library: the Library toolbar's
-// choice doesn't apply to them, and the Library addon fails a story whose
-// library didn't draw the button. They're tests, so they stay out of the
-// sidebar and the docs.
-function AllButtons({ library, tags }: { library: unknown; tags: string[] }) {
-  return (
-    <>
-      {Object.entries({
-        ...colors,
-        Blue: { surface: 'white', Solid: 'blue', Outline: 'outline-blue' },
-      }).map(([name, { surface, Solid, Outline }]) => (
-        <div key={name} style={{ backgroundColor: `var(--az-color-brand-${surface})`, padding: '1rem', display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center' }}>
-          {([Solid, Outline] as ButtonColor[]).flatMap((color) =>
-            Object.values(sizes).map((size) => (
-              <LibraryCanvas key={`${color}-${size}`} component="button" library={library} tags={tags} props={{ label: `${name}`, color, size } satisfies ButtonProps} />
-            )),
-          )}
-          {([Solid, Outline] as ButtonColor[]).map((color) => (
-            <LibraryCanvas key={`${color}-link`} component="button" library={library} tags={tags} props={{ label: `${name} link`, color, href: '#' } satisfies ButtonProps} />
-          ))}
-        </div>
-      ))}
-    </>
-  );
-}
-
-const renderAllButtons: Story['render'] = (_args, { globals, tags }) => <AllButtons library={globals.library} tags={tags} />;
-
-// Write each story's tags and globals out in full: Storybook's indexer reads them
-// from the file without running it, so it can't see them through a shared object,
-// and the stories would then show in the sidebar.
-// These two stories are for the accessibility checks. Default already runs every
-// design contract case, so they don't run them again.
-const accessibilityOnly = { designContracts: { test: 'off' } };
-export const AllColorsAndSizes: Story = { tags: ['!dev', '!autodocs'], parameters: accessibilityOnly, render: renderAllButtons };
-export const WebComponentsAllColorsAndSizes: Story = {
-  tags: ['!dev', '!autodocs'],
-  globals: { library: 'web' },
-  parameters: accessibilityOnly,
-  render: renderAllButtons,
-};

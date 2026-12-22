@@ -50,8 +50,3 @@ type Story = StoryObj<typeof meta>;
 
 // Shown on the Quick Links Card docs page, not as its own page in the sidebar.
 export const Default: Story = {};
-
-// The Web Components card, for the accessibility checks (see Primary/Components/
-// Accessibility testing): `globals.library` pins the library, so the toolbar's
-// choice doesn't apply. It's a test, so it stays out of the sidebar and the docs.
-export const WebComponents: Story = { tags: ['!dev', '!autodocs'], globals: { library: 'web' } };

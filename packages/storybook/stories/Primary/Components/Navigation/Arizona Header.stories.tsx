@@ -38,4 +38,5 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 // Shown on the Arizona Header docs page, not as its own page in the sidebar.
-export const Default: Story = { tags: ['!dev'] };
+// Only Arizona Bootstrap has it so far, so the story draws with it whatever the toolbar picks.
+export const Default: Story = { tags: ['!dev'], globals: { library: 'html' } };

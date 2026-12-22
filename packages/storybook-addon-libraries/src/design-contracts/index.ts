@@ -1,6 +1,7 @@
 export { createDesignContractHooks } from './hooks';
 export { createDesignContractTestRunner } from './runner';
 export {
+  accessibilityViolationCount,
   DESIGN_CONTRACT_REPORT_TYPE,
   DESIGN_CONTRACT_STATUS_TYPE_ID,
   getContractAttentionCount,
@@ -26,6 +27,8 @@ export type {
   StoryContractResult,
 } from './report';
 export type {
+  AccessibilityChecker,
+  AccessibilityViolation,
   ComponentContractTestInput,
   DesignContractComparator,
   DesignContractData,

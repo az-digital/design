@@ -1,13 +1,69 @@
 import type { StoryContext } from '@storybook/react-vite';
 import type { LibrariesParameter } from '../types';
-import { DESIGN_CONTRACT_REPORT_TYPE, type ComponentContractRun } from './report';
+import { accessibilityViolationCount, DESIGN_CONTRACT_REPORT_TYPE, type ComponentContractRun } from './report';
 import type { ComponentContractTestInput } from './types';
 
 /**
  * `parameters.designContracts`: `test: 'off'` leaves a story's checks out;
  * `variant` tests only the contract variant the story shows.
  */
-export type DesignContractsParameter = { test?: 'todo' | 'off'; variant?: Record<string, string> };
+export type DesignContractsParameter = {
+  test?: 'todo' | 'off';
+  variant?: Record<string, string>;
+  /** The background each variant is meant for, such as a CSS color, for its accessibility check. */
+  surface?: (variant: Record<string, string>) => string | undefined;
+};
+
+type A11yParameter = { test?: 'error' | 'todo' | 'off'; disable?: boolean };
+type StoryReport = { type: string; status: string; result?: unknown };
+
+/** Whether the story checks accessibility, as Storybook's accessibility addon decides it. */
+function checksAccessibility(context: StoryContext) {
+  const a11y = context.parameters.a11y as A11yParameter | undefined;
+  const manual = (context.globals.a11y as { manual?: boolean } | undefined)?.manual;
+  return a11y?.disable !== true && a11y?.test !== 'off' && manual !== true;
+}
+
+const isStandaloneRun = () => {
+  try {
+    return import.meta.env.VITEST_STORYBOOK === 'false';
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Fold the cases' accessibility failures into the story's own accessibility
+ * report, so its sidebar mark and the test run's counts include every variant
+ * in every library. A command-line run fails the story, as the addon does.
+ */
+function reportAccessibility(context: StoryContext, report: ComponentContractRun['report']) {
+  const count = accessibilityViolationCount(report);
+  if (!count) return;
+  const mode = (context.parameters.a11y as A11yParameter | undefined)?.test === 'todo' ? 'warning' : 'failed';
+  const upgrade = (item: StoryReport) => {
+    if (item.type === 'a11y' && item.status !== 'failed') item.status = mode;
+  };
+  const reporting = context.reporting as unknown as { reports: StoryReport[]; addReport: (item: StoryReport) => unknown };
+  const existing = reporting.reports.find((item) => item.type === 'a11y');
+  if (existing) {
+    upgrade(existing);
+  } else {
+    // The accessibility addon's own check usually runs after this hook: raise
+    // its report's status as it's added.
+    const addReport = reporting.addReport.bind(reporting);
+    reporting.addReport = (item) => {
+      upgrade(item);
+      return addReport(item);
+    };
+  }
+  if (mode === 'failed' && isStandaloneRun()) {
+    const lines = report.libraries.flatMap((library) => library.kind !== 'tested' ? [] : library.cases.flatMap((item) =>
+      (item.accessibility ?? []).map((violation) =>
+        `${library.title} / ${item.fixture} (${item.options.join(', ') || 'defaults'}): ${violation.id}: ${violation.help} (${violation.targets.join(', ')})`)));
+    throw new Error(`The design contract fixtures break ${count} accessibility rules:\n${lines.join('\n')}`);
+  }
+}
 
 export type ComponentContractTestRunner = (
   input: ComponentContractTestInput,
@@ -47,6 +103,9 @@ export function createDesignContractHooks(
         container: context.canvasElement,
         library: context.globals.library,
         variant: parameter?.variant,
+        accessibility: checksAccessibility(context)
+          ? { a11y: context.parameters.a11y, surface: parameter?.surface }
+          : undefined,
       });
       if (run) pending.set(context.id, { run });
     } catch (error) {
@@ -72,6 +131,7 @@ export function createDesignContractHooks(
       result: result.run.report,
     });
     await reportRun(result.run, context.id);
+    reportAccessibility(context, result.run.report);
   };
 
   return { beforeEach, afterEach };

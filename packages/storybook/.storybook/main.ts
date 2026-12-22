@@ -36,8 +36,8 @@ const config: StorybookConfig = {
       // their package.json; these options are only this Storybook's choices.
       name: getAbsolutePath("@az-digital/storybook-addon-libraries"),
       options: {
-        order: ["html", "web"],
-        default: "html",
+        order: ["web", "html"],
+        default: "web",
       },
     },
     getAbsolutePath("@storybook/addon-vitest")

@@ -8,6 +8,7 @@ import {
   type LibraryContractSummary,
 } from './report';
 import type {
+  AccessibilityViolation,
   ComponentContractTestInput,
   DesignContractData,
   DesignContractEngine,
@@ -30,6 +31,9 @@ function describe(component: string, variant: string[] | undefined, summaries: L
     }
     const conforming = library.cases.filter((item) => item.ok).length;
     lines.push(`  ${library.title}: ${library.cases.length} cases, ${conforming} conform, ${library.cases.length - conforming} need attention`);
+    const inaccessible = library.cases.flatMap((item) => (item.accessibility ?? []).map((violation) =>
+      `    ${item.fixture} (${label(item.options)}): accessibility: ${violation.id}: ${violation.help} (${violation.targets.join(', ')})`));
+    if (inaccessible.length) lines.push(`  ${library.title} accessibility: ${inaccessible.length} rules broken`, ...inaccessible);
     const findings = library.cases.flatMap((item) => item.findings.map((line) => `    ${item.fixture} (${label(item.options)}): ${line}`));
     const limit = verbose ? findings.length : 6;
     lines.push(...findings.slice(0, limit));
@@ -67,6 +71,7 @@ export function createDesignContractTestRunner(data: DesignContractData, engine:
     container,
     library: selected,
     variant,
+    accessibility,
   }: ComponentContractTestInput): Promise<ComponentContractRun | undefined> {
     const [{ libraries, taggedLibraries }, { renderComponent }, { loadLibraryStylesheets }] = await Promise.all([
       import('../registry'),
@@ -108,6 +113,15 @@ export function createDesignContractTestRunner(data: DesignContractData, engine:
               cleanup = renderComponent(adapter, fixture.props(variants), frame);
               await Promise.all([...frame.querySelectorAll('img')].map((image) => image.decode()));
               const target = await config.target(frame);
+              // Check accessibility in the default state, on the variant's background, before
+              // the contract tests hover, focus and press it.
+              let violations: AccessibilityViolation[] | undefined;
+              if (accessibility && engine.checkAccessibility) {
+                const surface = accessibility.surface?.(variants);
+                if (surface) frame.style.backgroundColor = surface;
+                violations = await engine.checkAccessibility(frame, accessibility.a11y);
+                frame.style.backgroundColor = '';
+              }
               const result = await engine.compare(target, component, options, {
                 optionalParts: fixture.optionalParts,
                 skip: fixture.skip,
@@ -124,6 +138,7 @@ export function createDesignContractTestRunner(data: DesignContractData, engine:
                 findings: result.ok ? [] : engine.formatResult(result),
                 // A story scoped to one variant keeps every row, to show the contract with its results.
                 entries: scoped ? result.entries : result.entries.filter((entry) => entry.status !== 'passed' && entry.status !== 'skipped'),
+                ...(violations ? { accessibility: violations } : {}),
               });
               cases.push({ library: library.key, component, fixture: fixture.name, options, result });
             } catch (error) {
