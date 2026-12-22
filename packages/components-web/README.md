@@ -59,7 +59,8 @@ A starting page that uses everything above. `main.js` is bundled by your build t
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Page title | The University of Arizona</title>
-    <!-- Proxima Nova and Garamond Premier Pro, from the Adobe Fonts kit Storybook uses. -->
+    <!-- Proxima Nova and Garamond Premier Pro, from the university's Adobe Fonts kit, which Storybook
+         uses too. If the fonts don't load on your site's domain, ask Arizona Digital to add it. -->
     <link rel="stylesheet" href="https://use.typekit.net/sgx0zzg.css" crossorigin="anonymous">
     <script type="module" src="./main.js"></script>
   </head>

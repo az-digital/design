@@ -350,3 +350,25 @@ export function checkContract(target: HTMLElement | ContractTarget, contract: st
 
   return mismatches;
 }
+
+/**
+ * A way an implementation is known to differ from its contract, such as Arizona
+ * Bootstrap's release, which Storybook shows unpatched: what the difference is,
+ * as its docs page describes it, and a pattern for the mismatches it explains.
+ */
+export type KnownDifference = { difference: string; matches: RegExp };
+
+/**
+ * What a known-differences list doesn't account for: each mismatch that no known
+ * difference explains, and each known difference that no longer explains any
+ * mismatch. A check that expects this to be empty fails when the implementation
+ * gains a difference or loses one, so its docs page and the list stay true.
+ */
+export function unexplained(mismatches: string[], known: KnownDifference[]): string[] {
+  return [
+    ...mismatches.filter((mismatch) => !known.some(({ matches }) => matches.test(mismatch))),
+    ...known
+      .filter(({ matches }) => !mismatches.some((mismatch) => matches.test(mismatch)))
+      .map(({ difference }) => `no longer differs: ${difference}`),
+  ];
+}
