@@ -192,11 +192,13 @@ in Storybook:
 
 - Show Arizona Bootstrap as the release pinned in `packages/storybook/package.json`
   ships it, without patches or overrides, and note where it differs from the contract
-  on the component page.
-- Show the Web Component on the docs page as the contract-matched reference, using
-  `<Canvas of={…} sourceState="hidden" />` and `<Controls of={…} />`, attached with
-  `<Meta of={…} />`. The Arizona Bootstrap example remains selectable in the Library
-  menu.
+  on the component page. Its contract check lists those differences as the mismatches
+  it expects (`expect(mismatches).toEqual([...])`), so it fails when one appears or
+  goes away; update the page and the list together.
+- Show the component on the docs page with `<Canvas of={…} sourceState="hidden" />`
+  and `<Controls of={…} />`, attached with `<Meta of={…} />`. The Library menu picks
+  which library draws it: the Web Component, the contract-matched reference, or
+  Arizona Bootstrap as released.
 
 ## 5. Build the Web Component reference
 
