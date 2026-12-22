@@ -61,7 +61,15 @@ const DOT_STYLE: CSSProperties = {
 
 const SECTION_LABEL: CSSProperties = { marginBottom: 8, color: '#616e7c', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em' };
 const FIELD: CSSProperties = { padding: '10px 12px', borderRadius: 6, background: '#f1f4f7' };
-const CODE: CSSProperties = { fontSize: 13, overflowWrap: 'anywhere' };
+// The drawer is always a light surface, so `code` needs explicit colors. Otherwise it inherits Storybook's
+// theme styling, which gives light text in the dark theme and leaves it illegible on this white drawer.
+const CODE: CSSProperties = {
+  fontSize: 13,
+  overflowWrap: 'anywhere',
+  color: '#1f2430',
+  background: '#e6ebf1',
+  border: '1px solid #b8c2cc',
+};
 const LINK: CSSProperties = { color: '#1d65a6' };
 
 function FieldValue({ value, href }: { value: string; href?: string }) {
@@ -153,7 +161,7 @@ function TokenAliasTree({ token, onNavigate }: { token: string; onNavigate: (tok
             {row.guides.map((guide, index) => <TreeGuide key={index} kind={guide} />)}
             {row.branch && <TreeGuide kind={row.branch} />}
             <Token data={data} swatch selected={row.token === token} onSelect={() => onNavigate(row.token)} style={{ whiteSpace: 'nowrap', flexShrink: 0 }} />
-            {isRoot && rootValue && <code style={{ marginLeft: 10, fontSize: 12, color: '#56657a', whiteSpace: 'nowrap' }}>{rootValue.hex ?? rootValue.value}</code>}
+            {isRoot && rootValue && <code style={{ ...CODE, marginLeft: 10, fontSize: 12, color: '#56657a', whiteSpace: 'nowrap' }}>{rootValue.hex ?? rootValue.value}</code>}
             {row.token === token && <span style={{ marginLeft: 10, fontSize: 12, fontWeight: 700, color: '#1e5288', whiteSpace: 'nowrap' }}>← this token</span>}
           </div>
         );

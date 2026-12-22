@@ -2,7 +2,7 @@
 
 ## What it is / Best for
 
-Arizona Bootstrap's CSS and JavaScript, with the markup for each component shown here. Use it for any site that writes its own HTML: a Drupal theme, a static site, or server-rendered pages. Its markup is also the reference the other libraries are compared against.
+Arizona Bootstrap's CSS and JavaScript, with the markup for each component shown here. Use it for any site that writes its own HTML: a Drupal theme, a static site, or server-rendered pages. The examples show Arizona Bootstrap as released; the Web Components implementation is the contract-matched visual reference.
 
 Storybook demonstrates the markup with `@az-digital/components-html`. That package is currently private and unpublished: sites load Arizona Bootstrap and copy the markup from the component documentation.
 
@@ -22,12 +22,12 @@ Load Arizona Bootstrap's CSS and JavaScript from its CDN. There's nothing to ins
        <meta charset="utf-8">
        <meta name="viewport" content="width=device-width, initial-scale=1">
        <title>Arizona Bootstrap page</title>
-       <link href="https://cdn.digital.arizona.edu/lib/arizona-bootstrap/5.3.0/css/arizona-bootstrap.min.css" rel="stylesheet" integrity="sha384-3a/0mSJKLzVJ6s85vKWp6N/Y27OXYl+yYndDPxDNjieM9tqNfXDxGsNV+YQChTjO" crossorigin="anonymous">
+       <link href="https://cdn.digital.arizona.edu/lib/arizona-bootstrap/5.3.1/css/arizona-bootstrap.min.css" rel="stylesheet" integrity="sha384-CEyCt0/8iSZQpfQ3acjOoJ3uVwf8YrKwXhr95bOSMFPPeTSxq7bF4L9rx6QGhQ6F" crossorigin="anonymous">
      </head>
      <body>
        <button type="button" class="btn btn-red">Apply to Arizona</button>
 
-       <script src="https://cdn.digital.arizona.edu/lib/arizona-bootstrap/5.3.0/js/arizona-bootstrap.bundle.min.js" integrity="sha384-5PUbfpkJJdMfgwsZwvIHCn71U0L6GF89cbs3FIag+PZ+dRz60ODDHuToK1hUGvih" crossorigin="anonymous"></script>
+       <script src="https://cdn.digital.arizona.edu/lib/arizona-bootstrap/5.3.1/js/arizona-bootstrap.bundle.min.js" integrity="sha384-sMiwAwZyoXpp0o47kHOgmbWUiiNKhWtJkn+o4o1vJuTyHskk/lJLJDr4KMmDBX4Z" crossorigin="anonymous"></script>
      </body>
    </html>
    ```
@@ -36,18 +36,18 @@ Load Arizona Bootstrap's CSS and JavaScript from its CDN. There's nothing to ins
 
 ### CDN links
 
-These pin Arizona Bootstrap 5.3.0, the release shown in this Storybook:
+These pin Arizona Bootstrap 5.3.1, the release shown in this Storybook:
 
 **CSS:**
 
 ```text
-https://cdn.digital.arizona.edu/lib/arizona-bootstrap/5.3.0/css/arizona-bootstrap.min.css
+https://cdn.digital.arizona.edu/lib/arizona-bootstrap/5.3.1/css/arizona-bootstrap.min.css
 ```
 
 **JavaScript:**
 
 ```text
-https://cdn.digital.arizona.edu/lib/arizona-bootstrap/5.3.0/js/arizona-bootstrap.bundle.min.js
+https://cdn.digital.arizona.edu/lib/arizona-bootstrap/5.3.1/js/arizona-bootstrap.bundle.min.js
 ```
 
 The JavaScript bundle includes Popper. Buttons and cards only need the CSS. Interactive components need the JavaScript too: accordions, collapse, dropdowns, modals, the navbar, offcanvas, tabs, toasts, tooltips and popovers.
@@ -56,7 +56,7 @@ Arizona Bootstrap's [getting started guide](https://digital.arizona.edu/arizona-
 
 ## How it consumes design tokens
 
-It doesn't, directly: the markup uses Arizona Bootstrap's classes, and Arizona Bootstrap's stylesheet draws them. The [component contracts](https://github.com/az-digital/design/tree/main/packages/contracts/contracts) point at design tokens; where Arizona Bootstrap's styles differ from a contract, the fix belongs in Arizona Bootstrap, not in this package.
+It doesn't, directly: the markup uses Arizona Bootstrap's classes, and Arizona Bootstrap's stylesheet draws them. Each component's design decisions are in its contract in `packages/contracts/contracts/`, which points at design tokens. Where the released Arizona Bootstrap styles differ from a contract, the component docs note the difference and its design contract results report it; this package doesn't patch or restyle Arizona Bootstrap.
 
 ## Contribute to it
 
@@ -88,6 +88,7 @@ The markup is plain HTML, so a site owns loading Arizona Bootstrap's CSS and Jav
 
 - [ ] Check renderer output and HTML escaping for text and attributes.
 - [ ] Review each in-scope component in Storybook with the Library toolbar set to Arizona Bootstrap, including its **Code** panel.
+- [ ] Check the **Accessibility** panel for each story, and make sure `npm run test:storybook` passes its automated accessibility checks. Review keyboard operation, focus and screen reader behavior by hand: automated checks don't replace that.
 - [ ] Verify the copied markup on a page that loads Arizona Bootstrap's CSS and JavaScript, including keyboard behavior for interactive patterns.
 - [ ] Review the Storybook design contract results, including missing
   parts and skips. Storybook uses a patched dependency; separately verify the

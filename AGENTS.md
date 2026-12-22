@@ -64,10 +64,10 @@ When you add or fill in a docs page, link it from every overview above it, so it
 
 Lay out a component's docs page the way the Button page is (`Primary/Components/Buttons/Button.mdx` and `Button.stories.tsx`):
 
-1. A one-sentence description, then `<Canvas of={…Stories.Default} sourceState="none" />` and `<Controls />` for a story that renders the implementation's markup as its latest release ships it. Its controls follow the Figma component's properties where there is one. Its design contract tests cover every combination of the contract's variants.
+1. A one-sentence description, then `<Canvas of={…Stories.Default} sourceState="hidden" />` and `<Controls />` for a story that renders the component in the library the toolbar selects: the Web Component, the contract-matched visual reference, or Arizona Bootstrap's markup as its latest release ships it. Tag the story `'!dev'` so it shows on the docs page, not as its own sidebar entry. Its controls follow the Figma component's properties where there is one. Its design contract tests cover every combination of the contract's variants.
    Add a story for each contract variant the controls can show, with `parameters.designContracts.variant` set to that variant, so its **Design contracts** panel shows the variant's contract and results.
    The Actions and Interactions tabs are off by default; turn Interactions on (`interactions: { disable: false }`) only for stories with a play function.
-2. A short note on where that release differs from the page, if it does. Check computed styles in the browser rather than guessing.
+2. A short note for each library, in `<ForLibrary value="…">`: for Web Components, that it's checked against the contract; for Arizona Bootstrap, where its release differs from the contract, if it does. Check computed styles in the browser rather than guessing.
 3. The design decisions, by topic (colors, size, keyboard focus, motion), with design token pills.
 4. `<ContractAnatomy contract="…" />`, and one per variant option the contract has.
 
@@ -101,15 +101,25 @@ finishing. Follow its refusals; don't work around them.
 - **No platform output:** contracts generate nothing for a platform, so never add
   CSS, Sass or other platform output to them.
 - **Implementations:** don't restyle an implementation with CSS rules or
-  overridden values in Storybook. When Arizona Bootstrap needs to change, make a
-  patch to its source that its maintainers can apply as a pull request, as the
-  README's "Patching Arizona Bootstrap" describes, and write its update
-  instructions in the pull request description.
+  overridden values in Storybook. Use the Web Components implementation as the
+  visual reference for the contract. Keep Arizona Bootstrap at the release in
+  `packages/storybook/package.json`, without patches or overrides, and document
+  where it differs from the contract. Its design contract results report those
+  differences; they don't fail the build.
 - **Tests:** configure fixtures and part mappings in each implementation's
   Storybook adapter, not in the contract. Follow the
   [library addon guide](./packages/storybook-addon-libraries/README.md#library-registration-and-design-contract-tests)
   and [testing library guide](./packages/design-contract-testing/README.md). Run `npm run
   test:design-contracts`, `npm run test:design-contract-testing` when changing the testing library,
-  and the relevant platform and Storybook tests. Review untested components
+  and the relevant platform and Storybook tests; `npm run test:storybook` must pass. Review untested components
   and the agreed implementation scope; discovery cannot decide which
   implementations should exist.
+
+## Generated token output
+
+`packages/tokens/dist/tokens.scss` is compiled by more than one Sass compiler,
+including libsass (Hugo), which evaluates math that Dart Sass passes through.
+Any value that mixes units (`rem` with `vw`, `px` with `%`) must be inside
+`calc()`, even inside `clamp()`, `min()` or `max()`. After changing
+`packages/tokens/style-dictionary.config.mjs`, check the new values in
+`dist/tokens.scss`, not only `dist/tokens.css`.

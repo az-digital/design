@@ -7,7 +7,7 @@ import { Frame } from './cards';
 // are the card's props: Links is a list of links, each a label and the page it
 // goes to. Arizona Bootstrap gives a Cloud card its title and text colors only
 // with .hover, so utility classes set them here, and the links' color, weight and
-// font. There's no utility for the 12px between links.
+// font. The released stylesheet has no utility for the 12px gap between links.
 
 type QuickLink = { label: string; link: string };
 
@@ -15,7 +15,7 @@ type QuickLinksCardArgs = { Title: string; Text: string; Links: QuickLink[] };
 
 const meta = {
   title: 'Primary/Components/Containers/Cards/Quick Links Card',
-  tags: ['!dev', 'lib:html'],
+  tags: ['!dev', 'lib:html', 'lib:web'],
   ...componentStories('quick-links-card', {
     props: (args: QuickLinksCardArgs): QuickLinksCardProps => ({
       title: args.Title,
@@ -50,3 +50,8 @@ type Story = StoryObj<typeof meta>;
 
 // Shown on the Quick Links Card docs page, not as its own page in the sidebar.
 export const Default: Story = {};
+
+// The Web Components card, for the accessibility checks (see Primary/Components/
+// Accessibility testing): `globals.library` pins the library, so the toolbar's
+// choice doesn't apply. It's a test, so it stays out of the sidebar and the docs.
+export const WebComponents: Story = { tags: ['!dev', '!autodocs'], globals: { library: 'web' } };

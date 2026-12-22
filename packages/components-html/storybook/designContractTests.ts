@@ -2,13 +2,16 @@ import type { DesignContractTest, DesignContractFixture, DesignContractTarget } 
 import type { ButtonProps } from '../src';
 
 export const buttonTest: DesignContractTest<ButtonProps> = {
-  fixtures: [{ name: 'button', props: (variants) => ({ label: 'Label', ...variants }) }],
+  fixtures: [
+    { name: 'button', props: (variants) => ({ label: 'Label', ...variants }) },
+    { name: 'link', props: (variants) => ({ label: 'Label', href: '#link', ...variants }) },
+  ],
   target: (container) => {
-    const button = container.querySelector('button');
-    if (!button) throw new Error('The HTML button fixture did not render a button.');
+    const button = container.querySelector('.btn');
+    if (!button) throw new Error('The HTML button fixture did not render a button or link.');
     return { parts: { root: button, label: button } };
   },
-  implementation: { name: 'Arizona Bootstrap in Storybook', file: 'patches/ or packages/components-html/src/Button.ts' },
+  implementation: { name: 'Arizona Bootstrap', file: 'packages/components-html/src/Button.ts' },
 };
 
 /** Cards have a containing grid column and share Arizona Bootstrap's part classes. */
@@ -31,7 +34,7 @@ export function cardTest<Props>(
         title: '.card-title',
         text: '.card-text, .card-body > .card-title + *',
         action: '.card-body > .btn',
-        link: '.card-body li a, .card-body ul a',
+        link: '.card-link',
         'header-footer': '.card-header, .card-footer',
       })) {
         const element = root.querySelector(selector);
@@ -39,7 +42,7 @@ export function cardTest<Props>(
       }
       return { parts, focus: root.querySelector('.stretched-link') ?? root };
     },
-    implementation: { name: 'Arizona Bootstrap in Storybook', file: 'patches/ or packages/components-html/src' },
+    implementation: { name: 'Arizona Bootstrap', file: 'packages/components-html/src' },
   };
 }
 

@@ -309,9 +309,12 @@ export async function testDesignContract(input) {
 
   // Resolves a CSS value the way the browser computes it, so values compare as
   // the browser draws them (#ab0520 and rgb(171, 5, 32) are the same color).
-  const computed = (cssProperty, value, within = scope) => {
+  // A unitless line height is a multiple of the font size, so pass the part's own
+  // font size to resolve it: 1.3333 on an 18px label is 24px.
+  const computed = (cssProperty, value, within = scope, fontSize) => {
     const probe = document_.createElement('div');
     probe.style.cssText = 'position:absolute;visibility:hidden;border-style:solid;outline-style:solid';
+    if (fontSize) probe.style.fontSize = fontSize;
     probe.style.setProperty(cssProperty, value);
     within.append(probe);
     const result = document_.defaultView.getComputedStyle(probe).getPropertyValue(cssProperty);
@@ -349,7 +352,8 @@ export async function testDesignContract(input) {
         add('failed', 'missing-data', base(row), `${label(row)}: ${row.token ?? row.value} isn't a valid ${cssProperty} value`, `Check ${contractFile} and the matching token output.`);
         return;
       }
-      const expected = normalize(cssProperty, computed(cssProperty, expression(row), scope));
+      const fontSize = row.property === 'line-height' && parts[row.part] ? getComputedStyle(parts[row.part]).fontSize : undefined;
+      const expected = normalize(cssProperty, computed(cssProperty, expression(row), scope, fontSize));
       const drawn = normalize(cssProperty, computed(cssProperty, read(cssProperty)));
       if (same(expected, drawn)) continue;
       ok = false;

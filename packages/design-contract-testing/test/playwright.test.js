@@ -173,6 +173,15 @@ describe('failures', () => {
     expect(byStatus(result, 'failed').some((entry) => entry.condition === 'md')).toBe(true);
   });
 
+  it('resolves a unitless line height at the part’s own font size', async () => {
+    const lineHeight = { ...data, rows: [...data.rows, row('root', 'default', null, 'line-height', 'az.demo.line-height')] };
+    const withLineHeight = { ...tokens, '--az-demo-line-height': '1.5' };
+    const matches = await withContent('a.demo { font-size: 20px; line-height: 30px; }', { data: lineHeight, tokens: withLineHeight });
+    expect(byStatus(matches, 'failed')).toEqual([]);
+    const at16 = await withContent('a.demo { font-size: 20px; line-height: 24px; }', { data: lineHeight, tokens: withLineHeight });
+    expect(byStatus(at16, 'failed')).toMatchObject([{ property: 'line-height' }]);
+  });
+
   it('resolves expected values from the supplied tokens, not the page’s own custom properties', async () => {
     const result = await withContent(':root { --az-demo-fill: #00ff00; }');
     expect(result.ok).toBe(true);

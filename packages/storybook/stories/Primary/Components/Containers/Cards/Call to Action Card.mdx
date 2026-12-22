@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 import { Token, getTokenData } from '@az-digital/storybook-addon-tokens';
+import { ForLibrary } from '@az-digital/storybook-addon-libraries';
 import { ContractAnatomy } from '../../ContractAnatomy';
 import * as CallToActionCardStories from './Call to Action Card.stories';
 
@@ -14,9 +15,20 @@ link covers it, so pressing anywhere on the card does what the button does.
 
 <Controls of={CallToActionCardStories.Default} />
 
-The card above is Arizona Bootstrap v5.3.0.
+<ForLibrary value="web">
+  The Web Components example is the visual reference and is checked against the contract.
+  `<az-call-to-action-card>` takes its title and text as its `heading` and `text`
+  attributes, the button's label as `button`, and the button's page as `href`. The button
+  is an `<az-button>` link.
+</ForLibrary>
 
-The button has Arizona Bootstrap's `.stretched-link` class, which stretches its link over the whole card. Arizona Bootstrap gives a Cloud card its title and text colors only with `.hover`, which this card doesn't use, so it sets them with `.text-azurite` on its title and `.text-tinta` on its text, and `.mt-3` puts the button 32px below the text.
+<ForLibrary value="html">
+  Arizona Bootstrap v5.3.1 is shown as released, without local patches. The button has
+  Arizona Bootstrap's `.stretched-link` class, which stretches its link over the whole card.
+  Arizona Bootstrap gives a Cloud card its title and text colors only with `.hover`, which
+  this card doesn't use, so it sets them with `.text-azurite` on its title and `.text-tinta`
+  on its text, and `.mt-3` puts the button 32px below the text. It differs from the contract: the text's line height is 28px instead of 27px, and the title's 30px instead of 29.3px.
+</ForLibrary>
 
 ## When to use it
 
@@ -37,9 +49,9 @@ The button has Arizona Bootstrap's `.stretched-link` class, which stretches its 
 - **Fill:** <Token data={getTokenData('az.color.bg.card.cloud')} />, with no border. In a
   forced colors (high contrast) mode, which removes fills, the card draws a 1px border
   instead.
-- **Title:** 22px Bold, on a 30px line, in
+- **Title:** 22px Bold, with a line height of <Token data={getTokenData('az.line-height.133')} /> (29.3px), in
   <Token data={getTokenData('az.color.brand.azurite')} />. 8px below the title's line.
-- **Text:** 18px Regular, on a 28px line, in
+- **Text:** 18px Regular, with a line height of <Token data={getTokenData('az.line-height.150')} /> (27px), in
   <Token data={getTokenData('az.color.brand.tinta')} />.
 - **Shape and padding:** 16px corners, and 24px between the card's edges and its content.
 - **No hover colors on the card:** the card keeps its fill. The button reacts to hover

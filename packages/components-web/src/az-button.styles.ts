@@ -5,7 +5,8 @@ import type { ButtonColor } from './types';
 // `<az-button>`'s shadow styles, from the button contract
 // (`packages/contracts/contracts/button.contract.json`). Its design tokens come from
 // @az-digital/tokens' CSS variables, so the page has to load tokens.css; its own
-// values are written here.
+// values are written here. Line heights are worked out from the button's own text size
+// (1em), so an icon inside it, at any size, doesn't make it taller.
 
 const bg = az.color.bg.button;
 const fg = az.color.fg;
@@ -60,7 +61,7 @@ export const buttonStyles = unsafeCSS(`
     display: none;
   }
 
-  button {${declarations(colors.red)}
+  .button {${declarations(colors.red)}
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -73,51 +74,52 @@ export const buttonStyles = unsafeCSS(`
     color: var(--label);
     font-family: proxima-nova-condensed, "Proxima Nova Condensed", proxima-nova, calibri, sans-serif;
     font-size: 18px;
-    font-weight: 700;
-    line-height: 24px;
+    font-weight: ${az.fontWeight.bold};
+    line-height: calc(1em * ${az.lineHeight['133']});
     letter-spacing: 0.14px;
     text-align: center;
+    text-decoration: none;
     cursor: pointer;
     transition-property: color, background-color, border-color;
     transition-duration: 150ms;
     transition-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
   }
 
-  button:hover,
-  button:focus-visible {
+  .button:hover,
+  .button:focus-visible {
     background-color: var(--hover-fill);
     border-color: var(--hover-fill);
     color: var(--hover-label);
   }
 
-  button:focus-visible {
+  .button:focus-visible {
     outline: ${az.focusRing.width.md} solid var(--ring);
     outline-offset: 2px;
   }
 
-  button:active {
+  .button:active {
     background-color: var(--active-fill);
     border-color: var(--active-fill);
     color: var(--active-label);
   }
 
-  :host([size="small"]) button {
+  :host([size="small"]) .button {
     padding: 3px 11px;
     font-size: 16px;
-    line-height: 19px;
+    line-height: calc(1em * ${az.lineHeight['120']});
   }
 
-  :host([size="large"]) button {
+  :host([size="large"]) .button {
     padding: 12px 34px;
     font-size: 22px;
-    line-height: 27px;
+    line-height: calc(1em * ${az.lineHeight['120']});
     letter-spacing: 0.18px;
   }
 ${Object.entries(colors)
-  .map(([name, color]) => `\n  :host([color="${name}"]) button {${declarations(color)}\n  }\n`)
+  .map(([name, color]) => `\n  :host([color="${name}"]) .button {${declarations(color)}\n  }\n`)
   .join('')}
   @media (prefers-reduced-motion: reduce) {
-    button {
+    .button {
       transition: none;
     }
   }

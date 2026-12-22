@@ -1,0 +1,49 @@
+.scroll {
+  overflow-x: auto;
+}
+
+.scroll .table {
+  border-collapse: collapse;
+  margin: 16px 0;
+  min-width: 100%;
+}
+
+.table :is(th, td) {
+  padding: 8px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.levelColumn {
+  white-space: nowrap;
+  width: 1%;
+}
+
+.column {
+  width: 25%;
+}
+
+.table .levelCell,
+.table .sampleCell {
+  padding-top: 16px;
+}
+
+.table .sampleCell {
+  border-bottom: none;
+}
+
+.table .tokenCell {
+  border-top: none;
+  padding-bottom: 16px;
+}
+
+.sample {
+  display: block;
+}
+
+.stack {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  white-space: nowrap;
+}

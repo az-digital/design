@@ -1,10 +1,7 @@
 import type { ReactNode } from 'react';
 
-// What the card stories share. Every card is drawn with Arizona Bootstrap
-// v5.3.0, compiled from its Sass with the patches in the repo's patches/ folder
-// (see .storybook/arizona-bootstrap.scss). The card styles are
-// az-digital/arizona-bootstrap#2365's, released in v5.3.0, and the markup follows
-// its docs.
+// What the Arizona Bootstrap card stories share. They show the released styles,
+// unpatched, and their design contract results report where that release differs.
 
 // A 5:3 placeholder photo, the Image Card's shape. Arizona Bootstrap draws the
 // photo at its own shape, so the site's photo sets it.

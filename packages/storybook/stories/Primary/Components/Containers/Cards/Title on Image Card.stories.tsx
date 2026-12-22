@@ -11,7 +11,7 @@ type TitleOnImageCardArgs = { Image: string; 'Image description': string; Title:
 
 const meta = {
   title: 'Primary/Components/Containers/Cards/Title on Image Card',
-  tags: ['!dev', 'lib:html'],
+  tags: ['!dev', 'lib:html', 'lib:web'],
   ...componentStories('title-on-image-card', {
     props: (args: TitleOnImageCardArgs): TitleOnImageCardProps => ({
       image: args.Image || squarePhoto,
@@ -40,3 +40,8 @@ type Story = StoryObj<typeof meta>;
 
 // Shown on the Title on Image Card docs page.
 export const Default: Story = {};
+
+// The Web Components card, for the accessibility checks (see Primary/Components/
+// Accessibility testing): `globals.library` pins the library, so the toolbar's
+// choice doesn't apply. It's a test, so it stays out of the sidebar and the docs.
+export const WebComponents: Story = { tags: ['!dev', '!autodocs'], globals: { library: 'web' } };

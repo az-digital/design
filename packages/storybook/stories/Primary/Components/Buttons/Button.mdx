@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 import { Token, getTokenData } from '@az-digital/storybook-addon-tokens';
+import { ForLibrary } from '@az-digital/storybook-addon-libraries';
 import { ContractAnatomy } from '../ContractAnatomy';
 import * as ButtonStories from './Button.stories';
 
@@ -14,7 +15,13 @@ shape.
 
 <Controls of={ButtonStories.Default} />
 
-The button above is Arizona Bootstrap v5.3.0, compiled from its Sass with the white buttons patch in this repo's `patches/` folder. It doesn't match every value on this page yet, such as small buttons' line (23px, not 19px) and the outline Red and Blue buttons' hover fill (their own color, not the darker one in the table below, which follows the Figma designs).
+<ForLibrary value="web">
+  The Web Components example is the visual reference and is checked against the contract.
+</ForLibrary>
+
+<ForLibrary value="html">
+  Arizona Bootstrap v5.3.1 styles are shown as released, without local patches. They differ from the contract: small buttons have 4px vertical and 14px horizontal padding instead of 3px and 11px, and a 48px corner radius instead of 256px, which draws the same pill; outline Red, Blue and Rain fill with their own color on hover and keyboard focus instead of the darker colors in the table, and outline White fills with White instead of Gray 200; and white buttons use Cloud on hover and when pressed instead of Gray 200 and Gray 100. Small and large button line heights are 23px and 27px instead of 19.2px and 26.4px, the large button's minimum height is 55px instead of 54.4px, and there's no 4px gap for an icon beside the label. Its design contract results report these differences.
+</ForLibrary>
 
 ## Colors
 
@@ -141,17 +148,32 @@ isn't in the original XD designs.
 
 ## Size
 
-- **Default:** 46px tall: 18px text on a 24px line, with 9px of padding above and below
+- **Default:** 46px tall: 18px text with a line height of <Token data={getTokenData('az.line-height.133')} /> (24px), with 9px of padding above and below
   and 28px to each side.
-- **Small:** 29px tall: 16px text on a 19px line, with 3px above and below and 11px to
+- **Small:** 29.2px tall: 16px text with a line height of <Token data={getTokenData('az.line-height.120')} /> (19.2px), with 3px above and below and 11px to
   each side.
-- **Large:** 55px tall: 22px text on a 27px line, with 12px above and below and 34px to
+- **Large:** 54.4px tall: 22px text with a line height of <Token data={getTokenData('az.line-height.120')} /> (26.4px), with 12px above and below and 34px to
   each side, and 0.18px letter spacing instead of 0.14px.
 
 Every size has a 2px border, so outline and solid buttons line up, and fully rounded ends.
 The label is Proxima Nova Condensed Bold. An icon sits 4px from the label and doesn't
 change the button's height. Colors change over 150ms, ease-in-out, which hasn't been
 reviewed by design yet and turns off when someone asks for reduced motion.
+
+## Links
+
+A link can look like a button, such as the Call to Action Card's button. It has the same
+shape, sizes, colors and states, and no underline. It's still a link, so it goes to
+another page or a section of this one; use a button for an action on this page. Give the
+example above a **Link** to see it as a link.
+
+<ForLibrary value="web">
+  Give `<az-button>` an `href`: `<az-button href="/apply">Apply now</az-button>`.
+</ForLibrary>
+
+<ForLibrary value="html">
+  Put the button classes on an `<a>`: `<a class="btn btn-red" href="/apply">Apply now</a>`.
+</ForLibrary>
 
 ## Anatomy
 

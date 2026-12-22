@@ -49,6 +49,6 @@ file as `design-contract-results.json` alongside the review site's Storybook
 build. Other static builds show no published results unless that file is
 provided. Drift and missing coverage are reported
 without blocking CI, but a broken test setup fails. `npm run test:storybook`
-also runs the component stories and their contract checks.
+also runs the component stories and their design contract tests.
 Design contract tests complement, rather than replace, accessibility, behavior and
 target-platform testing.

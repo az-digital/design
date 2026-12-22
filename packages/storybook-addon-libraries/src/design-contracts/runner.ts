@@ -56,26 +56,6 @@ function validateFixture(component: string, fixture: DesignContractFixture<unkno
   }
 }
 
-async function waitForStylesheets(links: HTMLLinkElement[]) {
-  await Promise.all(links.map((link) => {
-    if (link.sheet) return Promise.resolve();
-    return new Promise<void>((resolve, reject) => {
-      const finish = (error?: Error) => {
-        clearTimeout(timeout);
-        link.removeEventListener('load', onLoad);
-        link.removeEventListener('error', onError);
-        if (error) reject(error);
-        else resolve();
-      };
-      const onLoad = () => finish();
-      const onError = () => finish(new Error(`Could not load library stylesheet ${link.href}.`));
-      const timeout = setTimeout(() => finish(new Error(`Timed out loading library stylesheet ${link.href}.`)), 10000);
-      link.addEventListener('load', onLoad);
-      link.addEventListener('error', onError);
-    });
-  }));
-}
-
 /**
  * Create the runner that associates an implementation's adapter fixtures with
  * contract data and a browser-checking engine supplied by the Storybook project.
@@ -111,7 +91,7 @@ export function createDesignContractTestRunner(data: DesignContractData, engine:
         const { adapter, contract } = item;
         const config = adapter.designContractTest;
         if (!config?.fixtures?.length) throw new Error(`${library.key} / ${component}: no contract fixtures configured.`);
-        await waitForStylesheets(loadLibraryStylesheets(library.key));
+        await loadLibraryStylesheets(library.key);
         const names = new Set<string>();
         const tested: Extract<LibraryContractSummary, { kind: 'tested' }> = { key: library.key, title: library.title, kind: 'tested', cases: [] };
         for (const fixture of config.fixtures) {
@@ -160,7 +140,7 @@ export function createDesignContractTestRunner(data: DesignContractData, engine:
         summaries.push(tested);
       }
     } finally {
-      await waitForStylesheets(loadLibraryStylesheets(selected));
+      await loadLibraryStylesheets(selected);
     }
     return {
       report: {

@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 import { Token, getTokenData } from '@az-digital/storybook-addon-tokens';
+import { ForLibrary } from '@az-digital/storybook-addon-libraries';
 import { ContractAnatomy } from '../../ContractAnatomy';
 import * as ImageCardStories from './Image Card.stories';
 
@@ -14,8 +15,18 @@ zooms in on hover.
 
 <Controls of={ImageCardStories.Default} />
 
-The card above is Arizona Bootstrap v5.3.0. Hover it, or press <kbd>Tab</kbd> to
-reach its title link, for its hover colors and zoom.
+Hover it, or press <kbd>Tab</kbd> to reach its title link, for its hover colors and zoom.
+
+<ForLibrary value="web">
+  The Web Components example is the visual reference and is checked against the contract.
+  `<az-image-card>` takes the photo as its `image` attribute and its description as
+  `image-alt`, left empty when the title says it all. Its title, text and page are its
+  `heading`, `text` and `href` attributes. It crops the photo to 5:3.
+</ForLibrary>
+
+<ForLibrary value="html">
+  Arizona Bootstrap v5.3.1 is shown as released, without local patches. It differs from the contract: the text's line height is 28px instead of 27px, and the title's 30px instead of 29.3px.
+</ForLibrary>
 
 ## When to use it
 
@@ -35,9 +46,9 @@ reach its title link, for its hover colors and zoom.
 - **Fill:** <Token data={getTokenData('az.color.bg.card.cloud')} />, with no border. In a
   forced colors (high contrast) mode, which removes fills, the card draws a 1px border
   instead.
-- **Title:** 22px Bold, on a 30px line, in
+- **Title:** 22px Bold, with a line height of <Token data={getTokenData('az.line-height.133')} /> (29.3px), in
   <Token data={getTokenData('az.color.brand.azurite')} />. 8px below the title's line.
-- **Text:** 18px Regular, on a 28px line, in
+- **Text:** 18px Regular, with a line height of <Token data={getTokenData('az.line-height.150')} /> (27px), in
   <Token data={getTokenData('az.color.brand.tinta')} />.
 - **Shape and padding:** 16px corners, and 24px between the photo or the card's edges and
   its content.
