@@ -10,7 +10,7 @@ type ImageCardArgs = { Image: string; 'Image description': string; Title: string
 
 const meta = {
   title: 'Primary/Components/Containers/Cards/Image Card',
-  tags: ['!dev', 'lib:html', 'lib:web'],
+  tags: ['lib:html', 'lib:web'],
   ...componentStories('image-card', {
     props: (args: ImageCardArgs): ImageCardProps => ({
       image: args.Image || widePhoto,
@@ -46,4 +46,4 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 // Shown on the Image Card docs page.
-export const Default: Story = {};
+export const Default: Story = { tags: ['!dev'] };

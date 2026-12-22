@@ -11,7 +11,7 @@ type LinkCardArgs = { Title: string; Text: string; Link: string };
 
 const meta = {
   title: 'Primary/Components/Containers/Cards/Link Card',
-  tags: ['!dev', 'lib:html', 'lib:web'],
+  tags: ['lib:html', 'lib:web'],
   ...componentStories('link-card', {
     props: (args: LinkCardArgs): LinkCardProps => ({ title: args.Title, text: args.Text, link: args.Link }),
   }),
@@ -33,4 +33,4 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 // Shown on the Link Card docs page.
-export const Default: Story = {};
+export const Default: Story = { tags: ['!dev'] };

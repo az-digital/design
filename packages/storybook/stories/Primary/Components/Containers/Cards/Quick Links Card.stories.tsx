@@ -15,7 +15,7 @@ type QuickLinksCardArgs = { Title: string; Text: string; Links: QuickLink[] };
 
 const meta = {
   title: 'Primary/Components/Containers/Cards/Quick Links Card',
-  tags: ['!dev', 'lib:html', 'lib:web'],
+  tags: ['lib:html', 'lib:web'],
   ...componentStories('quick-links-card', {
     props: (args: QuickLinksCardArgs): QuickLinksCardProps => ({
       title: args.Title,
@@ -49,4 +49,4 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 // Shown on the Quick Links Card docs page, not as its own page in the sidebar.
-export const Default: Story = {};
+export const Default: Story = { tags: ['!dev'] };

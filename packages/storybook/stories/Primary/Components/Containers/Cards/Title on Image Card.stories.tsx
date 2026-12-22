@@ -11,7 +11,7 @@ type TitleOnImageCardArgs = { Image: string; 'Image description': string; Title:
 
 const meta = {
   title: 'Primary/Components/Containers/Cards/Title on Image Card',
-  tags: ['!dev', 'lib:html', 'lib:web'],
+  tags: ['lib:html', 'lib:web'],
   ...componentStories('title-on-image-card', {
     props: (args: TitleOnImageCardArgs): TitleOnImageCardProps => ({
       image: args.Image || squarePhoto,
@@ -39,4 +39,4 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 // Shown on the Title on Image Card docs page.
-export const Default: Story = {};
+export const Default: Story = { tags: ['!dev'] };

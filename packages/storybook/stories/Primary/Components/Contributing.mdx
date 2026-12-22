@@ -32,6 +32,8 @@ The Web Components implementation is the visual reference for its contract. Its 
 
 Add one story file for the component, spreading `componentStories` into its meta and tagging it with each library in scope (`lib:html`, `lib:web`). Use shared args to compare implementations, and ensure the **Code** panel shows the actual source users need for the selected implementation (HTML, JSX or custom-element markup). Link the story to the relevant design source, such as its Figma frame; use the design integration proposed in [issue #13](https://github.com/az-digital/design/issues/13) when available, or a direct link until then.
 
+Lay out the story file the way Button's is: tag only the `Default` story, which the docs page shows, with `'!dev'`, so the component gets its own place in the sidebar with its docs page and its stories. `src/variantStories.test.ts` fails when the whole file is tagged `'!dev'`. When the design contract test draws a component in more than one form, such as a card with and without a header, give each form a story too.
+
 Give each option in the component's contract its own story, made with `variantStory`, so reviewers can open one option and see its contract rows and results. One story per option is enough, not one per combination: the `Default` story's tests cover every combination.
 
 ```tsx

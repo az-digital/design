@@ -13,7 +13,7 @@ type IconCardArgs = { Icon: string; Title: string; Text: string; Link: string };
 
 const meta = {
   title: 'Primary/Components/Containers/Cards/Icon Card',
-  tags: ['!dev', 'lib:html', 'lib:web'],
+  tags: ['lib:html', 'lib:web'],
   ...componentStories('icon-card', {
     props: (args: IconCardArgs): IconCardProps => ({
       icon: args.Icon,
@@ -42,4 +42,4 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 // Shown on the Icon Card docs page.
-export const Default: Story = {};
+export const Default: Story = { tags: ['!dev'] };

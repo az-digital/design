@@ -70,6 +70,20 @@ describe('a story for each contract option', () => {
   });
 });
 
+// Like Button: the component has its own place in the sidebar, with its docs
+// page and a story per option; only its Default story, which the docs page
+// shows, stays out of the sidebar.
+describe('component stories in the sidebar', () => {
+  const files = Object.entries(
+    import.meta.glob('../stories/**/*.stories.{ts,tsx,js,jsx,mjs}', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>,
+  ).filter(([, source]) => /componentStories\(/.test(source));
+
+  it.each(files.map(([path, source]) => [relative(storybookDir, resolve(storybookDir, 'src', path)), source] as const))('%s', (_path, source) => {
+    const metaTags = source.match(/^ {2}tags: \[([^\]]*)\]/m)?.[1] ?? '';
+    expect(metaTags, "put '!dev' on the Default story, not on the whole file, so the component shows in the sidebar like Button").not.toContain("'!dev'");
+  });
+});
+
 describe('reading variant stories', () => {
   it('reads variantStory calls and noStory reasons', () => {
     const { shown, noStory } = readVariantStories(`

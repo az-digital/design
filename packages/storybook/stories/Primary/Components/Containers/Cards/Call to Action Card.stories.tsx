@@ -13,7 +13,7 @@ type CallToActionCardArgs = { Title: string; Text: string; Button: string; 'Butt
 
 const meta = {
   title: 'Primary/Components/Containers/Cards/Call to Action Card',
-  tags: ['!dev', 'lib:html', 'lib:web'],
+  tags: ['lib:html', 'lib:web'],
   ...componentStories('call-to-action-card', {
     props: (args: CallToActionCardArgs): CallToActionCardProps => ({
       title: args.Title,
@@ -42,4 +42,4 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 // Shown on the Call to Action Card docs page.
-export const Default: Story = {};
+export const Default: Story = { tags: ['!dev'] };

@@ -14,7 +14,7 @@ type CardArgs = { Title: string; Body: string; Header: string; Footer: string };
 
 const meta = {
   title: 'Primary/Components/Containers/Cards/Card',
-  tags: ['!dev', 'lib:html', 'lib:web'],
+  tags: ['lib:html', 'lib:web'],
   ...componentStories('card', {
     props: (args: CardArgs): CardProps => ({
       title: args.Title,
@@ -46,5 +46,12 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-// Shown on the Card docs page.
-export const Default: Story = {};
+// Shown on the Card docs page, not as its own page in the sidebar.
+export const Default: Story = { tags: ['!dev'] };
+
+// The card's two forms, as its design contract test draws them.
+export const WithoutHeaderOrFooter: Story = { name: 'Without header or footer' };
+export const WithHeaderAndFooter: Story = {
+  name: 'With header and footer',
+  args: { Header: 'Advising', Footer: 'Closed on university holidays.' },
+};
