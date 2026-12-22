@@ -3181,5 +3181,230 @@
     "condition": "focus-visible",
     "property": "ring.width",
     "token": "az.focus-ring.width.md"
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": null,
+    "part": "root",
+    "kind": "default",
+    "condition": null,
+    "property": "border.bottom.width",
+    "token": "az.border.width.md"
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": null,
+    "part": "root",
+    "kind": "default",
+    "condition": null,
+    "property": "border.bottom.color",
+    "token": "az.color.brand.gray.400"
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": null,
+    "part": "list",
+    "kind": "default",
+    "condition": null,
+    "property": "gap",
+    "token": "az.spacing.500"
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": null,
+    "part": "tab",
+    "kind": "default",
+    "condition": null,
+    "property": "padding.y",
+    "token": "az.spacing.100"
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": null,
+    "part": "tab",
+    "kind": "default",
+    "condition": null,
+    "property": "padding.x",
+    "token": "az.spacing.150"
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": null,
+    "part": "tab",
+    "kind": "default",
+    "condition": null,
+    "property": "border.bottom.width",
+    "token": null,
+    "type": "dimension",
+    "value": "4px",
+    "description": "Every tab's underline weight, heavier than the rule beneath the row so the current tab reads as selected. At rest and disabled it's transparent, so every tab is the same height and the labels line up; hovered and current, it's Blue. Not az.border.width.md (2px), which the rule uses; the border scale has no 4px step."
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": null,
+    "part": "tab",
+    "kind": "state",
+    "condition": "hover",
+    "property": "border.bottom.color",
+    "token": "az.color.brand.blue"
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": null,
+    "part": "tab",
+    "kind": "state",
+    "condition": "focus-visible",
+    "property": "ring.width",
+    "token": "az.focus-ring.width.md"
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": null,
+    "part": "tab",
+    "kind": "state",
+    "condition": "focus-visible",
+    "property": "ring.color",
+    "token": "az.color.brand.bougainvillea"
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": null,
+    "part": "tab",
+    "kind": "state",
+    "condition": "focus-visible",
+    "property": "ring.offset",
+    "token": null,
+    "type": "dimension",
+    "value": "2px",
+    "description": "Gap between the tab and its keyboard focus ring, the same offset Button uses."
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": null,
+    "part": "tab",
+    "kind": "state",
+    "condition": "focus-visible",
+    "property": "border.radius",
+    "token": null,
+    "type": "dimension",
+    "value": "2px",
+    "description": "The focus ring's own corner radius. The tab itself is square, but every box-shadow or outline focus ring already in Arizona Bootstrap (.nav-link:focus-visible, the dropdown's, pagination's) softens its own corners rather than drawing a hard-edged box."
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": null,
+    "part": "tab.label",
+    "kind": "default",
+    "condition": null,
+    "property": "font.family",
+    "token": "az.font-family.sans-serif"
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": null,
+    "part": "tab.label",
+    "kind": "default",
+    "condition": null,
+    "property": "font.size",
+    "token": "az.font-size.h4"
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": null,
+    "part": "tab.label",
+    "kind": "default",
+    "condition": null,
+    "property": "font.weight",
+    "token": "az.font-weight.semibold"
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": null,
+    "part": "tab.label",
+    "kind": "default",
+    "condition": null,
+    "property": "line-height",
+    "token": "az.line-height.150"
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": null,
+    "part": "tab.label",
+    "kind": "default",
+    "condition": null,
+    "property": "color",
+    "token": "az.color.brand.azurite"
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": null,
+    "part": "tab.label",
+    "kind": "state",
+    "condition": "hover",
+    "property": "font.weight",
+    "token": "az.font-weight.bold"
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": null,
+    "part": "tab.label",
+    "kind": "state",
+    "condition": "hover",
+    "property": "color",
+    "token": "az.color.brand.blue"
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": null,
+    "part": "tab.label",
+    "kind": "state",
+    "condition": "disabled",
+    "property": "color",
+    "token": "az.color.brand.gray.600"
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": "state.current",
+    "part": "tab",
+    "kind": "default",
+    "condition": null,
+    "property": "border.bottom.color",
+    "token": "az.color.brand.blue"
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": "state.current",
+    "part": "tab.label",
+    "kind": "default",
+    "condition": null,
+    "property": "font.weight",
+    "token": "az.font-weight.bold"
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": "state.current",
+    "part": "tab.label",
+    "kind": "default",
+    "condition": null,
+    "property": "color",
+    "token": "az.color.brand.blue"
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": "size.small",
+    "part": "tab.label",
+    "kind": "default",
+    "condition": null,
+    "property": "font.size",
+    "token": "az.font-size.h6"
+  },
+  {
+    "contract": "underline-tabs",
+    "variant": "size.small",
+    "part": "tab.label",
+    "kind": "default",
+    "condition": null,
+    "property": "line-height",
+    "token": "az.line-height.125"
   }
 ]
