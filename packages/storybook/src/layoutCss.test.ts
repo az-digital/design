@@ -3,14 +3,14 @@ import { chromium, type Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 /**
- * The Web Components library's layout.css, drawn in Chromium with tokens.css.
- * CSS variables can't be used in media queries, so layout.css writes each
- * breakpoint as a number; these tests hold those numbers, and the container
- * widths and grid they switch, to the az.breakpoint, az.container and az.grid
- * design tokens.
+ * The Web Components library's built layout.css, the file sites load, drawn in
+ * Chromium with tokens.css. CSS variables can't be used in media queries, so the
+ * build writes each breakpoint as a number; these tests hold those numbers, and
+ * the container widths and grid they switch, to the az.breakpoint, az.container
+ * and az.grid design tokens.
  */
 const tokensCss = readFileSync(new URL('../../tokens/dist/tokens.css', import.meta.url), 'utf8');
-const layoutCss = readFileSync(new URL('../../components-web/src/layout.css', import.meta.url), 'utf8');
+const layoutCss = readFileSync(new URL('../../components-web/dist/layout.css', import.meta.url), 'utf8');
 
 /** A token's value in tokens.css, as written there. */
 function token(name: string) {
@@ -62,7 +62,7 @@ describe('layout.css', () => {
   });
 
   it('switches the container width at each az.breakpoint token, to its az.container.max-width token', () => {
-    const queries = [...layoutCss.matchAll(/@media \(min-width: (\d+)px\) \{\s*:where\(\.az-container\) \{ max-width: var\(--az-container-max-width-([a-z]+)\); \}/g)].map(
+    const queries = [...layoutCss.matchAll(/@media \(min-width: (\d+)px\) \{\s*:where\(\.az-container\) \{\s*max-width: var\(--az-container-max-width-([a-z]+)\);\s*\}/g)].map(
       (match) => ({ min: Number(match[1]), name: match[2] }),
     );
     expect(queries).toEqual(breakpoints.map(({ name, min }) => ({ min, name })));

@@ -10,6 +10,7 @@
   ],
   "scripts": {
     "build:tokens": "npm run build -w @az-digital/tokens",
+    "build:web-css": "npm run build:css -w @az-digital/components-web",
     "build:storybook": "npm run build -w @az-digital/storybook",
     "dev:storybook": "npm run dev -w @az-digital/storybook",
     "lint": "eslint .",

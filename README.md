@@ -10,7 +10,7 @@ This is an npm workspaces monorepo:
 ├── packages/
 │   ├── components-html/          # @az-digital/components-html — Arizona Bootstrap markup for Storybook (library `html`, not released)
 │   ├── components-react-bootstrap/ # contributor guide for the React Bootstrap implementation
-│   ├── components-web/           # @az-digital/components-web — custom elements (library `web`, preview)
+│   ├── components-web/           # @az-digital/components-web — custom elements and built CSS (library `web`, preview)
 │   ├── tokens/                 # @az-digital/tokens — design token source and build output
 │   │   ├── tokens.json         #   source DTCG token definitions
 │   │   ├── style-dictionary.config.mjs
@@ -84,12 +84,13 @@ All scripts can be run from the repo root:
 | `npm run dev:storybook` | Start the Storybook development server |
 | `npm run build:storybook` | Build Storybook for production output |
 | `npm run build:tokens` | Build token output using Style Dictionary |
+| `npm run build:web-css` | Build the Web Components CSS from source and breakpoint tokens |
 | `npm run build:contracts` | Check the component contracts against the tokens, and write their data for docs and contract checks |
 | `npm run test:storybook` | Run the Storybook package tests, including every story in Chromium with its contract checks and accessibility checks |
 | `npm run lint` | Run ESLint for every package |
 | `npm run lint:storybook` | Run ESLint for the Storybook package |
 | `npm run typecheck` | Type-check every package with TypeScript |
-| `npm run build:all` | Build token output, check the contracts, and build Storybook |
+| `npm run build:all` | Build token output, check the contracts, build Web Components CSS, and build Storybook |
 
 ## Token Workflow
 
@@ -115,6 +116,8 @@ npm run build:contracts
 - `tokens.css` — CSS custom properties (e.g. `--az-color-brand-blue: #0c234b;`) for stylesheets.
 - `tokens.scss` — Sass variables (e.g. `$az-color-brand-blue: #0c234b;`) for Sass-based builds.
 - `tokens.vars.js` / `tokens.vars.d.ts` — a JS/TS module exporting the same tokens as `var(...)` reference strings (e.g. `az.color.brand.blue` → `"var(--az-color-brand-blue)"`), so code can reference the generated CSS variable names instead of reconstructing them.
+
+The Web Components package also builds its optional page stylesheets with Lightning CSS. Its source uses named media queries such as `@media (--az-breakpoint-xl)`; the build derives their values from `packages/tokens/tokens.json`, expands them to browser-ready media queries, and writes separate and combined readable and minified files to `packages/components-web/dist/`. Storybook builds these stylesheets before starting, testing or building.
 
 In `tokens.css` and `tokens.scss`, a token that aliases another is written as a reference to it (`outputReferences`), not a copied value: a token whose `$value` is `{color.brand.red}` comes out as `var(--az-color-brand-red)` (or `$az-color-brand-red`). The alias chain from `tokens.json` survives into the output, and overriding one variable updates everything built on it.
 
