@@ -53,6 +53,14 @@ jobs:
           git add --intent-to-add -- packages/contracts/dist
           git diff --exit-code -- packages/contracts/dist
 
+      # Fails when the committed Web Components build in dist/ is out of date with
+      # its source: the CSS, the JavaScript, the CDN bundle and the types.
+      - name: Check the Web Components build is up to date
+        run: |
+          npm run build -w @az-digital/components-web
+          git add --intent-to-add -- packages/components-web/dist
+          git diff --exit-code -- packages/components-web/dist
+
       - name: Build Storybook
         env:
           # Keep the built merge commit separate from the PR's source revision.

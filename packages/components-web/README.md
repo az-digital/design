@@ -10,7 +10,21 @@ They stay in preview until they're verified on a real site.
 
 ## Install / use
 
-The package isn't released yet ([issue #50](https://github.com/az-digital/design/issues/50) plans releases).
+The package is published to GitHub Packages, which needs a GitHub token to install from, even for a public package:
+
+```ini
+# .npmrc, next to the site's package.json
+@az-digital:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NPM_TOKEN}
+```
+
+`NPM_TOKEN` is a GitHub personal access token (classic) with the `read:packages` scope. Set it wherever `npm install` runs: on your computer, in CI and in the host's build.
+
+```bash
+npm install @az-digital/components-web
+```
+
+Then:
 
 1. Load the design tokens' CSS variables (`@az-digital/tokens`' `dist/tokens.css`) and Proxima Nova on the page. The elements take their colors and focus ring width from design tokens, so without `tokens.css` they're drawn without them.
 2. After `tokens.css`, import whichever page stylesheets you need. The package exports readable CSS by default, plus minified variants and a combined stylesheet. None is required by the custom elements:
@@ -74,6 +88,77 @@ import '@az-digital/components-web/typography.css';
 import '@az-digital/components-web';
 ```
 
+### In a Next.js site
+
+For a site built from [aznext-starter](https://github.com/uaz-web/aznext-starter): Next.js 16 with the App Router and React 19. The elements register in the browser, so the server sends their markup and the browser draws them once the package loads.
+
+1. Add the `.npmrc` above, and `NPM_TOKEN` to the site's build environment on Pantheon. Then install `@az-digital/components-web`.
+2. Register the elements from a client component, loaded only in the browser:
+
+   ```tsx
+   // app/web-components.tsx
+   'use client';
+
+   import { useEffect } from 'react';
+
+   export default function WebComponents() {
+     useEffect(() => {
+       import('@az-digital/components-web');
+     }, []);
+     return null;
+   }
+   ```
+
+3. Load the stylesheets and use the elements in `app/layout.tsx`, which stays a server component. The Arizona Header page describes `<az-brand-header>`'s attributes and slots. `layout.css` is optional, and `typography.css` styles headings and body text, so leave it out while Tailwind's styles do that:
+
+   ```tsx
+   // app/layout.tsx
+   import '@az-digital/tokens/dist/tokens.css';
+   import '@az-digital/components-web/layout.css';
+   import './globals.css';
+   import WebComponents from './web-components';
+
+   export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+     return (
+       <html lang="en">
+         <body>
+           <WebComponents />
+           <az-brand-header fixed-on-mobile home-href="/">
+             <az-brand-header-button label="Menu">
+               <svg slot="icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="…" /></svg>
+             </az-brand-header-button>
+             <nav slot="panel" aria-label="Main">…</nav>
+           </az-brand-header>
+           {children}
+         </body>
+       </html>
+     );
+   }
+   ```
+
+4. Give TypeScript the elements' JSX types, so it checks their attributes, from any `.d.ts` file the site's `tsconfig.json` includes:
+
+   ```ts
+   // az-components.d.ts
+   import type {} from '@az-digital/components-web/react';
+   ```
+
+Write attributes as the element names them, such as `home-href`, not camel case. React 19 writes `true` as an empty attribute and leaves out `false`, as the elements expect. Load Proxima Nova too: the elements' text uses it.
+
+### From a CDN
+
+A page with no build step can load the CDN bundle, `dist/cdn/components-web.js`: the elements and Lit in one minified ES module, which registers the elements when it loads. Load `tokens.css` before it.
+
+jsDelivr serves these files from the repository's release tags:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/az-digital/design@vX.Y.Z/packages/tokens/dist/tokens.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/az-digital/design@vX.Y.Z/packages/components-web/dist/layout.css">
+<script type="module" src="https://cdn.jsdelivr.net/gh/az-digital/design@vX.Y.Z/packages/components-web/dist/cdn/components-web.js"></script>
+```
+
+Replace `vX.Y.Z` with a release tag that includes this package's build. Pin a version: a release can change an element.
+
 ### Heading mode
 
 `typography.css` draws headings in one of two modes: `az-headings-sans` (the default) or `az-headings-serif`, which switches the typeface and the serif type scale. Put the class on `<html>` for the whole page, on any element for everything inside it, or on a single heading. The nearest class wins.
@@ -117,7 +202,13 @@ The `azDesign.library` field in `package.json` registers this package with the L
 
 ### Build and lint
 
-This package is TypeScript source with no build step; Storybook reads it directly. A release will need a build that outputs JavaScript modules and a self-registering bundle, wired into the root `build:all`.
+`npm run build` in this package runs the CSS build, then `scripts/build-js.mjs`, which writes:
+
+- `dist/index.js`: the elements as one ES module, the package's main entry. It imports Lit, for the site's bundler to share; the design token values are built in.
+- `dist/cdn/components-web.js`: the CDN bundle, with Lit built in and minified.
+- `dist/types/`: the TypeScript declarations, including `react.d.ts`, the JSX types the `./react` export points at.
+
+`dist/` is committed. CI fails when it's out of date with `src/`, and the Release workflow builds it before publishing. Storybook reads the TypeScript source instead, through the package's `az-source` export condition, so stories follow the source without a rebuild. `webPackage.test.ts` checks the build: what it imports, its types, and the CDN bundle drawing the elements on a plain HTML page.
 
 ### Platform-specific limits
 
