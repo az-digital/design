@@ -4,7 +4,7 @@ Package: `@az-digital/components-web`. Status: **preview**.
 
 ## What it is / Best for
 
-Custom elements for the design system's components, such as `<az-button>`, built with [Lit](https://lit.dev/). Each element draws itself in its shadow root with its own styles, from the component's contract. This is the contract-matched visual reference in Storybook; it works on any page, with or without a framework, and doesn't need Arizona Bootstrap. Use it where a page can't take on Arizona Bootstrap, or where writing `<az-button>` is simpler than writing a component's markup.
+Custom elements for the design system's components, built with [Lit](https://lit.dev/). Each element draws itself in its shadow root with its own styles, from the component's contract. This is the contract-matched visual reference in Storybook; it works on any page, with or without a framework, and doesn't need Arizona Bootstrap. Use it where a page can't take on Arizona Bootstrap, or where writing `<az-button>` is simpler than writing a component's markup.
 
 They stay in preview until they're verified on a real site.
 
@@ -32,7 +32,7 @@ The package isn't released yet ([issue #50](https://github.com/az-digital/design
    <az-button color="outline-red" size="large">Apply to Arizona</az-button>
    ```
 
-Attributes take the component contract's option names. The element's content is its label. Copy an element's markup from its page here: choose **Web Components** in the **Library** menu, then open **Show code** or the **Code** panel.
+Attributes take the component contract's option names. Each element's attributes, slots and behavior are on its component's page: choose **Web Components** in the **Library** menu. Copy its markup from **Show code** or the **Code** panel.
 
 ### Page template
 
@@ -92,7 +92,7 @@ Run `npm run build:css` in this package to generate:
 - `layout.min.css` and `typography.min.css` — separate minified files.
 - `components.css` and `components.min.css` — the optional combined files, with layout before typography.
 
-Each file is available under `@az-digital/components-web/` by that name. Storybook runs this build before starting, testing or building. The CSS source is checked and compiled by Lightning CSS; component shadow-root styles remain in their Lit modules.
+Each file is available under `@az-digital/components-web/` by that name. Storybook runs this build before starting, testing or building. The CSS source is checked and compiled by Lightning CSS; component shadow-root styles remain in their Lit modules. The build also writes `layout.styles.js`, the minified `layout.css` as a JavaScript module, for elements such as `<az-brand-header>` to adopt in their shadow roots.
 
 ## How it consumes design tokens
 

@@ -2,16 +2,18 @@
   "$schema": "../contract.schema.json",
   "id": "brand-header",
   "name": "Arizona Header",
-  "description": "The university's header bar: the wordmark logo on Blue, with header buttons (such as Search and Menu) that open an off-canvas panel on small screens. Its colors are brand colors: a Blue fill, and a White logo, labels, icons and focus ring. The original red header points the fill at Red.",
+  "description": "The university's header bar: the wordmark logo on Blue, fixed to the top of the screen below 992px, with header buttons (such as Search and Menu) below 992px that open an off-canvas panel. Its colors are brand colors: a Blue fill, and a White logo, labels, icons and focus ring. The original red header points the fill at Red.",
   "sources": [
     "Arizona Bootstrap 5.2: .arizona-header, .arizona-line-logo and .btn-arizona-header",
+    "Arizona Bootstrap 5.3 docs, Arizona Header (digital.arizona.edu/arizona-bootstrap/v5/docs/5.3/components/arizona-header/): fixed to the top on mobile by default, header buttons below 992px, and the off-canvas panel with its Home and Close bar. Its example draws that bar Red; the bar takes the header's own color instead",
+    "Arizona Bootstrap 5.3 docs, Arizona Header: its Search button has id=\"jsAzSearch\", a hook for a site's script to focus its search field when Search opens the panel",
     "az-digital/arizona-bootstrap#2299: the blue header is the default",
     "Motion: Bootstrap's default transitions, not yet reviewed by design",
     "University Marketing & Communications logo guidelines (marcom.arizona.edu/brand-guidelines/logos): the wordmark is used unaltered"
   ],
   "anatomy": {
     "root": {
-      "description": "The header bar.",
+      "description": "The header bar. Below 992px it's fixed to the top of the screen, unless a site has no header buttons or other content in its mobile header. Reserve space above the page content for the fixed bar.",
       "tokens": {
         "fill": "{az.color.brand.blue}",
         "height": {
@@ -20,11 +22,49 @@
             "value": 50,
             "unit": "px"
           },
-          "$description": "Header height: its minimum height at every screen size, and its fixed height below 992px."
+          "$description": "Header height: its minimum height at every screen size, and its fixed height and the reserved page offset below 992px."
         },
         "fixed-on-mobile.scroll-gap": "{az.spacing.100}"
       },
       "parts": {
+        "content": {
+          "description": "The header's contents, the wordmark and header buttons, in the page's container: the same width and left padding as the page's content area below, so they line up with it. The header buttons sit at its right edge.",
+          "tokens": {
+            "padding.left": {
+              "$type": "dimension",
+              "$value": {
+                "value": 12,
+                "unit": "px"
+              },
+              "$description": "Space before the contents, the page container's: half the grid gutter (az.grid.gutter)."
+            },
+            "padding.right": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0,
+                "unit": "px"
+              },
+              "$description": "No space after the contents, unlike the page container: the header buttons sit at the right edge."
+            }
+          },
+          "breakpoints": {
+            "sm": {
+              "max-width": "{az.container.max-width.sm}"
+            },
+            "md": {
+              "max-width": "{az.container.max-width.md}"
+            },
+            "lg": {
+              "max-width": "{az.container.max-width.lg}"
+            },
+            "xl": {
+              "max-width": "{az.container.max-width.xl}"
+            },
+            "xxl": {
+              "max-width": "{az.container.max-width.xxl}"
+            }
+          }
+        },
         "logo": {
           "description": "The university's white wordmark, which links to the university's homepage, arizona.edu. It's a registered mark: use the official file unaltered, without recoloring, stretching or cropping it. It keeps its proportions inside its width and height.",
           "tokens": {
@@ -51,7 +91,7 @@
                 "value": 10,
                 "unit": "px"
               },
-              "$description": "Space before the wordmark, at the header's left edge."
+              "$description": "Space before the wordmark, inside the contents' left padding."
             }
           },
           "breakpoints": {
@@ -90,7 +130,7 @@
           }
         },
         "button": {
-          "description": "A header button, such as Search or Menu: an icon above a label.",
+          "description": "A header button, such as Search or Menu: an icon above a label. Header buttons only show below 992px. Opening the panel moves focus into it: to the field a header button names, such as Search's search field, or else to the panel's Home button.",
           "tokens": {
             "min-width": {
               "$type": "dimension",
@@ -180,8 +220,9 @@
           }
         },
         "offcanvas": {
-          "description": "The panel the header buttons open on small screens.",
+          "description": "The panel the header buttons open below 992px. It slides in from the right edge, the full width of the screen, and scrolls if its content is taller than the screen.",
           "tokens": {
+            "fill": "{az.color.brand.white}",
             "transition.duration": {
               "$type": "duration",
               "$value": {
@@ -202,6 +243,13 @@
             }
           },
           "parts": {
+            "header": {
+              "description": "The bar at the top of the panel, which stays in view as the panel scrolls: a Home header button that links to the site's homepage, and a Close header button. It's the header's own color: Blue, or Red on the original red header.",
+              "tokens": {
+                "fill": "{az.color.brand.blue}",
+                "margin-bottom": "{az.spacing.100}"
+              }
+            },
             "backdrop": {
               "description": "The backdrop behind the open panel.",
               "tokens": {

@@ -18,7 +18,7 @@
     "token": null,
     "type": "dimension",
     "value": "50px",
-    "description": "Header height: its minimum height at every screen size, and its fixed height below 992px."
+    "description": "Header height: its minimum height at every screen size, and its fixed height and the reserved page offset below 992px."
   },
   {
     "contract": "brand-header",
@@ -28,6 +28,75 @@
     "condition": null,
     "property": "fixed-on-mobile.scroll-gap",
     "token": "az.spacing.100"
+  },
+  {
+    "contract": "brand-header",
+    "variant": null,
+    "part": "content",
+    "kind": "default",
+    "condition": null,
+    "property": "padding.left",
+    "token": null,
+    "type": "dimension",
+    "value": "12px",
+    "description": "Space before the contents, the page container's: half the grid gutter (az.grid.gutter)."
+  },
+  {
+    "contract": "brand-header",
+    "variant": null,
+    "part": "content",
+    "kind": "default",
+    "condition": null,
+    "property": "padding.right",
+    "token": null,
+    "type": "dimension",
+    "value": "0px",
+    "description": "No space after the contents, unlike the page container: the header buttons sit at the right edge."
+  },
+  {
+    "contract": "brand-header",
+    "variant": null,
+    "part": "content",
+    "kind": "breakpoint",
+    "condition": "sm",
+    "property": "max-width",
+    "token": "az.container.max-width.sm"
+  },
+  {
+    "contract": "brand-header",
+    "variant": null,
+    "part": "content",
+    "kind": "breakpoint",
+    "condition": "md",
+    "property": "max-width",
+    "token": "az.container.max-width.md"
+  },
+  {
+    "contract": "brand-header",
+    "variant": null,
+    "part": "content",
+    "kind": "breakpoint",
+    "condition": "lg",
+    "property": "max-width",
+    "token": "az.container.max-width.lg"
+  },
+  {
+    "contract": "brand-header",
+    "variant": null,
+    "part": "content",
+    "kind": "breakpoint",
+    "condition": "xl",
+    "property": "max-width",
+    "token": "az.container.max-width.xl"
+  },
+  {
+    "contract": "brand-header",
+    "variant": null,
+    "part": "content",
+    "kind": "breakpoint",
+    "condition": "xxl",
+    "property": "max-width",
+    "token": "az.container.max-width.xxl"
   },
   {
     "contract": "brand-header",
@@ -72,7 +141,7 @@
     "token": null,
     "type": "dimension",
     "value": "10px",
-    "description": "Space before the wordmark, at the header's left edge."
+    "description": "Space before the wordmark, inside the contents' left padding."
   },
   {
     "contract": "brand-header",
@@ -284,6 +353,15 @@
     "part": "offcanvas",
     "kind": "default",
     "condition": null,
+    "property": "fill",
+    "token": "az.color.brand.white"
+  },
+  {
+    "contract": "brand-header",
+    "variant": null,
+    "part": "offcanvas",
+    "kind": "default",
+    "condition": null,
     "property": "transition.duration",
     "token": null,
     "type": "duration",
@@ -301,6 +379,24 @@
     "type": "cubicBezier",
     "value": "cubic-bezier(0.42, 0, 0.58, 1)",
     "description": "Easing for the off-canvas panel's slide. Not yet reviewed by design. Turned off when someone asks for reduced motion."
+  },
+  {
+    "contract": "brand-header",
+    "variant": null,
+    "part": "offcanvas.header",
+    "kind": "default",
+    "condition": null,
+    "property": "fill",
+    "token": "az.color.brand.blue"
+  },
+  {
+    "contract": "brand-header",
+    "variant": null,
+    "part": "offcanvas.header",
+    "kind": "default",
+    "condition": null,
+    "property": "margin-bottom",
+    "token": "az.spacing.100"
   },
   {
     "contract": "brand-header",

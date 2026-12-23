@@ -1,4 +1,5 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import { ForLibrary } from '@az-digital/storybook-addon-libraries';
 import { Token, getTokenData } from '@az-digital/storybook-addon-tokens';
 import { ContractAnatomy } from '../ContractAnatomy';
 import * as ArizonaHeaderStories from './Arizona Header.stories';
@@ -9,15 +10,66 @@ import * as ArizonaHeaderStories from './Arizona Header.stories';
 
 The university's header bar, on every arizona.edu site: the wordmark, which links to the
 university's homepage, arizona.edu, with optional header buttons, such as Search and Menu,
-for small screens.
+that open an off-canvas panel on small screens. It follows
+<a href="https://digital.arizona.edu/arizona-bootstrap/v5/docs/5.3/components/arizona-header/" target="_blank" rel="noopener noreferrer">Arizona Bootstrap 5.3's Arizona Header</a>.
 
 <Canvas of={ArizonaHeaderStories.Default} sourceState="hidden" />
 
 <Controls of={ArizonaHeaderStories.Default} />
 
-The header above is the current release. It matches this page except for keyboard focus on
-the header buttons: they draw the ring every button gets, 2px outside the button, instead
-of the header's ring inside their edges. On a site, header buttons only show below 992px.
+The header isn't fixed to the top of the screen here, so it doesn't cover this page; on a
+site it is.
+
+<ForLibrary value="html">
+
+The current Arizona Bootstrap release differs from this page:
+
+- Its header buttons draw the ring every button gets, 2px outside the button, instead of
+  the header's ring inside their edges.
+- Its markup here has no off-canvas panel, and its header buttons show at every screen
+  width.
+- Arizona Bootstrap's 5.3 docs draw the panel's bar Red on the Blue header; it takes the
+  header's own color.
+
+</ForLibrary>
+
+<ForLibrary value="web">
+
+## Using `<az-brand-header>`
+
+Its children are its header buttons, and the `panel` slot holds the off-canvas panel's
+content, such as search and navigation:
+
+```html
+<az-brand-header fixed-on-mobile home-href="/">
+  <az-brand-header-button label="Search">
+    <svg slot="icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="…"/></svg>
+  </az-brand-header-button>
+  <az-brand-header-button label="Menu">
+    <svg slot="icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="…"/></svg>
+  </az-brand-header-button>
+  <nav slot="panel" aria-label="Main">…</nav>
+</az-brand-header>
+```
+
+- `fixed-on-mobile` fixes the header to the top of the screen below 992px. While it's
+  fixed, the element adds page styles that reserve its height above the body and stop a
+  section scrolled to 8px below it. The site's own CSS for `html` and `body` overrides them.
+- `home-href` is the panel's Home link: the site's homepage, `/` by default.
+- `panel-label` names the panel for screen readers: `Menu` by default.
+- `color="red"` draws the original red header.
+- `showPanel()` and `hidePanel()` open and close the panel from script, and the `open`
+  attribute says whether it's open. Escape closes it too, and focus goes back to the
+  header button.
+- A header button's `label` is its text. With `href`, it's a link instead of a button.
+- Opening the panel focuses its Home button. A header button's `focus-target` names the
+  `id` of a field in the panel to focus instead, such as Search's search field:
+  `<az-brand-header-button label="Search" focus-target="site-search">`.
+- A header button's icon goes in its `icon` slot: an SVG with `fill="currentColor"` and
+  `aria-hidden="true"`, from the breadcrumb's icon set: Material Symbols Rounded at weight
+  300, unfilled.
+
+</ForLibrary>
 
 ## Colors
 
@@ -36,13 +88,21 @@ tokens of its own.
   isn't a separate set of design tokens: its contract points the fill at Red, and keeps every
   other color White. The red header is only needed until it's retired.
 - **Size:** the header is at least 50px tall, and exactly 50px below 992px. The wordmark
-  fits a 211 × 16px box below 576px and a 266.41 × 19.8px box from 576px up, 10px from
-  the header's left edge. It keeps its own proportions inside that box, so it's 211px
-  and 266.41px wide and a little shorter than the box.
+  fits a 211 × 16px box below 576px and a 266.41 × 19.8px box from 576px up. It keeps its
+  own proportions inside that box, so it's 211px and 266.41px wide and a little shorter
+  than the box.
+- **Width:** the header's fill spans the screen, and its contents line up with the page's
+  content area: as wide as <Token data={getTokenData('az.container.max-width.sm')} /> and
+  the other container widths at each breakpoint, with half the grid gutter
+  (<Token data={getTokenData('az.grid.gutter')} />), 12px, before them. The wordmark sits
+  10px inside that, and the header buttons at the right edge, with no space after them.
 - **Keyboard focus:** the logo and header buttons draw a ring inside their edges, with
   2px corners, in <Token data={getTokenData('az.color.fg.white')} />. Its width is the
   shared focus ring width, <Token data={getTokenData('az.focus-ring.width.md')} /> (2px).
-- **Header buttons** (for adding search and menu toggles on mobile): at least 60px
+- **Fixed on mobile:** below 992px the header is fixed to the top of the screen, and the
+  page reserves the header's height (50px) above its content, so the header doesn't cover it.
+  Leave it in place unless a site has no header buttons or anything else in its mobile header.
+- **Header buttons** (for adding search and menu toggles on mobile): only below 992px. At least 60px
   wide and as tall as the header, with <Token data={getTokenData('az.spacing.050')} /> (4px)
   of padding above and below.
   - **Label:** text in <Token data={getTokenData('az.color.fg.white')} />, 10px with a
@@ -56,12 +116,18 @@ tokens of its own.
   only on a page that also shows a Block "A" logo, usually in the site's branding just
   below the header. The <a href="https://marcom.arizona.edu/brand-guidelines/logos" target="_blank" rel="noopener noreferrer">university's logo guidelines</a>
   cover the rest.
+- **Off-canvas panel:** the header buttons open a panel that slides in from the right
+  edge, the full width of the screen, with a <Token data={getTokenData('az.color.brand.white')} />
+  fill. It scrolls when its content is taller than the screen. A bar at its top stays in
+  view as it scrolls, in the header's own color (<Token data={getTokenData('az.color.brand.blue')} />,
+  or Red on the original red header), with a Home header button, which links to the site's homepage, and a Close header button, then
+  <Token data={getTokenData('az.spacing.100')} /> (8px) of space before the panel's content.
 - **Motion:** the off-canvas panel the header buttons open slides in over 300ms,
   ease-in-out, and the backdrop behind it fades in over 150ms. Header buttons change
   color and show their focus ring over 150ms. They haven't been
   reviewed by design yet, and all of them turn off when someone asks for reduced
   motion.
-- **Fixed on mobile:** when the header is pinned to the top of the screen below 992px,
+- **Scrolling to a section:** while the header is fixed to the top of the screen,
   linked sections stop <Token data={getTokenData('az.spacing.100')} /> (8px) below the
   header when scrolled to (58px from the top), so the header doesn't cover them.
 
