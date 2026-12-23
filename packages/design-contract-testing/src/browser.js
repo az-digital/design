@@ -249,7 +249,7 @@ const firstLine = (error) => (error instanceof Error ? error.message : String(er
  * @param {string} [input.contractFile] Named in each finding's action.
  */
 export async function testDesignContract(input) {
-  const { data, contract, options = [], target, driver, tokens, optionalParts = [], skip = [], implementation = {} } = input;
+  const { data, contract, options = [], target, driver, tokens, optionalParts = [], skip = [], implementation = {}, statesCheckedOn } = input;
   const contractFile = input.contractFile ?? `@az-digital/contracts/contracts/${contract}.contract.json`;
   const { parts } = target;
   const focus = target.focus ?? parts.root;
@@ -491,6 +491,57 @@ export async function testDesignContract(input) {
     }
   };
 
+  // Keyboard focus goes first, before pointer use changes the input modality. Hover
+  // leads straight into press when both are checked, so the pointer moves once.
+  const checkStates = async () => {
+    await inState('focus-visible', mapped.filter((row) => row.condition === 'focus-visible'), {
+      needs: ['keyboardFocus'],
+      why: 'keyboard focus needs real keyboard input: pass a driver (the Playwright adapter or Vitest browser mode)',
+      enter: () => driver.keyboardFocus(focus),
+      reached: () => focus.matches(':focus-visible'),
+      leave: async () => focus.blur(),
+    });
+
+    const pressRows = mapped.filter((row) => row.condition === 'active');
+    const pressNext = Boolean(driver?.press && driver?.release) && pressRows.some((row) => !skipRule(row));
+    let hovering = false;
+    await inState('hover', mapped.filter((row) => row.condition === 'hover'), {
+      needs: ['hover', 'unhover'],
+      why: 'hover needs a real pointer: pass a driver (the Playwright adapter or Vitest browser mode)',
+      enter: async () => {
+        hovering = true;
+        await driver.hover(hover);
+      },
+      reached: () => hover.matches(':hover'),
+      leave: async () => {
+        if (pressNext) return;
+        await driver.unhover();
+        hovering = false;
+      },
+    });
+
+    await inState('active', pressRows, {
+      needs: ['press', 'release'],
+      why: 'the pressed state needs a real pointer button: pass a driver (the Playwright adapter or Vitest browser mode)',
+      enter: () => driver.press(press),
+      reached: () => press.matches(':active'),
+      leave: async () => {
+        await driver.release();
+        hovering = false;
+      },
+    });
+
+    if (hovering) {
+      try {
+        await driver.unhover();
+      } catch (error) {
+        add('failed', 'state-unreachable', { part: null, condition: 'hover', property: null },
+          `hover: couldn't restore the state: ${firstLine(error)}`,
+          'Ensure the driver can leave the hover state before checking the next one.');
+      }
+    }
+  };
+
   // A part the contract has and the test doesn't map is reported, not skipped
   // over, unless the implementation may leave it out.
   const unmapped = new Set();
@@ -536,30 +587,29 @@ export async function testDesignContract(input) {
 
     for (const row of resting) evaluate(row);
 
-    // Keyboard focus goes first, before pointer use changes the input modality.
-    await inState('focus-visible', mapped.filter((row) => row.condition === 'focus-visible'), {
-      needs: ['keyboardFocus'],
-      why: 'keyboard focus needs real keyboard input: pass a driver (the Playwright adapter or Vitest browser mode)',
-      enter: () => driver.keyboardFocus(focus),
-      reached: () => focus.matches(':focus-visible'),
-      leave: async () => focus.blur(),
-    });
-
-    await inState('hover', mapped.filter((row) => row.condition === 'hover'), {
-      needs: ['hover', 'unhover'],
-      why: 'hover needs a real pointer: pass a driver (the Playwright adapter or Vitest browser mode)',
-      enter: () => driver.hover(hover),
-      reached: () => hover.matches(':hover'),
-      leave: () => driver.unhover(),
-    });
-
-    await inState('active', mapped.filter((row) => row.condition === 'active'), {
-      needs: ['press', 'release'],
-      why: 'the pressed state needs a real pointer button: pass a driver (the Playwright adapter or Vitest browser mode)',
-      enter: () => driver.press(press),
-      reached: () => press.matches(':active'),
-      leave: () => driver.release(),
-    });
+    // Putting a case in hover, press and keyboard focus needs real input, the slow
+    // part of a test. When an earlier case of the same test had exactly these state
+    // rows, they were checked there, so this case skips them instead of repeating it.
+    // Two cases share their states only if they also rest at the same values for the
+    // properties those states change: Red and Outline Red hover to the same fill but
+    // start from different ones, and an implementation may draw each differently.
+    const stateRows = mapped.filter((row) => STATES.includes(row.condition));
+    const changed = new Set(stateRows.map((row) => `${row.part} ${row.property}`));
+    const stateKey = JSON.stringify(mapped
+      .filter((row) => STATES.includes(row.condition) || (row.kind === 'default' && changed.has(`${row.part} ${row.property}`)))
+      .map((row) => [row.part, row.condition, row.property, row.token ?? row.value]));
+    const checkedOn = stateRows.length ? statesCheckedOn?.get(stateKey) : undefined;
+    if (checkedOn) {
+      for (const row of stateRows) {
+        const rule = skipRule(row);
+        skipRow(row, rule ? rule.reason : `the same ${row.condition} rows were checked on ${checkedOn}`);
+      }
+    } else {
+      const before = entries.length;
+      await checkStates();
+      const unreached = entries.slice(before).some((entry) => entry.name === 'state-unreachable' || entry.name === 'no-driver');
+      if (stateRows.length && !unreached) statesCheckedOn?.set(stateKey, options.join(', ') || 'defaults');
+    }
 
     for (const row of mapped.filter((r) => r.kind === 'state' && !STATES.includes(r.condition))) {
       if (skipRule(row)) skipRow(row, skipRule(row).reason);

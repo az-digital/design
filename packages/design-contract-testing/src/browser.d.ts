@@ -55,6 +55,12 @@ export type DesignContractTestInput = {
   skip?: SkipRule[];
   implementation?: { name?: string; file?: string };
   contractFile?: string;
+  /**
+   * Shared by the cases of one test: which state rows (hover, press, keyboard focus)
+   * an earlier case checked, so a case with the same rows skips them, saying where
+   * they were checked, instead of driving the input again.
+   */
+  statesCheckedOn?: Map<string, string>;
 };
 
 export type Status = 'passed' | 'failed' | 'unsupported' | 'unmapped' | 'blocked' | 'skipped';

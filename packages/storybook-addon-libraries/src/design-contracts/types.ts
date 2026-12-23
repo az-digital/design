@@ -14,6 +14,8 @@ export type DesignContractData = {
 
 export type DesignContractTestOptions = Pick<DesignContractFixture<unknown>, 'optionalParts' | 'skip'> & {
   implementation?: { name?: string; file?: string };
+  /** Shared by one fixture's cases in one library, so each set of state rows is driven once. */
+  statesCheckedOn?: Map<string, string>;
 };
 
 export type DesignContractComparator = (

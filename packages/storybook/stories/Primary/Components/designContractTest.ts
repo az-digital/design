@@ -36,10 +36,13 @@ export async function createDriver(component?: Element): Promise<Driver | undefi
     hover: (element) => userEvent.hover(element),
     unhover: () => userEvent.pointer({ coords: { x: -1, y: -1 } }),
     press: (element) => userEvent.pointer({ target: element, keys: '[MouseLeft>]' }),
-    // Released away from the component, so pressing it never counts as a click.
+    // Released away from the component, so pressing it never counts as a click,
+    // but inside the page: the browser ignores a button let go outside it, and
+    // the component would stay :active.
     release: async () => {
-      await userEvent.pointer({ coords: { x: -1, y: -1 } });
+      await userEvent.pointer({ coords: { x: window.innerWidth - 1, y: window.innerHeight - 1 } });
       await userEvent.pointer({ keys: '[/MouseLeft]' });
+      await userEvent.pointer({ coords: { x: -1, y: -1 } });
     },
     keyboardFocus: async (element) => {
       if (!(element instanceof HTMLElement || element instanceof SVGElement)) {
@@ -76,7 +79,7 @@ export async function createDriver(component?: Element): Promise<Driver | undefi
 
 export { describeCoverage, formatResult };
 
-type Options = Partial<Pick<DesignContractTestInput, 'optionalParts' | 'skip' | 'implementation'>>;
+type Options = Partial<Pick<DesignContractTestInput, 'optionalParts' | 'skip' | 'implementation' | 'statesCheckedOn'>>;
 
 /**
  * Compares a rendered component with its contract, and returns the result: every

@@ -157,6 +157,8 @@ A story tests the libraries its `lib:*` tags name, or every registered library w
 
 A Storybook project supplies its contract data and browser-checking engine to `createDesignContractTestRunner`, and registers the `beforeEach` and `afterEach` hooks it returns in its preview annotations. The tests run only in a test run, such as Storybook's testing widget or Vitest, not while browsing. The hooks measure before Storybook pauses transitions and attach the result to the story in `afterEach`.
 
+To keep a test of every combination quick, each form's cases in a library check their hover, press and focus rows once for each different set of those rows and the resting values they change. A Button size doesn't change its states or its resting colors, so the states of Red are driven for one size, and the other sizes list those rows as skipped, checked on that case.
+
 Drift and missing coverage are reported without failing the story; a broken test setup fails it. A library's `preview` or `supported` status describes the library, not its test results. The [testing library guide](https://github.com/az-digital/design/tree/main/packages/design-contract-testing) explains the result codes and coverage.
 
 ### Stories for one variant or form

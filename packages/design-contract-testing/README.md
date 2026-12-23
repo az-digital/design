@@ -43,6 +43,16 @@ restore capabilities before entering those states. The test uses real pointer
 and keyboard states and exercises declared breakpoints at the first whole-pixel
 viewport at or above the token's width and one pixel below. It restores the
 viewport afterward and finishes in-flight CSS transitions before reading values.
+When the same case checks hover and press, the pointer goes straight from one to
+the other, and the button is let go inside the page, away from the component, so
+nothing stays pressed.
+
+Driving real input is the slow part of a test. To test many variant combinations
+in one go, pass the same `statesCheckedOn: new Map()` to each call: a case whose
+hover, press and focus rows match an earlier case's, and that rests at the same
+values for the properties those states change, skips them, with a reason
+that names that case, instead of driving the input again. A case with different
+rows, or one whose states couldn't be reached, is still driven.
 
 The `/playwright` adapter supplies a Playwright driver, and `/node` loads
 installed contract and token data. The loader refuses a token source whose hash

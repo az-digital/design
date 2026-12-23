@@ -103,6 +103,8 @@ export function createDesignContractTestRunner(data: DesignContractData, engine:
           validateFixture(component, fixture, data.rows);
           if (names.has(fixture.name)) throw new Error(`${library.key} / ${component}: duplicate fixture "${fixture.name}".`);
           names.add(fixture.name);
+          // The fixture's cases in this library share it: each set of state rows is driven once.
+          const statesCheckedOn = new Map<string, string>();
           for (const variants of scoped ? [scoped] : variantCases(contract.variants)) {
             const options = Object.entries(variants).map(([axis, option]) => `${axis}.${option}`);
             const frame = document.createElement('div');
@@ -117,6 +119,7 @@ export function createDesignContractTestRunner(data: DesignContractData, engine:
                 optionalParts: fixture.optionalParts,
                 skip: fixture.skip,
                 implementation: { name: library.title, ...config.implementation },
+                statesCheckedOn,
               });
               const dataErrors = result.entries.filter((entry) => entry.code === 'AZC008');
               if (dataErrors.length) throw new Error(engine.formatResult({ ...result, entries: dataErrors }).join('\n'));
