@@ -13,7 +13,7 @@ const styles = `
 
   /* The button's link covers the card, so pressing anywhere on it does what the
      button does. */
-  .action::part(button)::after {
+  .action::part(link)::after {
     content: "";
     position: absolute;
     inset: 0;
