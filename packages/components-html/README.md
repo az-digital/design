@@ -2,7 +2,7 @@
 
 ## What it is / Best for
 
-Arizona Bootstrap's CSS and JavaScript, with the markup for each component shown here. Use it for any site that writes its own HTML: a Drupal theme, a static site, or server-rendered pages. Its markup is also the reference the other libraries are compared against.
+Arizona Bootstrap's CSS and JavaScript, with the markup for each component shown here. Use it for any site that writes its own HTML: a Drupal theme, a static site, or server-rendered pages. The examples show Arizona Bootstrap as released; the Web Components implementation is the contract-matched visual reference.
 
 This Storybook demonstrates the markup with the `@az-digital/components-html` workspace package. That package isn't released: sites load Arizona Bootstrap and copy the markup from here.
 
@@ -56,7 +56,7 @@ Arizona Bootstrap's [getting started guide](https://digital.arizona.edu/arizona-
 
 ## How it consumes design tokens
 
-It doesn't, directly: the markup uses Arizona Bootstrap's classes, and Arizona Bootstrap's stylesheet draws them. Each component's design decisions are in its contract in `packages/contracts/contracts/`, which points at design tokens; where Arizona Bootstrap's styles differ from a contract, the fix belongs in Arizona Bootstrap, not in this package.
+It doesn't, directly: the markup uses Arizona Bootstrap's classes, and Arizona Bootstrap's stylesheet draws them. Each component's design decisions are in its contract in `packages/contracts/contracts/`, which points at design tokens. Where the released Arizona Bootstrap styles differ from a contract, the component docs note the difference; this package doesn't patch or restyle Arizona Bootstrap.
 
 ## Contribute to it
 
@@ -85,5 +85,6 @@ The markup is plain HTML, so a site owns loading Arizona Bootstrap's CSS and Jav
 
 - [ ] Check renderer output and HTML escaping for text and attributes.
 - [ ] Review each in-scope component in Storybook with the Library toolbar set to Arizona Bootstrap, including its **Code** panel.
+- [ ] Check the **Accessibility** panel for each story, and make sure `npm run test:storybook` passes its automated accessibility checks. Review keyboard operation, focus and screen reader behavior by hand: automated checks don't replace that.
 - [ ] Verify the copied markup on a page that loads Arizona Bootstrap's CSS and JavaScript, including keyboard behavior for interactive patterns.
 - [ ] Follow the shared [component contribution and definition-of-done checklist](../storybook/stories/Primary/Components/Contributing.mdx).

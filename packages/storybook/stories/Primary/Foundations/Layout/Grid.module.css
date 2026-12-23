@@ -1,0 +1,27 @@
+.diagram {
+  display: grid;
+  gap: 16px;
+  font-size: 14px;
+}
+
+.intro {
+  margin: 0;
+  max-width: 60ch;
+}
+
+.outline {
+  outline: 2px solid var(--az-color-brand-blue);
+}
+
+.swatch {
+  height: 120px;
+  background: var(--az-color-brand-rain);
+  opacity: 0.6;
+}
+
+.label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
