@@ -1,0 +1,22 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { ContractAnatomy } from '../ContractAnatomy';
+
+<Meta title="Primary/Components/Navigation/Fullscreen Navigation" />
+
+# Fullscreen Navigation
+
+Fullscreen navigation pairs a fixed site bar with a site menu that fills the viewport when opened.
+
+It is a separate header, not a menu added below the <a href="./?path=/docs/primary-components-navigation-arizona-header--docs" target="_top">Arizona Header</a>. A site uses either fullscreen navigation or the Arizona Header with the <a href="./?path=/docs/primary-components-navigation-top-nav--docs" target="_top">top navigation</a>, not both. Its bar has its own height, wordmark, actions, search and menu opener. An interactive library example is not yet available.
+
+## Layout and behavior
+
+- **Below 992px:** the menu shows one level at a time, with a Back button to return to the parent. Calls to action move into the menu. If search is configured, the search button in the bar opens the same dialog.
+- **From 992px:** the primary, secondary and tertiary levels appear in side-by-side columns. Calls to action are visible in the bar and dialog header, and the bar can show inline search. Optional utility groups appear below the main menu.
+- **While open:** the dialog is named “Site menu” and includes a dedicated close button. Submenu controls are separate from destination links. Verify focus placement, keyboard dismissal, focus return and mobile Back behavior in the target implementation.
+
+See the [Quickstart component at the recorded revision](https://github.com/az-digital/az_quickstart/blob/59ebc7fe1cf90cd713bebc647a46cea7776a9033/themes/custom/az_barrio/components/az-navbar-fullscreen/az-navbar-fullscreen.twig) for the source design and [#219](https://github.com/az-digital/design/issues/219) for its scope.
+
+## Anatomy
+
+<ContractAnatomy contract="fullscreen-navigation" />
