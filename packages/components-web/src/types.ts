@@ -17,4 +17,5 @@ export type ButtonProps = {
   label: string;
   color?: ButtonColor;
   size?: ButtonSize;
+  href?: string;
 };
