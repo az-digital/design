@@ -59,6 +59,12 @@ Card has the same Cloud fill, padding and text type, so cards of different kinds
 together in a row. Each card has its own contract in `packages/contracts`, and
 its page shows that contract's anatomy.
 
+Arizona Bootstrap v5.3.1 is shown as released, without local patches. Its card text
+uses the release's typography: for example, body text is 28px line-height at 18px,
+while the design system's `az.line-height.150` is 27px. The Title on Image Card also
+keeps its title White on hover, while its contract specifies Rain. Each card's contract
+check expects these differences, and fails if one appears or goes away.
+
 On each card's page, the controls table is the card's props: what an editor fills in each
 time, such as its title, its text and the page it goes to, with the required ones marked.
 The contract holds the design decisions that are the same on every card, so a prop never

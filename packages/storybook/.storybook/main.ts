@@ -12,6 +12,10 @@ const config: StorybookConfig = {
   addons: [
     getAbsolutePath("@storybook/addon-docs"),
     getAbsolutePath("@storybook/addon-mcp"),
+    // Accessibility panel and axe checks. Register it before the Library addon:
+    // Storybook runs `afterEach` hooks in reverse order, so the Library addon's
+    // check that the component has finished drawing then runs before axe does.
+    getAbsolutePath("@storybook/addon-a11y"),
     {
       name: getAbsolutePath("@az-digital/storybook-addon-build-info"),
       options: { buildInfo },
@@ -34,7 +38,6 @@ const config: StorybookConfig = {
       options: {
         order: ["html", "web"],
         default: "html",
-        overrides: { html: { stylesheets: [] } },
       },
     },
     getAbsolutePath("@storybook/addon-vitest")
@@ -61,7 +64,7 @@ const config: StorybookConfig = {
       ...viteConfig.build,
       assetsInlineLimit: 0,
     },
-    // Arizona Bootstrap compiled from its Sass source (arizona-bootstrap.scss).
+    // Arizona Bootstrap's Sass is loaded only when its library is selected.
     css: {
       ...viteConfig.css,
       preprocessorOptions: {

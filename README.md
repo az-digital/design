@@ -40,7 +40,6 @@ This is an npm workspaces monorepo:
 │       ├── stories/           #   Storybook stories
 │       ├── .storybook/       #   Storybook config
 │       └── package.json
-├── patches/                   # changes to Arizona Bootstrap's source, one per pull request for it
 ├── package.json               # workspace root
 ├── README.md                  # this file
 └── .gitignore
@@ -86,7 +85,7 @@ All scripts can be run from the repo root:
 | `npm run build:storybook` | Build Storybook for production output |
 | `npm run build:tokens` | Build token output using Style Dictionary |
 | `npm run build:contracts` | Check the component contracts against the tokens, and write their data for docs and contract checks |
-| `npm run test:storybook` | Run the Storybook package tests, including every story in Chromium and any contract checks |
+| `npm run test:storybook` | Run the Storybook package tests, including every story in Chromium with its contract checks and accessibility checks |
 | `npm run lint` | Run ESLint for every package |
 | `npm run lint:storybook` | Run ESLint for the Storybook package |
 | `npm run typecheck` | Type-check every package with TypeScript |
@@ -143,6 +142,19 @@ It also includes small validation tests covering token grouping and metadata par
 
 The token UI (token tables, the token details drawer with its alias tree, the component token index, and the Tokens tab) comes from `@az-digital/storybook-addon-tokens`. The brand color swatches on the Tokens page (`packages/storybook/stories/Primary/Foundations/Tokens/ColorSwatchGrid.tsx`) are this site's own, and embed the addon's token pill. It reads `packages/tokens/style-dictionary.config.mjs`, so the details for each token show exactly what each output file derives from it. See its [README](packages/storybook-addon-tokens/README.md).
 
+### Accessibility checks
+
+Storybook includes `@storybook/addon-a11y`, which runs [axe-core](https://github.com/dequelabs/axe-core) on every story. Automated checks catch regressions; they are not proof of WCAG conformance, and they don't replace manual review of keyboard operation, focus, screen reader behavior and axe's inconclusive results.
+
+- **Inspect results:** open a story and choose the **Accessibility** panel, in the development server, the review site and the published Storybook. It lists violations, affected elements, rule guidance and the results that need manual review, for the library selected in the **Library** toolbar.
+- **Run the checks:** `npm run test:storybook` renders every story in Chromium, after its `play` function, and fails on any violation. CI runs the same command. Violations print with the story, the rule id and the affected HTML.
+- **Investigate:** open the story, read the rule in the panel, and fix the component or the story. Run one story file with `npx vitest run <path>` from `packages/storybook`.
+- **Rules:** WCAG 2.0, 2.1 and 2.2 A and AA rules axe can test, plus its best practices (the tags are set in `packages/storybook/.storybook/preview.ts`). Axe's `region` rule is off, as the addon does for every story.
+- **Every library:** a story is drawn with one library, so give each component a story pinned to each library besides the default (`globals: { library: 'web' }`). A placeholder ("doesn't have this component yet") never counts as a pass.
+- **Exceptions:** the default is `a11y.test = 'error'`. Never lower it globally or disable contrast or any other rule to get a green build. A known component defect gets `a11y: { test: 'todo' }` on that story only, with its reason, owner, linked issue and removal criteria. A `todo` finding shows in Storybook but doesn't fail or print anything in CI, so it needs the linked issue. Use `off` only for something that isn't an audit of the component or an intentional antipattern.
+
+The rules, coverage limits and exception policy are on the **Components → Accessibility testing** page in Storybook (`packages/storybook/stories/Primary/Components/Accessibility testing.mdx`), and the component workflow is in **Components → Contributing**.
+
 ### Published Storybook
 
 Each published release is hosted on digital.arizona.edu by version:
@@ -187,28 +199,11 @@ To check the labels and links, run `npm run test:storybook` and inspect the
 toolbar in the Storybook review site. For a release, also check its versioned
 URL and the `latest` or `next` alias after publication.
 
-### Patching Arizona Bootstrap
+### Arizona Bootstrap in Storybook
 
-Storybook styles its components with Arizona Bootstrap compiled from its own Sass source, installed from GitHub at a release's tag, now `v5.3.1` (`packages/storybook/.storybook/arizona-bootstrap.scss`). Nothing in this repo overrides Arizona Bootstrap's values or adds CSS rules to it. When a contract needs Arizona Bootstrap to change, the change is a patch to its source that its maintainers can apply as a pull request.
+Storybook compiles Arizona Bootstrap from the Sass source at the release tag in `packages/storybook/package.json`. It uses that release unmodified: this repository does not patch its source or override its styles. Its background images (`url("img/...")`) do not load from Sass because Arizona Bootstrap ships them beside its released CSS, not its Sass.
 
-[patch-package](https://github.com/ds300/patch-package) keeps each patch in `patches/arizona-bootstrap+<version>+<number>+<name>.patch`, one per change, and the root `postinstall` script applies them in order on every `npm install`. `<version>` is the version in Arizona Bootstrap's `package.json`: the release the patch was made against.
-
-To make a patch:
-
-1. Run `npm run build:tokens`. If the Arizona Bootstrap version being patched still uses a copied `node_modules/arizona-bootstrap/scss/_design-tokens.scss` (the package integration is proposed in [az-digital/arizona-bootstrap#2443](https://github.com/az-digital/arizona-bootstrap/pull/2443)), refresh its declarations from `packages/tokens/dist/tokens.scss`. Preserve the file's header and `// fusv-disable`/`// fusv-enable` guards. Leave the existing `Source:` link unchanged during development; it will be out of date if the declarations change. Once the tokens are on `main` and before handing the patch to Arizona Bootstrap, update the link to a `main` commit whose `packages/tokens/dist/tokens.scss` matches the copied declarations (check with `git show <sha>:packages/tokens/dist/tokens.scss`). The installed v5.3.1 entrypoint already imports this file before its variables, so don't add a component-level import. Use its variables for the design tokens the pull request adds or changes (`$az-color-bg-button-white-hover`, not `$gray-200`), and Arizona Bootstrap's own variable only for a value that has no token.
-2. From the repo root, run `npx patch-package arizona-bootstrap --append <name>`, where `<name>` says what the change is, such as `white-buttons-hover-and-active`. To change the newest patch instead, run `npx patch-package arizona-bootstrap` without `--append`.
-3. Restart Storybook and check the component.
-4. Commit the patch with the contract change it supports. In the pull request, say which Arizona Bootstrap issue or pull request it's for.
-
-Each patch is a diff of Arizona Bootstrap's own files, so a maintainer applies it to a branch from that release with:
-
-```bash
-git apply -p3 arizona-bootstrap+5.3.1+001+white-buttons-hover-and-active.patch
-```
-
-Once an Arizona Bootstrap release includes a change, point `packages/storybook/package.json` at that release's tag, run `npm install`, and delete the patch. `npm install` fails if a patch no longer applies to the new release: redo the change on the new source and make the patch again, with the new version in its name.
-
-The background images that Arizona Bootstrap's Sass refers to (`url("img/...")`) don't load in Storybook: the package ships them only beside its released CSS, not its Sass.
+The Web Components implementation is the visual reference for the component contract. Its styles use the contract's values and design tokens, and a contract check verifies them. Arizona Bootstrap examples show what the released implementation actually does. When it differs from a contract, document the difference on the component page rather than patching or restyling Arizona Bootstrap in Storybook.
 
 ### Storybook MCP for AI Agents
 

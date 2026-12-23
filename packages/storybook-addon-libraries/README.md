@@ -9,7 +9,7 @@ The design system ships each component in one or more libraries: Arizona Bootstr
 - **Library toolbar.** A menu that switches every component story between the registered libraries. The choice is a global, so it's kept in the URL (`?globals=library:web`) and shared links open on the same library. The menu says which libraries the current component doesn't have and labels `preview` libraries.
 - **Code panel source.** The **Code** panel and docs **Show code** show the selected library's real usage for the current controls, not the story's JSX.
 - **Placeholders.** Selecting a library a component doesn't have shows a placeholder with a link to contribute it, instead of breaking.
-- **Stylesheets.** Each library's stylesheets load while it's selected.
+- **Stylesheets.** Each library's stylesheets load across the entire preview while it's selected, including docs pages without stories.
 - **Sidebar filtering.** Each component story carries a `lib:<key>` tag per library, so Storybook's built-in tag filter can show one library's components.
 
 ## Add a library
@@ -115,6 +115,23 @@ const meta = {
 - Decorators are fine (for example a background the component is designed for): the Code panel's source comes from the adapter, not from rendering the story.
 - `componentStories` turns on the **Code** panel. On an MDX page, `<Canvas sourceState="hidden">` gives reviewers a **Show code** button that follows the toolbar.
 - Pass any other parameters (say a Figma design link) through `componentStories`' `parameters` option — it merges them with its own, including nested `docs`. A meta-level `parameters` after the spread would replace the helper's and hide the Code panel.
+
+## Check each library's accessibility
+
+A story is drawn with one library, and a test run uses the default, so a library is only audited (for example by `@storybook/addon-a11y`, which this addon works with) if a story pins it. Give the story file one story per library besides the default, with `globals` set at the story level, and keep it out of the sidebar and docs:
+
+```tsx
+export const WebComponents: Story = { tags: ['!dev', '!autodocs'], globals: { library: 'web' } };
+```
+
+The library toolbar is disabled for a pinned story. The Storybook package's `componentLibraries.test.ts` fails when a `lib:*` tag has no pinned story, except for the default library (every story already runs with it) and a library with a `ref` (it renders in its own Storybook).
+
+This addon also adds an `afterEach` hook, which runs before the accessibility check as long as `@storybook/addon-a11y` is listed before this addon in `main.ts` (Storybook runs `afterEach` hooks in reverse order). For a story made with `componentStories`, in a test run and in a story that pins its library, it:
+
+- fails the story if the selected library didn't draw the component (the placeholder, "doesn't have this component yet"), because nothing real would be checked;
+- waits until every custom element in what the library drew is defined and has finished its first render, including inside open shadow roots, so a check doesn't run on an element that has nothing in it yet.
+
+While browsing, the toolbar can still select a library that lacks the component, and the placeholder shows without an error.
 
 ## Configure
 

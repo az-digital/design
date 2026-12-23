@@ -16,7 +16,9 @@ const tokensCss = readFileSync(
   'utf8',
 );
 
-/** Arizona Bootstrap compiled on its own, with this repo's patches and no tokens.css. */
+const webTypographyCss = readFileSync(new URL('../../components-web/src/typography.css', import.meta.url), 'utf8');
+
+/** Arizona Bootstrap compiled on its own, without local patches or tokens.css. */
 const modules = fileURLToPath(new URL('../../../node_modules', import.meta.url));
 const arizonaBootstrapCss = compile(`${modules}/arizona-bootstrap/scss/arizona-bootstrap.scss`, {
   loadPaths: [modules],
@@ -78,6 +80,57 @@ describe('fluid type scale', () => {
     expect(measured[0]).toBeCloseTo(size, digits);
     expect(measured[1]).toBeCloseTo(size * H1_RATIO, digits);
   };
+
+  it('styles both heading samples with the Web Components typography stylesheet', async () => {
+    const page = await browser.newPage({ viewport: { width: 1200, height: 600 } });
+    try {
+      await page.setContent(`<!doctype html><style>${tokensCss}${webTypographyCss}</style>
+        <h1>Sans heading</h1>
+        <section class="az-headings-serif"><span class="h1">Serif sample</span></section>`);
+      const headings = await page.locator('h1, .h1').evaluateAll((elements) =>
+        elements.map((element) => {
+          const style = getComputedStyle(element);
+          return {
+            family: style.fontFamily.split(',')[0],
+            size: parseFloat(style.fontSize),
+            lineHeight: parseFloat(style.lineHeight),
+            weight: style.fontWeight,
+          };
+        }),
+      );
+      expect(headings).toEqual([
+        { family: 'proxima-nova', size: 44, lineHeight: 52.8, weight: '600' },
+        { family: 'garamond-premier-pro', size: 48, lineHeight: 57.6, weight: '600' },
+      ]);
+    } finally {
+      await page.close();
+    }
+  }, 30_000);
+
+  it('sets the heading mode on the page, a region or one heading, nearest first', async () => {
+    const page = await browser.newPage({ viewport: { width: 1200, height: 600 } });
+    try {
+      await page.setContent(`<!doctype html><html class="az-headings-serif"><style>${tokensCss}${webTypographyCss}
+        #override { font-size: 10px; }</style>
+        <h1 id="page">Page</h1>
+        <section class="az-headings-sans">
+          <h1 id="region">Region</h1>
+          <h1 id="element" class="az-headings-serif">Element</h1>
+        </section>
+        <h1 id="override">Unlayered override</h1></html>`);
+      const read = (id: string) =>
+        page.locator(`#${id}`).evaluate((element) => {
+          const style = getComputedStyle(element);
+          return [style.fontFamily.split(',')[0], parseFloat(style.fontSize)];
+        });
+      expect(await read('page')).toEqual(['garamond-premier-pro', 48]);
+      expect(await read('region')).toEqual(['proxima-nova', 44]);
+      expect(await read('element')).toEqual(['garamond-premier-pro', 48]);
+      expect(await read('override')).toEqual(['garamond-premier-pro', 10]);
+    } finally {
+      await page.close();
+    }
+  }, 30_000);
 
   it.each([
     // width, root font size, theme font size (px)
