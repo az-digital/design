@@ -47,6 +47,7 @@ const preview: Preview = {
             'Brand',
             [
               'Overview',
+              'Color',
               '*',
             ],
             'Foundations',
@@ -54,21 +55,31 @@ const preview: Preview = {
               'Overview',
               'Terminology',
               'Typography',
-              '*',
+              'Accessibility',
+              [
+                '*',
+              ],
+              'Content Design',
+              [
+                '*',
+              ],
+              'Interaction',
+              [
+                '*',
+              ],
               'Layout',
               [
                 'Overview',
                 'Breakpoints',
                 'Grid',
                 'Spacing',
-              ],
-              'Tokens',
-              [
-                'How to Use',
-                'Naming',
-                'Contributing',
+                '*',
               ],
               'Usability',
+              [
+                '*',
+              ],
+              '*',
             ],
             'Components',
             [
@@ -101,9 +112,13 @@ const preview: Preview = {
                 'Tabs',
               ],
               'Inputs',
-              '*',
+              [
+                '*',
+              ],
               'Indicators',
-              '*',
+              [
+                '*',
+              ],
               'Navigation',
               [
                 'Docs',
@@ -116,7 +131,18 @@ const preview: Preview = {
                 'Top nav',
               ],
               'Popups',
+              [
+                '*',
+              ],
               '*',
+            ],
+            'Tokens',
+            [
+              'Overview',
+              'Using in Figma',
+              'Using in Code',
+              'Naming',
+              'Contributing',
               '*',
             ],
             '*',

@@ -11,13 +11,14 @@
     "./preview": "./src/preview.ts",
     "./package.json": "./package.json"
   },
+  "scripts": {
+    "test": "node --test",
+    "typecheck": "tsc --noEmit"
+  },
   "files": [
     "src",
     "README.md"
   ],
-  "scripts": {
-    "typecheck": "tsc --noEmit"
-  },
   "keywords": [
     "storybook-addon",
     "design-tokens",

@@ -25,8 +25,8 @@ Before editing, read on the current branch:
 
 - `README.md` and `AGENTS.md`
 - `packages/contracts/README.md`
-- The Naming page, `packages/storybook/stories/Primary/Foundations/Tokens/Naming.mdx`
-  (`npx storybook tools docs show --input '{"id":"primary-foundations-tokens-naming--docs"}'`
+- The Naming page, `packages/storybook/stories/Primary/Tokens/Naming.mdx`
+  (`npx storybook tools docs show --input '{"id":"primary-tokens-naming--docs"}'`
   from `packages/storybook`). It's where design token naming lives; don't restate it elsewhere.
 
 ## 1. Settle the source of truth
