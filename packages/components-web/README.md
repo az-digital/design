@@ -82,6 +82,36 @@ The class sets custom properties that headings read, such as `--az-heading-font-
 
 Both page stylesheets put their rules in cascade layers (`az.layout`, `az.typography`) with zero-specificity `:where()` selectors, so any of your own CSS outside a layer overrides them without `!important` or higher specificity.
 
+### Click tracking with Google Tag Manager
+
+Tag Manager sees a click inside an element's shadow root as a click on the element, such as `<az-button>`, not on the link inside it. Its **Just Links** trigger and **Click URL** variable can miss those clicks. If your site uses Tag Manager, call `trackClicks()` once per page. It's off unless you call it:
+
+```js
+import { trackClicks } from '@az-digital/components-web';
+
+trackClicks();
+```
+
+Each click on a link or button inside one of this package's elements then adds this to `window.dataLayer`:
+
+```js
+{
+  event: 'shadow_event_click',
+  shadow_event: {
+    component: 'az-button',
+    elementInnerText: 'Apply to Arizona',
+    elementUrl: 'https://www.arizona.edu/apply', // Empty for a button.
+    inShadowDom: true,
+  },
+}
+```
+
+In Tag Manager, add a **Custom Event** trigger for `shadow_event_click`, and a **Data Layer Variable** for each value you need, such as `shadow_event.elementUrl`.
+
+- **Links and buttons outside the elements** aren't sent, because Tag Manager already sees them.
+- **All Elements triggers** may still fire for the same click, on the element itself. Exclude `az-` elements from them if that would count it twice.
+- **`elementUrl` is the whole URL**, query string included, so don't put personal information in links.
+
 ## How it consumes design tokens
 
 The optional page stylesheets use design tokens. Each element's styles follow its contract in `packages/contracts/contracts/`. Where the contract points at a design token, the styles use that design token's CSS variable from `@az-digital/tokens` (imported through `dist/tokens.vars.js`, so a misspelled design token is a type error). Where the contract sets the component's own value, such as the button's 9px padding or typeface, the styles write that value.
