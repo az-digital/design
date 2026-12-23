@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 import { Token, getTokenData } from '@az-digital/storybook-addon-tokens';
+import { ForLibrary } from '@az-digital/storybook-addon-libraries';
 import { ContractAnatomy } from '../../ContractAnatomy';
 import * as TitleOnImageCardStories from './Title on Image Card.stories';
 
@@ -14,10 +15,19 @@ zooms in and the title turns Rain.
 
 <Controls of={TitleOnImageCardStories.Default} />
 
-The card above is Arizona Bootstrap v5.3.1, with the markup in its Title on Image
-docs. Hover it, or press <kbd>Tab</kbd> to reach its title link, for its zoom and
-underline. The released implementation keeps the title White on hover, with no fade;
-the contract specifies Rain, fading in over 300ms. Its title's line height is 30px, not 29.3px.
+Hover it, or press <kbd>Tab</kbd> to reach its title link, for its zoom and underline.
+
+<ForLibrary value="web">
+  The Web Components example is the visual reference and is checked against the contract.
+  `<az-title-on-image-card>` takes the photo as its `image` attribute and its description
+  as `image-alt`, and its title and page as `heading` and `href`. It crops the photo to a
+  square.
+</ForLibrary>
+
+<ForLibrary value="html">
+  Arizona Bootstrap v5.3.1 is shown as released, with the markup in its Title on Image
+  docs. It keeps the title White on hover, with no fade; the contract specifies Rain, fading in over 300ms. Its title's line height is 30px instead of 29.3px.
+</ForLibrary>
 
 ## When to use it
 

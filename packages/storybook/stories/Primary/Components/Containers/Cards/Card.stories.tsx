@@ -8,13 +8,13 @@ import { Frame, cardLineHeights, checkCard } from './cards';
 // props: Body is the slot's HTML after the title, such as paragraphs or a list.
 // Leave the header or footer empty for none. Arizona Bootstrap gives a Cloud card
 // its title and text colors only with .hover, so .text-azurite and .text-tinta set
-// them here.
+// them there; <az-card> draws them from the contract.
 
 type CardArgs = { Title: string; Body: string; Header: string; Footer: string };
 
 const meta = {
   title: 'Primary/Components/Containers/Cards/Card',
-  tags: ['!dev', 'lib:html'],
+  tags: ['!dev', 'lib:html', 'lib:web'],
   ...componentStories('card', {
     props: (args: CardArgs): CardProps => ({
       title: args.Title,
@@ -50,4 +50,13 @@ type Story = StoryObj<typeof meta>;
 // for Arizona Bootstrap, with the differences its release is known to have.
 export const Default: Story = {
   play: checkCard('card', cardLineHeights),
+};
+
+// The Web Components card, for the accessibility checks (see Primary/Components/
+// Accessibility testing): `globals.library` pins the library, so the toolbar's
+// choice doesn't apply. It's a test, so it stays out of the sidebar and the docs.
+export const WebComponents: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: { library: 'web' },
+  args: { Header: 'Advising', Footer: 'Closed on university holidays.' },
 };

@@ -15,7 +15,7 @@ type QuickLinksCardArgs = { Title: string; Text: string; Links: QuickLink[] };
 
 const meta = {
   title: 'Primary/Components/Containers/Cards/Quick Links Card',
-  tags: ['!dev', 'lib:html'],
+  tags: ['!dev', 'lib:html', 'lib:web'],
   ...componentStories('quick-links-card', {
     props: (args: QuickLinksCardArgs): QuickLinksCardProps => ({
       title: args.Title,
@@ -57,3 +57,8 @@ export const Default: Story = {
     { difference: 'the links have no 12px gap between them', matches: /› link › gap: expected 12px .* got 0px$/ },
   ]),
 };
+
+// The Web Components card, for the accessibility checks (see Primary/Components/
+// Accessibility testing): `globals.library` pins the library, so the toolbar's
+// choice doesn't apply. It's a test, so it stays out of the sidebar and the docs.
+export const WebComponents: Story = { tags: ['!dev', '!autodocs'], globals: { library: 'web' } };

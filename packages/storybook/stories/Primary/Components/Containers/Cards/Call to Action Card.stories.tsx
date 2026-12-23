@@ -13,7 +13,7 @@ type CallToActionCardArgs = { Title: string; Text: string; Button: string; 'Butt
 
 const meta = {
   title: 'Primary/Components/Containers/Cards/Call to Action Card',
-  tags: ['!dev', 'lib:html'],
+  tags: ['!dev', 'lib:html', 'lib:web'],
   ...componentStories('call-to-action-card', {
     props: (args: CallToActionCardArgs): CallToActionCardProps => ({
       title: args.Title,
@@ -46,3 +46,8 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   play: checkCard('call-to-action-card', cardLineHeights),
 };
+
+// The Web Components card, for the accessibility checks (see Primary/Components/
+// Accessibility testing): `globals.library` pins the library, so the toolbar's
+// choice doesn't apply. It's a test, so it stays out of the sidebar and the docs.
+export const WebComponents: Story = { tags: ['!dev', '!autodocs'], globals: { library: 'web' } };
