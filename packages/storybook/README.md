@@ -39,9 +39,9 @@ The test result is attached to the component story that was tested. The
 Library switch to inspect another implementation. The sidebar status indicator
 follows that selection. Locally, run component tests in Storybook's testing
 widget to check the stories. The review site shows the published CI results
-for that build without rerunning tests; use **Design contracts** in a component
-docs page's toolbar to open its story results. From the
-repository root, `npm run test:design-contracts` runs those checks in Chromium
+for that build without rerunning tests. Open a component's story in the
+sidebar to see its results; the hidden Default story's results for every
+combination are in the test command's output. From the repository root, `npm run test:design-contracts` runs those checks in Chromium
 (`-- --verbose` shows all findings; `npm run --silent test:design-contracts -- --json`
 returns every case and result entry). CI also uses
 `-- --storybook-report=<file>` to write per-story results and publishes the

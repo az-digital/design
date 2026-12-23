@@ -182,7 +182,7 @@ The badge shows one when the selected library has no test or the component has n
 
 ### Published results
 
-A static Storybook has no test runs, so the panel loads published results from `design-contract-results.json` beside `index.html`: `{ "version": 1, "stories": { "<story-id>": <ComponentContractReport> } }`. It labels them as published, and reports a missing or invalid file instead of treating it as a pass. When results are published, a docs page's toolbar links to its stories' results, including stories hidden from the sidebar.
+A static Storybook has no test runs, so the panel loads published results from `design-contract-results.json` beside `index.html`: `{ "version": 1, "stories": { "<story-id>": <ComponentContractReport> } }`. It labels them as published, and reports a missing or invalid file instead of treating it as a pass.
 
 ### Accessibility of every variant
 
@@ -252,6 +252,6 @@ Add the addon to `.storybook/main.ts`. Every option is optional; they're only th
     <tr><td><code>src/design-contracts/hooks.ts</code></td><td>Preview</td><td>The <code>beforeEach</code> and <code>afterEach</code> hooks: when to test, the variant args check, and adding case accessibility results to the story's.</td></tr>
     <tr><td><code>src/design-contracts/report.ts</code></td><td>Preview and manager</td><td>The report format, published and saved results, and sidebar statuses.</td></tr>
     <tr><td><code>src/design-contracts/plan.ts</code>, <code>types.ts</code></td><td>Preview</td><td>Which libraries a story tests and which variant combinations it draws; the test and engine types.</td></tr>
-    <tr><td><code>src/design-contracts/panel.tsx</code></td><td>Manager</td><td>The Design contracts panel and the docs toolbar link.</td></tr>
+    <tr><td><code>src/design-contracts/panel.tsx</code></td><td>Manager</td><td>The Design contracts panel.</td></tr>
   </tbody>
 </table>

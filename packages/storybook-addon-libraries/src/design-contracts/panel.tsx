@@ -8,9 +8,8 @@ import {
   useStorybookApi,
   useStorybookState,
 } from 'storybook/manager-api';
-import { Badge, Button, EmptyTabContent, Select, TabsView } from 'storybook/internal/components';
+import { Badge, Button, EmptyTabContent, TabsView } from 'storybook/internal/components';
 import { useTheme } from 'storybook/theming';
-import { BeakerIcon } from '@storybook/icons';
 import type { TestRunResult } from '@storybook/addon-vitest/constants';
 import type { Entry } from '@az-digital/design-contract-testing';
 import { GLOBAL } from '../constants';
@@ -129,57 +128,6 @@ function DesignContractPanelTitle() {
       <span>Design contracts</span>
       {count > 0 && <Badge compact status={selected ? 'active' : 'neutral'}>{count}</Badge>}
     </span>
-  );
-}
-
-function DesignContractDocsTool() {
-  const api = useStorybookApi();
-  const { storyId = '', refId } = useStorybookState();
-  const [globals] = useGlobals();
-  const selectedLibrary = globals[GLOBAL] as string | undefined;
-  const { results } = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
-  const entries = api.getIndex()?.entries;
-  const docs = entries?.[storyId];
-  if (refId || !entries || docs?.type !== 'docs') return null;
-  const stories = Object.keys(results).flatMap((id) => {
-    const story = entries[id];
-    return story?.type === 'story' && docs.storiesImports.includes(story.importPath)
-      ? [{ id, name: story.name, attention: getContractAttentionCount(results[id], selectedLibrary) }]
-      : [];
-  });
-  if (!stories.length) return null;
-  const open = (id: string) => {
-    api.setSelectedPanel(PANEL_ID);
-    api.togglePanel(true);
-    api.selectStory(id);
-  };
-  if (stories.length === 1) {
-    const { id, attention } = stories[0];
-    return (
-      <Button
-        variant="ghost"
-        size="small"
-        ariaLabel={attention ? `View design contract results: ${attention} need attention` : 'View design contract results'}
-        onClick={() => open(id)}
-      >
-        <BeakerIcon /> Design contracts {attention > 0 && <Badge compact>{attention}</Badge>}
-      </Button>
-    );
-  }
-  return (
-    <Select
-      ariaLabel="Design contract results"
-      tooltip="View design contract results"
-      icon={<BeakerIcon />}
-      options={stories.map(({ id, name, attention }) => ({
-        title: name,
-        value: id,
-        aside: attention > 0 ? <Badge compact>{attention}</Badge> : undefined,
-      }))}
-      onSelect={(id) => { if (typeof id === 'string') open(id); }}
-    >
-      Design contracts
-    </Select>
   );
 }
 
@@ -457,12 +405,6 @@ addons.register(ADDON_ID, (api) => {
         <DesignContractPanel />
       </div>
     ) : null,
-  });
-  addons.add(`${ADDON_ID}/docs-tool`, {
-    type: types.TOOL,
-    title: 'Design contract results',
-    match: ({ viewMode }) => viewMode === 'docs',
-    render: () => <DesignContractDocsTool />,
   });
   if (resultsState.published.kind === 'loading') void loadPublishedResults();
   else void loadLastRun();
