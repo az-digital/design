@@ -1,12 +1,9 @@
 import type { ReactNode } from 'react';
 import { expect } from 'storybook/test';
-import { checkContract } from '../../contractCheck';
+import { checkContract, unexplained, type KnownDifference } from '../../contractCheck';
 
-// What the card stories share. Every card is drawn with Arizona Bootstrap
-// v5.3.1, compiled from its Sass with the patches in the repo's patches/ folder
-// (see .storybook/arizona-bootstrap.scss). The card styles are
-// az-digital/arizona-bootstrap#2365's, released in v5.3.0, and the markup follows
-// its docs.
+// What the Arizona Bootstrap card stories share. They show the released styles,
+// unpatched, and each one's contract check lists where that release differs.
 
 // A 5:3 placeholder photo, the Image Card's shape. Arizona Bootstrap draws the
 // photo at its own shape, so the site's photo sets it.
@@ -21,13 +18,18 @@ export function Frame({ children }: { children: ReactNode }) {
   return <div style={{ width: '416px', maxWidth: '100%', padding: '2rem 0' }}>{children}</div>;
 }
 
-// A card's contract check: compares the card with its contract, at rest, and with
-// keyboard focus on its title link if the whole card is a link. Each part is found
-// by its Arizona Bootstrap class; the plain Card's text is the first block in its
-// slot, after the title.
+// A card's contract check for Arizona Bootstrap: compares the card with its
+// contract, at rest, and with keyboard focus on its title link if the whole card
+// is a link. `released` is how the released Arizona Bootstrap is known to differ,
+// as the card's page says, so the check fails when a difference appears or goes
+// away (update the page and the list together). Each
+// part is found by its Arizona Bootstrap class; the plain Card's text is the first
+// block in its slot, after the title. It runs only when the Arizona Bootstrap
+// library draws the story.
 export const checkCard =
-  (contract: string) =>
-  async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+  (contract: string, released: KnownDifference[]) =>
+  async ({ canvasElement, globals }: { canvasElement: HTMLElement; globals: Record<string, unknown> }) => {
+    if ((globals.library ?? 'html') !== 'html') return;
     const root = canvasElement.querySelector<HTMLElement>('.card')!;
     const part = (selector: string) => root.querySelector<HTMLElement>(selector) ?? undefined;
     const parts = Object.fromEntries(
@@ -39,6 +41,7 @@ export const checkCard =
         title: part('.card-title'),
         text: part('.card-text') ?? part('.card-body > .card-title + *'),
         action: part('.card-body > .btn'),
+        link: part('.card-link'),
         'header-footer': part('.card-header, .card-footer'),
       }).filter(([, element]) => element),
     ) as { root: HTMLElement } & Record<string, HTMLElement>;
@@ -48,5 +51,11 @@ export const checkCard =
     // .card.bg-cloud.hover:is(:hover, :focus-visible, :has(:focus-visible)), so
     // hover is read with keyboard focus on the title link.
     const target = { parts, focus: part('.stretched-link') ?? root, hover: 'focus-visible' as const };
-    await expect(checkContract(target, contract)).toEqual([]);
+    await expect(unexplained(checkContract(target, contract), released)).toEqual([]);
   };
+
+/** Where every released Arizona Bootstrap card differs: its type's line heights. */
+export const cardLineHeights: KnownDifference[] = [
+  { difference: "the title's line height is 30px, not 29.3px", matches: /› title › line-height: expected 29\.3326px .* got 30px$/ },
+  { difference: "the text's line height is 28px, not 27px", matches: /› (text|link) › line-height: expected 27px .* got 28\.0008px$/ },
+];
