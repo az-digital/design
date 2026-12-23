@@ -251,48 +251,144 @@ const firstLine = (error) => (error instanceof Error ? error.message : String(er
 export async function testDesignContract(input) {
   const { data, contract, options = [], target, driver, tokens, optionalParts = [], skip = [], implementation = {}, statesCheckedOn } = input;
   const contractFile = input.contractFile ?? `@az-digital/contracts/contracts/${contract}.contract.json`;
-  const { parts } = target;
-  const focus = target.focus ?? parts.root;
-  const hover = target.hover ?? parts.root;
-  const press = target.press ?? parts.root;
-  const name = [contract, ...options].join(' › ');
-  const entries = [];
-
-  const fixIn = `the implementation${implementation.name ? ` (${implementation.name})` : ''}${implementation.file ? `: ${implementation.file}` : ''}`;
-  const label = (entry) => [entry.part, entry.condition, entry.property].filter(Boolean).join(' › ');
-  const add = (status, code, entry, message, action) => {
-    entries.push({ status, code: code ? CODES[code] : null, name: code, contract, options, ...entry, message: `${name} › ${message}`, action });
-  };
-
-  const axes = new Set();
-  for (const option of options) {
-    const [axis, value, ...extra] = option.split('.');
-    const valid = data.variants?.[contract]
-      ? data.variants[contract][axis]?.includes(value)
-      : data.rows.some((row) => row.contract === contract && row.variant === option);
-    if (!axis || !value || extra.length || !valid || axes.has(axis)) {
-      add('failed', 'missing-data', { part: null, condition: null, property: null },
-        `invalid or repeated variant option ${option}`,
-        `Choose one defined option per axis for ${contract} in ${contractFile}.`);
-    }
-    axes.add(axis);
-  }
-  if (entries.length) return finish();
+  const record = createRecorder({ contract, options, skip, implementation, contractFile });
+  if (!validOptions(data, contract, options, record)) return record.finish();
 
   const selected = contractRows(data, contract, options);
   if (!selected.length) {
-    add(
+    record.add(
       'failed',
       'missing-data',
       { part: null, condition: null, property: null },
       'no rows for this contract and these options',
       `Check the contract id and options. Contracts in this data: ${[...new Set(data.rows.map((row) => row.contract))].join(', ')}.`,
     );
-    return finish();
+    return record.finish();
   }
 
-  // An isolated document prevents the page's custom properties and stylesheet
-  // rules from changing the expected values supplied by the test.
+  const { parts } = target;
+  const elements = { parts, focus: target.focus ?? parts.root, hover: target.hover ?? parts.root, press: target.press ?? parts.root };
+  const tokenScope = createTokenScope(tokens);
+  const settleStyles = async () => {
+    await settle();
+    const transitions = parts.root.getAnimations({ subtree: true })
+      .filter((animation) => 'transitionProperty' in animation && animation.playState !== 'finished');
+    for (const animation of transitions) animation.finish();
+    if (transitions.length) await settle();
+  };
+  const evaluate = createReader({ selected, elements, tokenScope, record });
+  const mapped = mappedRows(selected, parts, optionalParts, record);
+  const breakpoints = planBreakpoints(mapped, tokenScope, record);
+  const resting = mapped.filter((row) => row.kind === 'default' && !breakpoints.changes.has(rowKey(row)));
+  const session = { options, driver, elements, evaluate, record, settleStyles, viewportChanged: false };
+
+  try {
+    await driver?.unhover?.();
+    await settleStyles();
+    for (const row of resting) evaluate(row);
+    await checkStatesOnce(session, mapped, statesCheckedOn);
+    for (const row of mapped.filter((r) => r.kind === 'state' && !STATES.includes(r.condition))) {
+      const rule = record.skipRule(row);
+      if (rule) record.skipRow(row, rule.reason);
+      else record.add('unsupported', 'unsupported-state', record.base(row), `${record.label(row)}: the ${row.condition} state can't be tested`, `The testing library can put a component in ${STATES.join(', ')}. Record this row with \`skip\` and a reason, or contribute support for ${row.condition} to @az-digital/design-contract-testing.`);
+    }
+    await checkBreakpoints(session, mapped, breakpoints);
+  } finally {
+    try {
+      if (session.viewportChanged) await driver.restoreViewport();
+    } catch (error) {
+      record.add('failed', 'state-unreachable', { part: null, condition: null, property: null },
+        `couldn't restore the viewport: ${firstLine(error)}`,
+        'Ensure the driver restores the viewport after the breakpoint tests.');
+    } finally {
+      tokenScope.remove();
+    }
+  }
+  return record.finish();
+}
+
+/**
+ * Collects a test's entries: each passed, failed, unsupported, unmapped, blocked
+ * or skipped row, with its message and the action that fixes it.
+ */
+function createRecorder({ contract, options, skip, implementation, contractFile }) {
+  const name = [contract, ...options].join(' › ');
+  const entries = [];
+  const fixIn = `the implementation${implementation.name ? ` (${implementation.name})` : ''}${implementation.file ? `: ${implementation.file}` : ''}`;
+  const label = (entry) => [entry.part, entry.condition, entry.property].filter(Boolean).join(' › ');
+  const add = (status, code, entry, message, action) => {
+    entries.push({ status, code: code ? CODES[code] : null, name: code, contract, options, ...entry, message: `${name} › ${message}`, action });
+  };
+  const skipRule = (row) =>
+    skip.find((rule) => (!rule.part || rule.part === row.part) && (!rule.condition || rule.condition === row.condition) && (!rule.property || rule.property === row.property));
+  const base = (row) => ({ part: row.part, condition: row.condition, property: row.property, source: row.token ?? row.value });
+  const skipRow = (row, reason) => add('skipped', null, { ...base(row), reason }, `${label(row)}: skipped: ${reason}`);
+  const block = (rows, cause, why) => {
+    for (const row of rows) {
+      const rule = skipRule(row);
+      if (rule) skipRow(row, rule.reason);
+      else add('blocked', null, { ...base(row), blockedBy: CODES[cause] }, `${label(row)}: blocked: ${why}`, `Fix ${CODES[cause]} first.`);
+    }
+  };
+  const unsupported = (rows, needs, why) => {
+    const capabilities = needs.map((need) => `\`${need}\``).join(' and ');
+    for (const row of rows) {
+      const rule = skipRule(row);
+      if (rule) skipRow(row, rule.reason);
+      else add('unsupported', 'no-driver', base(row), `${label(row)}: can't be tested: ${why}`, `Run the test with a driver that implements ${capabilities} (the Playwright adapter does), or record it with \`skip\` and a reason.`);
+    }
+  };
+  const unreachable = (rows, condition, problem) => {
+    add('failed', 'state-unreachable', { part: null, condition, property: null }, `${condition}: couldn't put the component in this state: ${problem}`, `Make the state reachable: the element must be visible, unobscured and enabled (${fixIn}). The ${rows.length} ${condition} row${rows.length === 1 ? '' : 's'} can't be read until it is.`);
+    block(rows, 'state-unreachable', `the ${condition} state couldn't be reached`);
+  };
+  const finish = () => {
+    const counts = { passed: 0, failed: 0, unsupported: 0, unmapped: 0, blocked: 0, skipped: 0 };
+    for (const entry of entries) counts[entry.status] += 1;
+    return {
+      contract,
+      options,
+      name,
+      implementation,
+      entries,
+      counts,
+      // Only a test that looked at something, and found everything it looked at right, is ok.
+      ok: FAILING.every((status) => counts[status] === 0) && counts.passed > 0,
+    };
+  };
+  return { entries, contractFile, fixIn, label, add, skipRule, base, skipRow, block, unsupported, unreachable, finish };
+}
+
+/** One defined option per axis; anything else fails the test before it reads a row. */
+function validOptions(data, contract, options, record) {
+  const axes = new Set();
+  let ok = true;
+  for (const option of options) {
+    const [axis, value, ...extra] = option.split('.');
+    const valid = data.variants?.[contract]
+      ? data.variants[contract][axis]?.includes(value)
+      : data.rows.some((row) => row.contract === contract && row.variant === option);
+    if (!axis || !value || extra.length || !valid || axes.has(axis)) {
+      ok = false;
+      record.add('failed', 'missing-data', { part: null, condition: null, property: null },
+        `invalid or repeated variant option ${option}`,
+        `Choose one defined option per axis for ${contract} in ${record.contractFile}.`);
+    }
+    axes.add(axis);
+  }
+  return ok;
+}
+
+// Parsing tokens.css is the same work for every case of a test, so it's done once
+// for each token text.
+const parsedTokens = new Map();
+
+/**
+ * An isolated document with the supplied tokens, which prevents the page's custom
+ * properties and stylesheet rules from changing the expected values. It's made for
+ * each test and removed afterward, so the page is left as it was.
+ */
+function createTokenScope(tokens) {
   const frame = document.createElement('iframe');
   frame.setAttribute('data-az-contract-scope', '');
   frame.style.cssText = 'position:absolute;width:0;height:0;border:0;visibility:hidden;pointer-events:none';
@@ -300,12 +396,20 @@ export async function testDesignContract(input) {
   const document_ = frame.contentDocument;
   const scope = document_.createElement('div');
   document_.body.append(scope);
-  let properties = typeof tokens === 'string' ? parseTokenCss(tokens) : tokens;
+  let properties = tokens;
+  if (typeof tokens === 'string') {
+    if (!parsedTokens.has(tokens)) {
+      if (parsedTokens.size > 8) parsedTokens.clear();
+      parsedTokens.set(tokens, parseTokenCss(tokens));
+    }
+    properties = parsedTokens.get(tokens);
+  }
   if (!properties) {
     const style = getComputedStyle(document.body);
     properties = Object.fromEntries([...style].filter((name) => name.startsWith('--')).map((name) => [name, style.getPropertyValue(name)]));
   }
   for (const [property, value] of Object.entries(properties)) scope.style.setProperty(property, value);
+  const tokenValue = (token) => document_.defaultView.getComputedStyle(scope).getPropertyValue(tokenVariable(token)).trim();
 
   // Resolves a CSS value the way the browser computes it, so values compare as
   // the browser draws them (#ab0520 and rgb(171, 5, 32) are the same color).
@@ -321,20 +425,21 @@ export async function testDesignContract(input) {
     probe.remove();
     return result;
   };
-  const hasToken = (token) => document_.defaultView.getComputedStyle(scope).getPropertyValue(tokenVariable(token)).trim() !== '';
-
-  const settleStyles = async () => {
-    await settle();
-    const transitions = parts.root.getAnimations({ subtree: true })
-      .filter((animation) => 'transitionProperty' in animation && animation.playState !== 'finished');
-    for (const animation of transitions) animation.finish();
-    if (transitions.length) await settle();
+  return {
+    scope,
+    computed,
+    tokenValue,
+    hasToken: (token) => tokenValue(token) !== '',
+    supports: (cssProperty, value) => document_.defaultView.CSS.supports(cssProperty, value),
+    remove: () => frame.remove(),
   };
+}
 
-  const skipRule = (row) =>
-    skip.find((rule) => (!rule.part || rule.part === row.part) && (!rule.condition || rule.condition === row.condition) && (!rule.property || rule.property === row.property));
-  const base = (row) => ({ part: row.part, condition: row.condition, property: row.property, source: row.token ?? row.value });
-  const skipRow = (row, reason) => add('skipped', null, { ...base(row), reason }, `${label(row)}: skipped: ${reason}`);
+/** Reads one row at the component's current state and records the result. */
+function createReader({ selected, elements, tokenScope, record }) {
+  const { parts, focus } = elements;
+  const { add, base, label, skipRow, skipRule, contractFile, fixIn } = record;
+  const { scope, computed, tokenValue, hasToken, supports } = tokenScope;
 
   // Compares a row with the value read for each CSS property it's drawn with.
   const compare = (row, read, cssProperties = SIDES[row.property] ?? [CSS[row.property]]) => {
@@ -344,11 +449,9 @@ export async function testDesignContract(input) {
     }
     let ok = true;
     for (const cssProperty of cssProperties) {
-      const source = row.token
-        ? document_.defaultView.getComputedStyle(scope).getPropertyValue(tokenVariable(row.token)).trim()
-        : row.value;
+      const source = row.token ? tokenValue(row.token) : row.value;
       const resolved = row.property === 'scale' ? `scale(${source})` : source;
-      if (!resolved || !document_.defaultView.CSS.supports(cssProperty, resolved)) {
+      if (!resolved || !supports(cssProperty, resolved)) {
         add('failed', 'missing-data', base(row), `${label(row)}: ${row.token ?? row.value} isn't a valid ${cssProperty} value`, `Check ${contractFile} and the matching token output.`);
         return;
       }
@@ -396,9 +499,8 @@ export async function testDesignContract(input) {
     }
   };
 
-  // Reads one row at the component's current state. A focus ring is drawn on the
-  // element with focus.
-  const evaluate = (row) => {
+  // A focus ring is drawn on the element with focus.
+  return (row) => {
     const rule = skipRule(row);
     if (rule) return skipRow(row, rule.reason);
     if (row.property === 'aspect-ratio.height') {
@@ -435,247 +537,209 @@ export async function testDesignContract(input) {
     }
     return compare(row, (cssProperty) => getComputedStyle(element).getPropertyValue(cssProperty));
   };
+}
 
-  const block = (rows, cause, why) => {
-    for (const row of rows) {
-      const rule = skipRule(row);
-      if (rule) skipRow(row, rule.reason);
-      else add('blocked', null, { ...base(row), blockedBy: CODES[cause] }, `${label(row)}: blocked: ${why}`, `Fix ${CODES[cause]} first.`);
-    }
-  };
-  const unsupported = (rows, needs, why) => {
-    const capabilities = needs.map((name) => `\`${name}\``).join(' and ');
-    for (const row of rows) {
-      const rule = skipRule(row);
-      if (rule) skipRow(row, rule.reason);
-      else add('unsupported', 'no-driver', base(row), `${label(row)}: can't be tested: ${why}`, `Run the test with a driver that implements ${capabilities} (the Playwright adapter does), or record it with \`skip\` and a reason.`);
-    }
-  };
-  const unreachable = (rows, condition, problem) => {
-    add('failed', 'state-unreachable', { part: null, condition, property: null }, `${condition}: couldn't put the component in this state: ${problem}`, `Make the state reachable: the element must be visible, unobscured and enabled (${fixIn}). The ${rows.length} ${condition} row${rows.length === 1 ? '' : 's'} can't be read until it is.`);
-    block(rows, 'state-unreachable', `the ${condition} state couldn't be reached`);
-  };
-
-  // Puts the component in a state, reads the rows, and puts it back. A state that
-  // can't be reached fails once, and its rows are blocked rather than failed.
-  const inState = async (condition, rows, { needs, why, enter, reached, leave }) => {
-    if (!rows.length) return;
-    const missing = needs.filter((capability) => !driver?.[capability]);
-    if (missing.length) return unsupported(rows, missing, why);
-    const active = rows.filter((row) => {
-      const rule = skipRule(row);
-      if (!rule) return true;
-      skipRow(row, rule.reason);
-      return false;
-    });
-    if (!active.length) return;
-    try {
-      let problem = null;
-      try {
-        await enter();
-        await settleStyles();
-        if (!reached()) problem = `it never matched :${condition}`;
-      } catch (error) {
-        problem = firstLine(error);
-      }
-      if (problem) unreachable(active, condition, problem);
-      else for (const row of active) evaluate(row);
-    } finally {
-      try {
-        await leave();
-      } catch (error) {
-        add('failed', 'state-unreachable', { part: null, condition, property: null },
-          `${condition}: couldn't restore the state: ${firstLine(error)}`,
-          `Ensure the driver can leave the ${condition} state before checking the next one.`);
-      }
-    }
-  };
-
-  // Keyboard focus goes first, before pointer use changes the input modality. Hover
-  // leads straight into press when both are checked, so the pointer moves once.
-  const checkStates = async () => {
-    await inState('focus-visible', mapped.filter((row) => row.condition === 'focus-visible'), {
-      needs: ['keyboardFocus'],
-      why: 'keyboard focus needs real keyboard input: pass a driver (the Playwright adapter or Vitest browser mode)',
-      enter: () => driver.keyboardFocus(focus),
-      reached: () => focus.matches(':focus-visible'),
-      leave: async () => focus.blur(),
-    });
-
-    const pressRows = mapped.filter((row) => row.condition === 'active');
-    const pressNext = Boolean(driver?.press && driver?.release) && pressRows.some((row) => !skipRule(row));
-    let hovering = false;
-    await inState('hover', mapped.filter((row) => row.condition === 'hover'), {
-      needs: ['hover', 'unhover'],
-      why: 'hover needs a real pointer: pass a driver (the Playwright adapter or Vitest browser mode)',
-      enter: async () => {
-        hovering = true;
-        await driver.hover(hover);
-      },
-      reached: () => hover.matches(':hover'),
-      leave: async () => {
-        if (pressNext) return;
-        await driver.unhover();
-        hovering = false;
-      },
-    });
-
-    await inState('active', pressRows, {
-      needs: ['press', 'release'],
-      why: 'the pressed state needs a real pointer button: pass a driver (the Playwright adapter or Vitest browser mode)',
-      enter: () => driver.press(press),
-      reached: () => press.matches(':active'),
-      leave: async () => {
-        await driver.release();
-        hovering = false;
-      },
-    });
-
-    if (hovering) {
-      try {
-        await driver.unhover();
-      } catch (error) {
-        add('failed', 'state-unreachable', { part: null, condition: 'hover', property: null },
-          `hover: couldn't restore the state: ${firstLine(error)}`,
-          'Ensure the driver can leave the hover state before checking the next one.');
-      }
-    }
-  };
-
-  // A part the contract has and the test doesn't map is reported, not skipped
-  // over, unless the implementation may leave it out.
+/**
+ * The rows of the parts the test maps. A part the contract has and the test
+ * doesn't map is reported, not skipped over, unless the implementation may
+ * leave it out.
+ */
+function mappedRows(selected, parts, optionalParts, record) {
   const unmapped = new Set();
   for (const part of new Set(selected.map((row) => row.part))) {
     if (parts[part]) continue;
     unmapped.add(part);
     const partRows = selected.filter((row) => row.part === part);
     if (optionalParts.includes(part)) {
-      for (const row of partRows) skipRow(row, 'optional, and not in this implementation');
+      for (const row of partRows) record.skipRow(row, 'optional, and not in this implementation');
     } else {
-      add('unmapped', 'unmapped-part', { part, condition: null, property: null }, `${part}: no element is mapped to this part`, `Map the part to an element (\`parts: { ${part}: element }\`), list it in \`optionalParts\` if the implementation may leave it out, or remove it from ${contractFile}. Its ${partRows.length} row${partRows.length === 1 ? '' : 's'} can't be read until it is.`);
-      block(partRows, 'unmapped-part', `${part} isn't mapped`);
+      record.add('unmapped', 'unmapped-part', { part, condition: null, property: null }, `${part}: no element is mapped to this part`, `Map the part to an element (\`parts: { ${part}: element }\`), list it in \`optionalParts\` if the implementation may leave it out, or remove it from ${record.contractFile}. Its ${partRows.length} row${partRows.length === 1 ? '' : 's'} can't be read until it is.`);
+      record.block(partRows, 'unmapped-part', `${part} isn't mapped`);
     }
   }
-  const mapped = selected.filter((row) => !unmapped.has(row.part));
+  return selected.filter((row) => !unmapped.has(row.part));
+}
 
-  const breakpointNames = [...new Set(mapped.filter((row) => row.kind === 'breakpoint').map((row) => row.condition))];
+const rowKey = (row) => `${row.part} ${row.property}`;
+
+/**
+ * Each breakpoint's width, from its token, and the properties breakpoints change.
+ * Those are read in the breakpoint pass: their resting value is the one below the
+ * narrowest breakpoint that changes them, not the viewport the page happens to have.
+ */
+function planBreakpoints(mapped, tokenScope, record) {
+  const names = [...new Set(mapped.filter((row) => row.kind === 'breakpoint').map((row) => row.condition))];
   const widths = {};
-  const invalidBreakpoints = breakpointNames.filter((breakpoint) => {
+  const invalid = names.filter((breakpoint) => {
     const token = `az.breakpoint.${breakpoint}`;
-    const value = document_.defaultView.getComputedStyle(scope).getPropertyValue(tokenVariable(token)).trim();
-    const width = parseFloat(computed('width', value));
-    if (!hasToken(token) || !document_.defaultView.CSS.supports('width', value) || !Number.isFinite(width) || width < 1) {
-      add('failed', 'missing-data', { part: null, condition: breakpoint, property: null },
+    const value = tokenScope.tokenValue(token);
+    const width = parseFloat(tokenScope.computed('width', value));
+    if (!tokenScope.hasToken(token) || !tokenScope.supports('width', value) || !Number.isFinite(width) || width < 1) {
+      record.add('failed', 'missing-data', { part: null, condition: breakpoint, property: null },
         `${breakpoint}: breakpoint token ${token} is missing or invalid`,
-        `Provide a positive breakpoint width in token output from the same release as ${contractFile}.`);
+        `Provide a positive breakpoint width in token output from the same release as ${record.contractFile}.`);
       return true;
     }
     widths[breakpoint] = Math.ceil(width);
     return false;
   });
-  // Properties a breakpoint changes are read in the breakpoint pass: their resting
-  // value is the one below the narrowest breakpoint that changes them, not the
-  // viewport the page happens to have.
-  const key = (row) => `${row.part} ${row.property}`;
-  const byBreakpoint = new Set(mapped.filter((row) => row.kind === 'breakpoint').map(key));
-  const resting = mapped.filter((row) => row.kind === 'default' && !byBreakpoint.has(key(row)));
+  return { names, widths, invalid, changes: new Set(mapped.filter((row) => row.kind === 'breakpoint').map(rowKey)) };
+}
 
-  let viewportChanged = false;
+/**
+ * Puts the component in a state, reads the rows, and puts it back. A state that
+ * can't be reached fails once, and its rows are blocked rather than failed.
+ */
+async function inState({ driver, evaluate, record, settleStyles }, condition, rows, { needs, why, enter, reached, leave }) {
+  if (!rows.length) return;
+  const missing = needs.filter((capability) => !driver?.[capability]);
+  if (missing.length) return record.unsupported(rows, missing, why);
+  const active = rows.filter((row) => {
+    const rule = record.skipRule(row);
+    if (!rule) return true;
+    record.skipRow(row, rule.reason);
+    return false;
+  });
+  if (!active.length) return;
   try {
-    await driver?.unhover?.();
-    await settleStyles();
-
-    for (const row of resting) evaluate(row);
-
-    // Putting a case in hover, press and keyboard focus needs real input, the slow
-    // part of a test. When an earlier case of the same test had exactly these state
-    // rows, they were checked there, so this case skips them instead of repeating it.
-    // Two cases share their states only if they also rest at the same values for the
-    // properties those states change: Red and Outline Red hover to the same fill but
-    // start from different ones, and an implementation may draw each differently.
-    const stateRows = mapped.filter((row) => STATES.includes(row.condition));
-    const changed = new Set(stateRows.map((row) => `${row.part} ${row.property}`));
-    const stateKey = JSON.stringify(mapped
-      .filter((row) => STATES.includes(row.condition) || (row.kind === 'default' && changed.has(`${row.part} ${row.property}`)))
-      .map((row) => [row.part, row.condition, row.property, row.token ?? row.value]));
-    const checkedOn = stateRows.length ? statesCheckedOn?.get(stateKey) : undefined;
-    if (checkedOn) {
-      for (const row of stateRows) {
-        const rule = skipRule(row);
-        skipRow(row, rule ? rule.reason : `the same ${row.condition} rows were checked on ${checkedOn}`);
-      }
-    } else {
-      const before = entries.length;
-      await checkStates();
-      const unreached = entries.slice(before).some((entry) => entry.name === 'state-unreachable' || entry.name === 'no-driver');
-      if (stateRows.length && !unreached) statesCheckedOn?.set(stateKey, options.join(', ') || 'defaults');
+    let problem = null;
+    try {
+      await enter();
+      await settleStyles();
+      if (!reached()) problem = `it never matched :${condition}`;
+    } catch (error) {
+      problem = firstLine(error);
     }
-
-    for (const row of mapped.filter((r) => r.kind === 'state' && !STATES.includes(r.condition))) {
-      if (skipRule(row)) skipRow(row, skipRule(row).reason);
-      else add('unsupported', 'unsupported-state', base(row), `${label(row)}: the ${row.condition} state can't be tested`, `The testing library can put a component in ${STATES.join(', ')}. Record this row with \`skip\` and a reason, or contribute support for ${row.condition} to @az-digital/design-contract-testing.`);
-    }
-
-    // Each breakpoint's rows are read at its width, and what they replace is read
-    // one pixel below it.
-    if (breakpointNames.length) {
-      const rows = mapped.filter((row) => row.kind === 'breakpoint' || (row.kind === 'default' && byBreakpoint.has(key(row))));
-      const rowsAt = (breakpoint) => rows.filter((row) => row.kind === 'breakpoint' && row.condition === breakpoint);
-      if (invalidBreakpoints.length) {
-        block(rows, 'missing-data', 'one or more breakpoint widths are missing or invalid');
-      } else if (!driver?.setViewport || !driver?.restoreViewport) {
-        unsupported(rows, ['setViewport', 'restoreViewport'], "breakpoints need a driver that can resize and restore the viewport");
-      } else {
-        const ordered = [...breakpointNames].sort((a, b) => widths[a] - widths[b]);
-        const readAt = async (width, toRead) => {
-          try {
-            viewportChanged = true;
-            await driver.setViewport(width);
-            await settleStyles();
-          } catch (error) {
-            add('failed', 'state-unreachable', { part: null, condition: `${width}px`, property: null }, `${width}px wide: couldn't resize the viewport: ${firstLine(error)}`, 'Run the test with a driver whose `setViewport` can resize the page.');
-            return block(toRead, 'state-unreachable', `the viewport couldn't be set to ${width}px`);
-          }
-          for (const row of toRead) evaluate(row);
-        };
-        for (const [index, breakpoint] of ordered.entries()) {
-          await readAt(widths[breakpoint], rowsAt(breakpoint));
-          // Below the breakpoint, each property has the value the next narrower
-          // breakpoint that sets it gives it, or its resting value.
-          const below = rowsAt(breakpoint).map(
-            (row) => ordered.slice(0, index).reverse().flatMap((other) => rowsAt(other).filter((r) => key(r) === key(row)))[0] ?? rows.find((r) => r.kind === 'default' && key(r) === key(row)),
-          );
-          await readAt(widths[breakpoint] - 1, below.filter(Boolean));
-        }
-      }
-    }
+    if (problem) record.unreachable(active, condition, problem);
+    else for (const row of active) evaluate(row);
   } finally {
     try {
-      if (viewportChanged) await driver.restoreViewport();
+      await leave();
     } catch (error) {
-      add('failed', 'state-unreachable', { part: null, condition: null, property: null },
-        `couldn't restore the viewport: ${firstLine(error)}`,
-        'Ensure the driver restores the viewport after the breakpoint tests.');
-    } finally {
-      frame.remove();
+      record.add('failed', 'state-unreachable', { part: null, condition, property: null },
+        `${condition}: couldn't restore the state: ${firstLine(error)}`,
+        `Ensure the driver can leave the ${condition} state before checking the next one.`);
     }
   }
+}
 
-  return finish();
+/**
+ * Keyboard focus goes first, before pointer use changes the input modality. Hover
+ * leads straight into press when both are checked, so the pointer moves once.
+ */
+async function checkStates(session, mapped) {
+  const { driver, elements: { focus, hover, press }, record } = session;
+  await inState(session, 'focus-visible', mapped.filter((row) => row.condition === 'focus-visible'), {
+    needs: ['keyboardFocus'],
+    why: 'keyboard focus needs real keyboard input: pass a driver (the Playwright adapter or Vitest browser mode)',
+    enter: () => driver.keyboardFocus(focus),
+    reached: () => focus.matches(':focus-visible'),
+    leave: async () => focus.blur(),
+  });
 
-  function finish() {
-    const counts = { passed: 0, failed: 0, unsupported: 0, unmapped: 0, blocked: 0, skipped: 0 };
-    for (const entry of entries) counts[entry.status] += 1;
-    return {
-      contract,
-      options,
-      name,
-      implementation,
-      entries,
-      counts,
-      // Only a test that looked at something, and found everything it looked at right, is ok.
-      ok: FAILING.every((status) => counts[status] === 0) && counts.passed > 0,
-    };
+  const pressRows = mapped.filter((row) => row.condition === 'active');
+  const pressNext = Boolean(driver?.press && driver?.release) && pressRows.some((row) => !record.skipRule(row));
+  let hovering = false;
+  await inState(session, 'hover', mapped.filter((row) => row.condition === 'hover'), {
+    needs: ['hover', 'unhover'],
+    why: 'hover needs a real pointer: pass a driver (the Playwright adapter or Vitest browser mode)',
+    enter: async () => {
+      hovering = true;
+      await driver.hover(hover);
+    },
+    reached: () => hover.matches(':hover'),
+    leave: async () => {
+      if (pressNext) return;
+      await driver.unhover();
+      hovering = false;
+    },
+  });
+
+  await inState(session, 'active', pressRows, {
+    needs: ['press', 'release'],
+    why: 'the pressed state needs a real pointer button: pass a driver (the Playwright adapter or Vitest browser mode)',
+    enter: () => driver.press(press),
+    reached: () => press.matches(':active'),
+    leave: async () => {
+      await driver.release();
+      hovering = false;
+    },
+  });
+
+  if (hovering) {
+    try {
+      await driver.unhover();
+    } catch (error) {
+      record.add('failed', 'state-unreachable', { part: null, condition: 'hover', property: null },
+        `hover: couldn't restore the state: ${firstLine(error)}`,
+        'Ensure the driver can leave the hover state before checking the next one.');
+    }
+  }
+}
+
+/**
+ * Putting a case in hover, press and keyboard focus needs real input, the slow
+ * part of a test. When an earlier case of the same test had exactly these state
+ * rows, they were checked there, so this case skips them instead of repeating it.
+ * Two cases share their states only if they also rest at the same values for the
+ * properties those states change: Red and Outline Red hover to the same fill but
+ * start from different ones, and an implementation may draw each differently.
+ */
+async function checkStatesOnce(session, mapped, statesCheckedOn) {
+  const { record } = session;
+  const stateRows = mapped.filter((row) => STATES.includes(row.condition));
+  const changed = new Set(stateRows.map(rowKey));
+  const stateKey = JSON.stringify(mapped
+    .filter((row) => STATES.includes(row.condition) || (row.kind === 'default' && changed.has(rowKey(row))))
+    .map((row) => [row.part, row.condition, row.property, row.token ?? row.value]));
+  const checkedOn = stateRows.length ? statesCheckedOn?.get(stateKey) : undefined;
+  if (checkedOn) {
+    for (const row of stateRows) {
+      const rule = record.skipRule(row);
+      if (rule) record.skipRow(row, rule.reason);
+      else {
+        const reason = `the same ${row.condition} rows were checked on ${checkedOn}`;
+        record.add('skipped', null, { ...record.base(row), reason, checkedOn }, `${record.label(row)}: skipped: ${reason}`);
+      }
+    }
+    return;
+  }
+  const before = record.entries.length;
+  await checkStates(session, mapped);
+  const unreached = record.entries.slice(before).some((entry) => entry.name === 'state-unreachable' || entry.name === 'no-driver');
+  if (stateRows.length && !unreached) statesCheckedOn?.set(stateKey, session.options.join(', ') || 'defaults');
+}
+
+/** Each breakpoint's rows are read at its width, and what they replace one pixel below it. */
+async function checkBreakpoints(session, mapped, { names, widths, invalid, changes }) {
+  if (!names.length) return;
+  const { driver, evaluate, record, settleStyles } = session;
+  const rows = mapped.filter((row) => row.kind === 'breakpoint' || (row.kind === 'default' && changes.has(rowKey(row))));
+  const rowsAt = (breakpoint) => rows.filter((row) => row.kind === 'breakpoint' && row.condition === breakpoint);
+  if (invalid.length) return record.block(rows, 'missing-data', 'one or more breakpoint widths are missing or invalid');
+  if (!driver?.setViewport || !driver?.restoreViewport) {
+    return record.unsupported(rows, ['setViewport', 'restoreViewport'], "breakpoints need a driver that can resize and restore the viewport");
+  }
+  const ordered = [...names].sort((a, b) => widths[a] - widths[b]);
+  const readAt = async (width, toRead) => {
+    try {
+      session.viewportChanged = true;
+      await driver.setViewport(width);
+      await settleStyles();
+    } catch (error) {
+      record.add('failed', 'state-unreachable', { part: null, condition: `${width}px`, property: null }, `${width}px wide: couldn't resize the viewport: ${firstLine(error)}`, 'Run the test with a driver whose `setViewport` can resize the page.');
+      return record.block(toRead, 'state-unreachable', `the viewport couldn't be set to ${width}px`);
+    }
+    for (const row of toRead) evaluate(row);
+  };
+  for (const [index, breakpoint] of ordered.entries()) {
+    await readAt(widths[breakpoint], rowsAt(breakpoint));
+    // Below the breakpoint, each property has the value the next narrower
+    // breakpoint that sets it gives it, or its resting value.
+    const below = rowsAt(breakpoint).map(
+      (row) => ordered.slice(0, index).reverse().flatMap((other) => rowsAt(other).filter((r) => rowKey(r) === rowKey(row)))[0] ?? rows.find((r) => r.kind === 'default' && rowKey(r) === rowKey(row)),
+    );
+    await readAt(widths[breakpoint] - 1, below.filter(Boolean));
   }
 }
 

@@ -161,6 +161,13 @@ describe('design contract lifecycle hooks', () => {
     story.reporting.addReport(a11yReport());
     expect(reports.find(({ type }) => type === 'a11y')?.status).toBe('passed');
   });
+
+  it('fails clearly if Storybook\'s story reporting changes, even when every case passes', async () => {
+    const hooks = createDesignContractHooks(vi.fn(async () => run), vi.fn(async () => {}), vi.fn(async () => accessible));
+    const story = { ...context(() => {}), reporting: { addReport: () => {} } } as unknown as StoryContext;
+    await hooks.beforeEach(story);
+    await expect(hooks.afterEach(story)).rejects.toThrow("Storybook's story reporting has changed");
+  });
 });
 
 describe('merging case violations', () => {

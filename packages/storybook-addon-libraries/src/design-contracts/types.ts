@@ -52,8 +52,8 @@ export type CaseAccessibility = {
   violations: AccessibilityViolation[];
 };
 
-export type CaseAccessibilityInput = Omit<ComponentContractTestInput, 'variant'> & {
-  variant?: Record<string, string>;
+/** Every case of every fixture: the check runs only for a component's Default story. */
+export type CaseAccessibilityInput = Omit<ComponentContractTestInput, 'variant' | 'fixture'> & {
   a11y: unknown;
   /** The background a variant is meant for, such as a CSS color, so contrast is checked on it. */
   surface?: (variant: Record<string, string>) => string | undefined;

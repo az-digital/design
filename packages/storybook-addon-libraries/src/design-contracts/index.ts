@@ -1,4 +1,4 @@
-export { checkVariantArgs, createDesignContractHooks, mergeCaseViolations } from './hooks';
+export { checkVariantArgs, createDesignContractHooks, mergeCaseViolations, storyReporting } from './hooks';
 export { createCaseAccessibilityCheck, createDesignContractTestRunner } from './runner';
 export {
   DESIGN_CONTRACT_REPORT_TYPE,

@@ -52,7 +52,8 @@ in one go, pass the same `statesCheckedOn: new Map()` to each call: a case whose
 hover, press and focus rows match an earlier case's, and that rests at the same
 values for the properties those states change, skips them, with a reason
 that names that case, instead of driving the input again. A case with different
-rows, or one whose states couldn't be reached, is still driven.
+rows, or one whose states couldn't be reached, is still driven. Each skipped row's
+entry has `checkedOn`, the case that checked it.
 
 The `/playwright` adapter supplies a Playwright driver, and `/node` loads
 installed contract and token data. The loader refuses a token source whose hash

@@ -1,5 +1,5 @@
-import type { ContractRow } from '@az-digital/design-contract-testing';
-import type { DesignContractFixture } from '../types';
+import type { ContractRow, DesignContractTestResult } from '@az-digital/design-contract-testing';
+import type { ComponentAdapter, DesignContractFixture } from '../types';
 import { planComponentTests, storyVariantCase, variantCases } from './plan';
 import {
   needsAttention,
@@ -58,11 +58,62 @@ function validateFixture(component: string, fixture: DesignContractFixture<unkno
   }
 }
 
+type Config = NonNullable<ComponentAdapter['designContractTest']>;
+
+/** The modules both checks draw cases with, loaded only in the preview. */
+async function drawingTools() {
+  const [{ libraries, taggedLibraries }, { renderComponent }, { loadLibraryStylesheets }] = await Promise.all([
+    import('../registry'),
+    import('../componentStories'),
+    import('../preview'),
+  ]);
+  return { libraries, taggedLibraries, renderComponent, loadLibraryStylesheets };
+}
+
+/**
+ * Draws one case in a frame of its own, waits for its images, finds its target
+ * and hands both to `use`, then removes it, whatever `use` does.
+ */
+async function drawCase<T>(
+  renderComponent: Awaited<ReturnType<typeof drawingTools>>['renderComponent'],
+  { adapter, config, props, container, background }: {
+    adapter: ComponentAdapter;
+    config: Config;
+    props: unknown;
+    container: HTMLElement;
+    background?: string;
+  },
+  use: (frame: HTMLElement, target: Awaited<ReturnType<Config['target']>>) => Promise<T>,
+): Promise<T> {
+  const frame = document.createElement('div');
+  container.append(frame);
+  let cleanup: (() => void) | undefined;
+  try {
+    await config.prepare?.(frame);
+    if (background) frame.style.backgroundColor = background;
+    cleanup = renderComponent(adapter, props, frame);
+    await Promise.all([...frame.querySelectorAll('img')].map((image) => image.decode()));
+    return await use(frame, await config.target(frame));
+  } finally {
+    try {
+      cleanup?.();
+    } finally {
+      frame.remove();
+    }
+  }
+}
+
 /**
  * Create the runner that associates an implementation's adapter fixtures with
  * contract data and a browser-checking engine supplied by the Storybook project.
  */
 export function createDesignContractTestRunner(data: DesignContractData, engine: DesignContractEngine) {
+  // A test run draws a component's every-combination story before its variant
+  // stories, in the same page, so a variant story reuses the result of the case
+  // it shows instead of driving its input again. A result whose states were
+  // skipped, because another case checked them, isn't reused: the story shows
+  // its own states.
+  const earlier = new Map<string, DesignContractTestResult>();
   return async function runComponentContractTests({
     component,
     tags,
@@ -71,11 +122,7 @@ export function createDesignContractTestRunner(data: DesignContractData, engine:
     variant,
     fixture: onlyFixture,
   }: ComponentContractTestInput): Promise<ComponentContractRun | undefined> {
-    const [{ libraries, taggedLibraries }, { renderComponent }, { loadLibraryStylesheets }] = await Promise.all([
-      import('../registry'),
-      import('../componentStories'),
-      import('../preview'),
-    ]);
+    const { libraries, taggedLibraries, renderComponent, loadLibraryStylesheets } = await drawingTools();
     const plan = planComponentTests(libraries, data.contracts, component, taggedLibraries(tags));
     if (!plan.length) return undefined;
     const contract = Object.hasOwn(data.contracts, component) ? data.contracts[component] : undefined;
@@ -107,20 +154,16 @@ export function createDesignContractTestRunner(data: DesignContractData, engine:
           const statesCheckedOn = new Map<string, string>();
           for (const variants of scoped ? [scoped] : variantCases(contract.variants)) {
             const options = Object.entries(variants).map(([axis, option]) => `${axis}.${option}`);
-            const frame = document.createElement('div');
-            container.append(frame);
-            let cleanup: (() => void) | undefined;
             try {
-              await config.prepare?.(frame);
-              cleanup = renderComponent(adapter, fixture.props(variants), frame);
-              await Promise.all([...frame.querySelectorAll('img')].map((image) => image.decode()));
-              const target = await config.target(frame);
-              const result = await engine.compare(target, component, options, {
+              const key = JSON.stringify([library.key, component, fixture.name, options]);
+              const reusable = scoped ? earlier.get(key) : undefined;
+              const result = reusable ?? await drawCase(renderComponent, { adapter, config, props: fixture.props(variants), container }, (_, target) => engine.compare(target, component, options, {
                 optionalParts: fixture.optionalParts,
                 skip: fixture.skip,
                 implementation: { name: library.title, ...config.implementation },
                 statesCheckedOn,
-              });
+              }));
+              if (!scoped && !result.entries.some((entry) => entry.checkedOn)) earlier.set(key, result);
               const dataErrors = result.entries.filter((entry) => entry.code === 'AZC008');
               if (dataErrors.length) throw new Error(engine.formatResult({ ...result, entries: dataErrors }).join('\n'));
               tested.cases.push({
@@ -136,12 +179,6 @@ export function createDesignContractTestRunner(data: DesignContractData, engine:
               cases.push({ library: library.key, component, fixture: fixture.name, options, result });
             } catch (error) {
               throw new Error(`Could not test ${library.title} / ${component} / ${fixture.name} (${label(options)}).`, { cause: error });
-            } finally {
-              try {
-                cleanup?.();
-              } finally {
-                frame.remove();
-              }
             }
           }
         }
@@ -177,20 +214,13 @@ export function createCaseAccessibilityCheck(data: DesignContractData, engine: D
     tags,
     container,
     library: selected,
-    variant,
     a11y,
     surface,
   }: CaseAccessibilityInput): Promise<CaseAccessibility[]> {
     const check = engine.checkAccessibility;
     if (!check) return [];
-    const [{ libraries, taggedLibraries }, { renderComponent }, { loadLibraryStylesheets }] = await Promise.all([
-      import('../registry'),
-      import('../componentStories'),
-      import('../preview'),
-    ]);
+    const { libraries, taggedLibraries, renderComponent, loadLibraryStylesheets } = await drawingTools();
     const plan = planComponentTests(libraries, data.contracts, component, taggedLibraries(tags));
-    const contract = Object.hasOwn(data.contracts, component) ? data.contracts[component] : undefined;
-    const scoped = variant && contract ? storyVariantCase(component, contract.variants, variant) : undefined;
     const results: CaseAccessibility[] = [];
     try {
       await document.fonts.ready;
@@ -201,27 +231,13 @@ export function createCaseAccessibilityCheck(data: DesignContractData, engine: D
         if (!config?.fixtures?.length) continue;
         await loadLibraryStylesheets(library.key);
         for (const fixture of config.fixtures) {
-          for (const variants of scoped ? [scoped] : variantCases(contract.variants)) {
+          for (const variants of variantCases(contract.variants)) {
             const options = Object.entries(variants).map(([axis, option]) => `${axis}.${option}`);
-            const frame = document.createElement('div');
-            container.append(frame);
-            let cleanup: (() => void) | undefined;
             try {
-              await config.prepare?.(frame);
-              const background = surface?.(variants);
-              if (background) frame.style.backgroundColor = background;
-              cleanup = renderComponent(adapter, fixture.props(variants), frame);
-              await Promise.all([...frame.querySelectorAll('img')].map((image) => image.decode()));
-              await config.target(frame);
-              results.push({ library: library.title, fixture: fixture.name, options, violations: await check(frame, a11y) });
+              const violations = await drawCase(renderComponent, { adapter, config, props: fixture.props(variants), container, background: surface?.(variants) }, (frame) => check(frame, a11y));
+              results.push({ library: library.title, fixture: fixture.name, options, violations });
             } catch (error) {
               throw new Error(`Could not check ${library.title} / ${component} / ${fixture.name} (${label(options)}) for accessibility.`, { cause: error });
-            } finally {
-              try {
-                cleanup?.();
-              } finally {
-                frame.remove();
-              }
             }
           }
         }

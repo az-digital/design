@@ -69,7 +69,24 @@ export function mergeCaseViolations(result: { violations?: AccessibilityViolatio
  * addon adds that report after this hook, so merge as it's added. A
  * command-line run fails the story, as the addon does.
  */
+type StoryReporting = { reports: StoryReport[]; addReport: (item: StoryReport) => unknown };
+
+/**
+ * Storybook's story reporting, which isn't a public API: the Accessibility panel
+ * shows the case results only by adding them to the story's a11y report there.
+ * Fail clearly if a Storybook release changes it, rather than dropping them.
+ */
+export function storyReporting(context: Pick<StoryContext, 'reporting'>): StoryReporting {
+  const reporting = context.reporting as unknown as Partial<StoryReporting> | undefined;
+  if (!Array.isArray(reporting?.reports) || typeof reporting.addReport !== 'function') {
+    throw new Error("Storybook's story reporting has changed: the design contract cases' accessibility results can't be added to the Accessibility panel. Update reportAccessibility in @az-digital/storybook-addon-libraries for this Storybook release.");
+  }
+  return reporting as StoryReporting;
+}
+
 function reportAccessibility(context: StoryContext, cases: CaseAccessibility[]) {
+  // Checked on every run, not only when a case fails, so a change shows at once.
+  const reporting = storyReporting(context);
   const failing = cases.filter((item) => item.violations.length);
   if (!failing.length) return;
   const mode = (context.parameters.a11y as A11yParameter | undefined)?.test === 'todo' ? 'warning' : 'failed';
@@ -78,7 +95,6 @@ function reportAccessibility(context: StoryContext, cases: CaseAccessibility[]) 
     mergeCaseViolations(item.result as { violations?: AccessibilityViolation[] }, failing);
     if (item.status !== 'failed') item.status = mode;
   };
-  const reporting = context.reporting as unknown as { reports: StoryReport[]; addReport: (item: StoryReport) => unknown };
   const existing = reporting.reports.find((item) => item.type === 'a11y');
   if (existing) {
     merge(existing);

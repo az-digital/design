@@ -173,6 +173,8 @@ A component's Default story tests every combination. To let reviewers open one o
 
 - **One form:** set `parameters.designContracts.fixture` to the fixture's name, such as `'with header and footer'`.
 
+In a test run, a variant story reuses the result the Default story found for the same case, instead of drawing it again. When that case's states were skipped because another case checked them, the variant story draws it and checks its own states.
+
 ### Read the results
 
 The **Design contracts** panel shows the selected library's results for the open story, and the story's sidebar status follows the same library. Switch the library to see another implementation. The panel keeps the last finished run's results until the next run finishes, in the browser's local storage, so they show again after a reload or a Storybook restart.

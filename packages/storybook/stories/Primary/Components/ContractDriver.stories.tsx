@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import { testDesignContract as compare, type ContractRow } from '@az-digital/design-contract-testing';
+import { storyReporting } from '@az-digital/storybook-addon-libraries/design-contracts';
 import { createDriver } from './designContractTest';
 
 const meta = {
@@ -149,5 +150,16 @@ export const PointerLeftAfterStates: Story = {
     const hoverOnly = await checkDemo(canvasElement, [], { skip: [{ condition: 'active', reason: 'not checked in this test' }] });
     await expect(hoverOnly.entries.some((entry) => entry.condition === 'hover' && entry.status === 'passed')).toBe(true);
     await expect(link?.matches(':hover'), 'hovered after hover alone').toBe(false);
+  },
+};
+
+// The case accessibility results reach the Accessibility panel through Storybook's
+// story reporting, which isn't a public API; this fails if a release changes it.
+export const StoryReportingShape: Story = {
+  play: async (context) => {
+    if (import.meta.env.MODE !== 'test') return;
+    const reporting = storyReporting(context);
+    await expect(Array.isArray(reporting.reports)).toBe(true);
+    await expect(typeof reporting.addReport).toBe('function');
   },
 };

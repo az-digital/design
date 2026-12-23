@@ -80,6 +80,8 @@ export type Entry = {
   expected?: string;
   drawn?: string;
   reason?: string;
+  /** For a state row skipped because an earlier case of the test checked the same rows: that case. */
+  checkedOn?: string;
   blockedBy?: string;
   message: string;
   /** What to change: in the implementation, or in the contract. */
