@@ -115,7 +115,10 @@ jobs:
 
       # The stories run as tests in Chromium, including any contract checks.
       - name: Install Playwright's Chromium
-        run: npx playwright install --with-deps chromium
+        # The tests run headless, so skip full Chrome. The runner image already has
+        # the system libraries Chromium needs. If one goes missing, the browser
+        # fails to launch and names it: add --with-deps to install it.
+        run: npx playwright install --only-shell chromium
 
       - name: Run Storybook tests
         run: npm run test:storybook
