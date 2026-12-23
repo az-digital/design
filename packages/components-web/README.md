@@ -86,7 +86,7 @@ Both page stylesheets put their rules in cascade layers (`az.layout`, `az.typogr
 
 The optional page stylesheets use design tokens. Each element's styles follow its contract in `packages/contracts/contracts/`. Where the contract points at a design token, the styles use that design token's CSS variable from `@az-digital/tokens` (imported through `dist/tokens.vars.js`, so a misspelled design token is a type error). Where the contract sets the component's own value, such as the button's 9px padding or typeface, the styles write that value.
 
-The element's shadow-root styles provide all of its component styling, including typography. They don't depend on Arizona Bootstrap or styles from the page. The page must load `tokens.css` and the font assets the contract names; those shared resources don't provide component styles. A contract-check story compares each element with its contract, so the two can't drift apart.
+The element's shadow-root styles provide all of its component styling, including typography. They don't depend on Arizona Bootstrap or styles from the page. The page must load `tokens.css` and the font assets the contract names; those shared resources don't provide component styles. Design contract tests compare each element with its contract and report any difference.
 
 ## Contribute to it
 
@@ -97,11 +97,14 @@ The element's shadow-root styles provide all of its component styling, including
 - Put its shadow styles in `src/az-<component>.styles.ts`, following its contract: design tokens from `tokens.vars.js`, the contract's own values as written.
 - Name elements with the `az-` prefix and attributes after the contract's variant axes and option names. Put shared prop types in `src/types.ts`.
 - Add a markup function to `src/markup.ts` and the component to `storybook/adapter.ts`, keyed by its contract id, so the **Code** panel shows exactly what renders.
-- Add a contract check story that renders the element in every variant and runs `checkContract` on the element inside its shadow root (see `WebButtonContract.stories.tsx`). Pass `checkContract` the custom properties that hold the element's hover colors, since a script can't hover it.
+- Configure fixtures and map the element's shadow-root parts on its Storybook
+  adapter. The [library addon guide](https://github.com/az-digital/design/tree/main/packages/storybook-addon-libraries#design-contract-tests)
+  describes the configuration. The browser driver uses real pointer and
+  keyboard input; don't substitute custom properties for hovered or pressed styles.
 
 ### Storybook registration
 
-The `azDesign.library` field in `package.json` registers this package with the Library toolbar (key `web`, status `preview`). See the [library addon's README](../storybook-addon-libraries/README.md) for the manifest and adapter contract.
+The `azDesign.library` field in `package.json` registers this package with the Library toolbar (key `web`, status `preview`). See the [library addon guide](https://github.com/az-digital/design/tree/main/packages/storybook-addon-libraries) for the manifest and adapter contract.
 
 ### Build and lint
 
@@ -116,8 +119,8 @@ This package is TypeScript source with no build step; Storybook reads it directl
 ## Verification
 
 - [ ] Review each element in Storybook with the Library toolbar set to Web Components, including its **Code** panel.
-- [ ] Its contract check story passes in `npm run test:storybook`.
-- [ ] Every component has a story pinned to Web Components (`globals: { library: 'web' }`), so `npm run test:storybook` checks its accessibility with axe, shadow DOM included. Review keyboard operation, focus and screen reader behavior by hand: automated checks don't replace that.
+- [ ] Its design contract results conform, with any findings and skips reviewed. See the [testing library guide](https://github.com/az-digital/design/tree/main/packages/design-contract-testing).
+- [ ] Every component has a design contract test, so `npm run test:storybook` checks each variant's accessibility with axe, shadow DOM included. Web Components is Storybook's default library, so its stories need no pinned copies. Review keyboard operation, focus and screen reader behavior by hand: automated checks don't replace that.
 - [ ] Test the elements on a plain page with only `tokens.css` and Proxima Nova: registration, attribute changes after render, keyboard behavior and accessible names.
 - [ ] Before moving the package from `preview` to `supported`, verify it on a real site and record what was checked.
-- [ ] Follow the shared [component contribution and definition-of-done checklist](../storybook/stories/Primary/Components/Contributing.mdx).
+- [ ] Follow the shared [component contribution and definition-of-done checklist](https://github.com/az-digital/design/blob/main/packages/storybook/stories/Primary/Components/Contributing.mdx).

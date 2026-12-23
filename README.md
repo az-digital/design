@@ -20,11 +20,13 @@ This is an npm workspaces monorepo:
 │   │   │   ├── tokens.vars.js  #     JS module of var(--…) references
 │   │   │   └── tokens.vars.d.ts #    types for tokens.vars.js
 │   │   └── package.json
-│   ├── contracts/              # @az-digital/contracts — component contracts and their check
+│   ├── contracts/              # @az-digital/contracts — component design contracts and validation
 │   │   ├── contract.schema.json #  what a contract may say
 │   │   ├── contracts/          #   one <component>.contract.json per component
-│   │   ├── scripts/build.mjs   #   the check, which also writes dist/contracts.json for docs and contract checks
+│   │   ├── scripts/build.mjs   #   validates contracts and writes rows and a variant manifest
 │   │   └── README.md
+│   ├── design-contract-testing/ # @az-digital/design-contract-testing — reusable browser tests
+│   │   └── src/                #   browser testing API and Playwright adapter
 │   ├── storybook-addon-tokens/  # @az-digital/storybook-addon-tokens — token doc blocks and Tokens tab
 │   │   ├── src/                #   addon source (preset, Tokens tab, doc blocks)
 │   │   └── README.md
@@ -39,7 +41,8 @@ This is an npm workspaces monorepo:
 │       ├── src/               #   token catalog logic and tests
 │       ├── stories/           #   Storybook stories
 │       ├── .storybook/       #   Storybook config
-│       └── package.json
+│       ├── package.json
+│       └── README.md
 ├── package.json               # workspace root
 ├── README.md                  # this file
 └── .gitignore
@@ -50,17 +53,18 @@ This is an npm workspaces monorepo:
 | Package | Path | Purpose |
 |---------|------|---------|
 | `@az-digital/tokens` | `packages/tokens/` | Source token definitions and Style Dictionary build pipeline |
-| `@az-digital/contracts` | `packages/contracts/` | Component contracts: each component's parts, and the token or value that sets each part's design properties ([README](packages/contracts/README.md)) |
+| `@az-digital/contracts` | `packages/contracts/` | Component design contracts: each component's parts, and the token or value that sets each part's design properties ([README](packages/contracts/README.md)) |
+| `@az-digital/design-contract-testing` | `packages/design-contract-testing/` | Reusable design contract testing library ([README](packages/design-contract-testing/README.md)) |
 | `@az-digital/storybook-addon-tokens` | `packages/storybook-addon-tokens/` | Storybook addon: token doc blocks and the Tokens tab, driven by the Style Dictionary config ([README](packages/storybook-addon-tokens/README.md)) |
-| `@az-digital/storybook-addon-libraries` | `packages/storybook-addon-libraries/` | Storybook addon: the Library toolbar, which switches component stories between registered libraries, and the contract a library meets to register ([README](packages/storybook-addon-libraries/README.md)) |
+| `@az-digital/storybook-addon-libraries` | `packages/storybook-addon-libraries/` | Storybook addon: the Library toolbar, which switches component stories between registered libraries, the contract a library meets to register, and design contract tests and their results for component stories ([README](packages/storybook-addon-libraries/README.md)) |
 | `@az-digital/storybook-addon-build-info` | `packages/storybook-addon-build-info/` | Storybook addon: release/build metadata, revision-aware source links, and published package links ([README](packages/storybook-addon-build-info/README.md)) |
 | `@az-digital/components-html` | `packages/components-html/` | Arizona Bootstrap markup for each component, shown in Storybook; never released ([README](packages/components-html/README.md)) |
 | `@az-digital/components-web` | `packages/components-web/` | Custom elements for each component, in preview and not published until a JavaScript release build is available ([README](packages/components-web/README.md)) |
-| `@az-digital/storybook` | `packages/storybook/` | Storybook UI for token review and documentation |
+| `@az-digital/storybook` | `packages/storybook/` | Storybook UI for review, documentation and tests ([README](packages/storybook/README.md)) |
 
 ## Prerequisites
 
-- Node.js 20+
+- Node.js 24 (see `.nvmrc`)
 - npm 10+
 
 ## Getting Started
@@ -84,12 +88,14 @@ All scripts can be run from the repo root:
 | `npm run dev:storybook` | Start the Storybook development server |
 | `npm run build:storybook` | Build Storybook for production output |
 | `npm run build:tokens` | Build token output using Style Dictionary |
-| `npm run build:contracts` | Check the component contracts against the tokens, and write their data for docs and contract checks |
-| `npm run test:storybook` | Run the Storybook package tests, including every story in Chromium with its contract checks and accessibility checks |
+| `npm run build:contracts` | Check the component contracts against the tokens, and write their data for docs and design contract tests |
+| `npm run test:storybook` | Run the Storybook package tests, including every story in Chromium with its design contract tests and accessibility checks |
+| `npm run test:design-contracts` | Run and report design contract tests for component stories and their tagged implementations |
+| `npm run test:design-contract-testing` | Run the testing library's own tests, including its Playwright adapter |
 | `npm run lint` | Run ESLint for every package |
 | `npm run lint:storybook` | Run ESLint for the Storybook package |
 | `npm run typecheck` | Type-check every package with TypeScript |
-| `npm run build:all` | Build token output, check the contracts, and build Storybook |
+| `npm run build:all` | Build token output, validate the design contracts, and build Storybook |
 
 ## Token Workflow
 
@@ -100,7 +106,7 @@ All scripts can be run from the repo root:
 npm run build:tokens
 ```
 
-3. If a component's tokens changed, update its contract in `packages/contracts/contracts/` and check it:
+3. If a component's tokens changed, update its contract in `packages/contracts/contracts/` and validate it:
 
 ```bash
 npm run build:contracts
@@ -124,13 +130,24 @@ Never edit files in `dist/` directly — they're regenerated on every token buil
 
 The published `@az-digital/tokens` package includes the source `tokens.json` alongside `dist/`, for tools that consume DTCG tokens directly (Figma / Tokens Studio, or another team's own Style Dictionary build): `@az-digital/tokens/tokens.json`. Generated files are imported by path, e.g. `@az-digital/tokens/dist/tokens.css`.
 
-## Component Contracts
+## Component Design Contracts
 
 A component's contract (`packages/contracts/contracts/<component>.contract.json`) records its anatomy, independent of any platform: the parts it's made of, and what sets each part's design properties at rest, in its states (hover, focus-visible…) and from its breakpoints: a token from `tokens.json`, or the component's own value.
 
-The contract points each part at the token it uses, named the way the Naming page (Foundations › Tokens › Naming) describes. What's specific to one component, such as its sizes and timings, is a value in its contract, written like a DTCG token with a description of what it's for. Contracts generate nothing for any platform: each implementation writes those values its own way, and a contract check renders the implementation and fails if it differs from its contract.
+The contract points each part at the token it uses, named the way the Naming page (Foundations › Tokens › Naming) describes. What's specific to one component, such as its sizes and timings, is a value in its contract, written like a DTCG token with a description of what it's for. Contracts generate nothing for any platform: each implementation writes those values its own way, and a design contract test renders the implementation and reports whether it differs.
 
 `npm run build:contracts` refuses a contract, naming the problem, when it doesn't match `contract.schema.json`, references a token that doesn't exist, or leaves one of its component's own tokens (`az.component.<component>.*`) unused. It also flags component tokens that only point at another token, so they can be removed. Component docs pages show the contract as an Anatomy table. See the [contracts README](packages/contracts/README.md).
+
+The tests for this repository's implementations are configured in each
+library's Storybook adapter, alongside its renderer. Component stories run
+those tests against the implementations in their `lib:*` tags. Run `npm run
+test:design-contracts` to test those stories, report drift, and identify tagged
+implementations with no configured test or design contract. Drift and missing
+coverage do not block CI, but broken test setup does. Decide which
+implementations are in scope in the component issue; discovery cannot determine
+that decision. CI publishes the per-story results with the review site so
+reviewers can inspect them without rerunning tests. See the
+[Storybook README](packages/storybook/README.md#design-contract-tests).
 
 ## Storybook Notes
 
@@ -150,7 +167,7 @@ Storybook includes `@storybook/addon-a11y`, which runs [axe-core](https://github
 - **Run the checks:** `npm run test:storybook` renders every story in Chromium, after its `play` function, and fails on any violation. CI runs the same command. Violations print with the story, the rule id and the affected HTML.
 - **Investigate:** open the story, read the rule in the panel, and fix the component or the story. Run one story file with `npx vitest run <path>` from `packages/storybook`.
 - **Rules:** WCAG 2.0, 2.1 and 2.2 A and AA rules axe can test, plus its best practices (the tags are set in `packages/storybook/.storybook/preview.ts`). Axe's `region` rule is off, as the addon does for every story.
-- **Every library:** a story is drawn with one library, so give each component a story pinned to each library besides the default (`globals: { library: 'web' }`). A placeholder ("doesn't have this component yet") never counts as a pass.
+- **Every library:** a story is drawn with one library, Web Components by default. A component's design contract test also checks every variant it draws in every library its stories list; for a library without one, add a story pinned to it (`globals: { library: 'html' }`). A placeholder ("doesn't have this component yet") never counts as a pass.
 - **Exceptions:** the default is `a11y.test = 'error'`. Never lower it globally or disable contrast or any other rule to get a green build. A known component defect gets `a11y: { test: 'todo' }` on that story only, with its reason, owner, linked issue and removal criteria. A `todo` finding shows in Storybook but doesn't fail or print anything in CI, so it needs the linked issue. Use `off` only for something that isn't an audit of the component or an intentional antipattern.
 
 The rules, coverage limits and exception policy are on the **Components → Accessibility testing** page in Storybook (`packages/storybook/stories/Primary/Components/Accessibility testing.mdx`), and the component workflow is in **Components → Contributing**.
@@ -203,7 +220,7 @@ URL and the `latest` or `next` alias after publication.
 
 Storybook compiles Arizona Bootstrap from the Sass source at the release tag in `packages/storybook/package.json`. It uses that release unmodified: this repository does not patch its source or override its styles. Its background images (`url("img/...")`) do not load from Sass because Arizona Bootstrap ships them beside its released CSS, not its Sass.
 
-The Web Components implementation is the visual reference for the component contract. Its styles use the contract's values and design tokens, and a contract check verifies them. Arizona Bootstrap examples show what the released implementation actually does. When it differs from a contract, document the difference on the component page rather than patching or restyling Arizona Bootstrap in Storybook.
+The Web Components implementation is the visual reference for the component contract. Its styles use the contract's values and design tokens, and its design contract tests verify them. Arizona Bootstrap examples show what the released implementation actually does. When it differs from a contract, document the difference on the component page rather than patching or restyling Arizona Bootstrap in Storybook; its design contract results report it without failing the build.
 
 ### Storybook MCP for AI Agents
 
@@ -217,7 +234,7 @@ This project follows the broader design token ecosystem and aligns with the [Des
 
 - Tokens are authored in a structured JSON format and stored in `packages/tokens/tokens.json`.
 - The token package builds output through Style Dictionary.
-- Component contracts say which token or value sets each part of a component, and a check keeps them in step with the tokens.
+- Component design contracts say which token or value sets each part of a component; validation keeps them in step with the tokens.
 - Storybook reads the token source and renders grouped token cards for review.
 - The package test suite verifies that nested token paths are flattened and grouped correctly.
 

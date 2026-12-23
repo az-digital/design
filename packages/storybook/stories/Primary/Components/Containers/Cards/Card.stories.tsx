@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { componentStories } from '@az-digital/storybook-addon-libraries';
 import type { CardProps } from '@az-digital/components-html';
-import { Frame, cardLineHeights, checkCard } from './cards';
+import { Frame } from './cards';
 
 // The plain card: a title and rich text in its .card-body, which is its slot, and
 // an optional header and footer. It isn't a link. The controls are the card's
@@ -14,7 +14,7 @@ type CardArgs = { Title: string; Body: string; Header: string; Footer: string };
 
 const meta = {
   title: 'Primary/Components/Containers/Cards/Card',
-  tags: ['!dev', 'lib:html', 'lib:web'],
+  tags: ['lib:html', 'lib:web'],
   ...componentStories('card', {
     props: (args: CardArgs): CardProps => ({
       title: args.Title,
@@ -46,17 +46,17 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-// Shown on the Card docs page. Its play function is the card's contract check
-// for Arizona Bootstrap, with the differences its release is known to have.
-export const Default: Story = {
-  play: checkCard('card', cardLineHeights),
-};
+// Shown on the Card docs page, not as its own page in the sidebar.
+export const Default: Story = { tags: ['!dev'] };
 
-// The Web Components card, for the accessibility checks (see Primary/Components/
-// Accessibility testing): `globals.library` pins the library, so the toolbar's
-// choice doesn't apply. It's a test, so it stays out of the sidebar and the docs.
-export const WebComponents: Story = {
-  tags: ['!dev', '!autodocs'],
-  globals: { library: 'web' },
+// The card's two forms, as its design contract test draws them. Each tests
+// only its own form; Default tests both.
+export const WithoutHeaderOrFooter: Story = {
+  name: 'Without header or footer',
+  parameters: { designContracts: { fixture: 'without header or footer' } },
+};
+export const WithHeaderAndFooter: Story = {
+  name: 'With header and footer',
   args: { Header: 'Advising', Footer: 'Closed on university holidays.' },
+  parameters: { designContracts: { fixture: 'with header and footer' } },
 };

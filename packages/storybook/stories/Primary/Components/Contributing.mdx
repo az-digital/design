@@ -16,7 +16,7 @@ Open an issue in [az-digital/design](https://github.com/az-digital/design/issues
 
 Determine which source settles each design decision; different decisions may have different sources. Link approved Figma frames and other relevant sources from the issue and Storybook docs, and record them in the component contract's `sources`. If sources conflict and no recorded decision resolves it, ask maintainers before choosing. Contributors who need Figma access should follow the guidance tracked in [issue #66](https://github.com/az-digital/design/issues/66); that issue is the source for the access page once it is published.
 
-### 3. Record the contract and tokens
+### 3. Record the design contract and tokens
 
 Record the component's anatomy, variants, design properties, and sources in `packages/contracts/contracts/<name>.contract.json`. Reuse design tokens for colors and shared decisions when they express the same design choice; add or change a token only when the decision belongs in the shared token system. Keep values specific to one component, such as its sizes and timings, in the contract rather than creating `az.component.*` tokens. Follow <a href="./?path=/docs/primary-foundations-tokens-naming--docs" target="_top">Tokens → Naming</a> for token names and <a href="./?path=/docs/primary-foundations-tokens-contributing--docs" target="_top">Tokens → Contributing</a> for token authoring and build steps. See the <a href="https://github.com/az-digital/design/blob/main/packages/contracts/README.md" target="_top">contracts guide</a> for the contract format and validation.
 
@@ -26,19 +26,54 @@ Not every component needs an implementation in every library. The issue owner an
 
 Keep behavior and shared story args aligned across the implementations that are in scope. Adapt prop naming where a platform requires it, and document any difference rather than pretending the APIs are identical.
 
-The Web Components implementation is the visual reference for its contract. Its styles use the contract and design tokens, and a contract check verifies them. The Arizona Bootstrap library in Storybook shows the released implementation without local patches or overrides; document differences from the contract on the component's page, and list them in its contract check as the mismatches it expects, so the check fails when one appears or goes away.
+The Web Components implementation is the visual reference for its contract. Its styles use the contract and design tokens, and its design contract tests verify them. The Arizona Bootstrap library in Storybook shows the released implementation without local patches or overrides; document differences from the contract on the component's page. Its design contract results report them without failing the build.
 
 ### 5. Add the Storybook story
 
 Add one story file for the component, spreading `componentStories` into its meta and tagging it with each library in scope (`lib:html`, `lib:web`). Use shared args to compare implementations, and ensure the **Code** panel shows the actual source users need for the selected implementation (HTML, JSX or custom-element markup). Link the story to the relevant design source, such as its Figma frame; use the design integration proposed in [issue #13](https://github.com/az-digital/design/issues/13) when available, or a direct link until then.
 
+Lay out the story file the way Button's is: tag only the `Default` story, which the docs page shows, with `'!dev'`, so the component gets its own place in the sidebar with its docs page and its stories. `src/variantStories.test.ts` fails when the whole file is tagged `'!dev'`. When the design contract test draws a component in more than one form, such as a card with and without a header, give each form a story too, with `parameters: { designContracts: { fixture: 'with header and footer' } }` so it tests only that form.
+
+Give each option in the component's contract its own story, made with `variantStory`, so reviewers can open one option and see its contract rows and results. One story per option is enough, not one per combination: the `Default` story's tests cover every combination.
+
+```tsx
+export const OutlineRed = variantStory<ButtonArgs>({ color: 'outline-red' }, { Style: 'Outline' });
+```
+
+`src/variantStories.test.ts` fails when an option has no story. When an option can't have one, such as a contract color that the Figma controls don't include, list it in the meta's `designContracts.noStory` with the reason.
+
 Name controls in plain language, since designers read them as well as developers. A control for a link's address is **Link**, or the name of what it's on, such as **Button link**. In the component's markup it's the `href` attribute, as on `<a>`, and the **Code** panel shows it that way.
 
-### 6. Review and verify
+### 6. Configure design contract tests
+
+Configure fixtures and mappings from contract parts to rendered elements on each implementation's Storybook adapter; contracts stay platform-independent data. Cover in-scope fixtures, parts and variants, and record optional parts and justified skips explicitly. See the <a href="https://github.com/az-digital/design/blob/main/packages/storybook-addon-libraries/README.md#design-contract-tests" target="_top">library addon guide</a> for the configuration and the <a href="https://github.com/az-digital/design/blob/main/packages/design-contract-testing/README.md" target="_top">testing library guide</a> for coverage.
+
+When a component story runs as a test, it also checks the implementations allowed by its `lib:*` tags in a real browser, including hover, pressed and keyboard-focus states and contract breakpoints. The result is attached to that story; the sidebar status indicator and **Design contracts** panel show its status and findings. Run `npm run test:design-contracts` to test these component stories from the command line, or run the component tests in Storybook's testing widget. Drift and missing coverage do not block CI, but a broken test setup fails. `npm run test:storybook` runs the component stories and their design contract tests alongside the other tests.
+
+#### Reading design contract results
+
+Results come from one of two places. In a pull request's review site, they are the published CI results for that build, labelled **Published test results**; nothing is rerun in the browser. In a local `npm run dev:storybook`, run the component tests in Storybook's testing widget first. Until then the panel reports that the story has no results.
+
+1. **Choose an implementation.** The **Library** switch in the toolbar, such as **Arizona Bootstrap**, selects the implementation for the canvas, the **Code** panel and the results. The panel, its badge and the sidebar status indicators show only the selected library. Switch the library to review another implementation; each one is tested and reported separately. The switch marks libraries that don't implement the current component as **Not available for this component** and labels **Preview** libraries.
+2. **Open the results.** Select a component story and open the **Design contracts** panel in the addon panel area. Its badge counts what needs attention for the selected library. In the sidebar, a story's status indicator shows a warning when there is drift or missing coverage, and an error when the test could not run. Docs pages have no addon panel, so open one of the component's stories in the sidebar.
+3. **Read the Default story.** A story with no `variant` or `fixture`, such as a component's **Default**, tests every combination of the contract's variants and the test's fixtures. Its cases are grouped in three tabs:
+   - **Findings**: cases where a check failed. Each row shows the variant, state, part and property, expected value and the value the browser drew. Expand **Details and suggested fix** for the full finding and what to change.
+   - **Conforming**: cases where every check passed.
+   - **Incomplete**: cases with checks that could not be made, such as unmapped parts, unsupported properties or unreachable states. These are missing coverage, not passes.
+
+   A case with both failed and incomplete checks appears in both tabs, and the counts are cases rather than individual checks.
+4. **Read a variant or form story.** A story made with `variantStory`, such as Button's **Outline Red**, or one with `parameters.designContracts.fixture`, such as Card's **With header and footer**, lists that variant's or form's contract rows by part, state, property and value. Each row shows its result: **Passed**, **Failed**, **Not checked**, **Blocked** or **Skipped**. Rows that need attention are highlighted, with the finding and a suggested fix. Token values use token pills; select a pill to see the token's details. **Open the full contract** returns to the component's docs page.
+5. **Understand "not tested" messages.** The panel says when the selected implementation has no design contract test configured, when the component has no design contract, or when the implementation is in its own Storybook. Components a library doesn't implement aren't listed.
+
+For every individual result entry across the tagged implementations, use `npm run --silent test:design-contracts -- --json` from a source checkout; `-- --verbose` prints all findings.
+
+List the agreed implementations and cases in the component issue and review the untested results. Components a library doesn't implement are not included in the test report.
+
+### 7. Review and verify
 
 Open a pull request with the issue and design-source links. Run the relevant package checks and Storybook tests/build, share the Storybook preview, and ask reviewers to verify the target platform as well as the Storybook rendering. Check semantic HTML, keyboard operation, focus visibility, accessible names, contrast, and responsive behavior.
 
-Every story is also checked automatically with axe: open the **Accessibility** panel to see its violations, affected elements and inconclusive results, and run `npm run test:storybook`, which fails on any violation that isn't excepted. Give the component a story pinned to each library besides the default one (`globals: { library: 'web' }`), so every implementation is checked, not only the default. Fix violations, or, for a component defect you can't fix in this pull request, set `a11y: { test: 'todo' }` on that story alone with its reason, owner, linked issue and removal criteria. Never turn the checks or a rule off to get a green build. See <a href="./?path=/docs/primary-components-accessibility-testing--docs" target="_top">Accessibility testing</a> for the rules, what they cover, the exception policy, and the manual review that automated checks don't replace.
+Every story is also checked automatically with axe: open the **Accessibility** panel to see its violations, affected elements and inconclusive results, and run `npm run test:storybook`, which fails on any violation that isn't excepted. A design contract test also checks every variant it draws in every library; set `designContracts.surface` so each is checked on its background. For a library without one, give the component a story pinned to it (`globals: { library: 'html' }`), so every implementation is checked, not only the default. Fix violations, or, for a component defect you can't fix in this pull request, set `a11y: { test: 'todo' }` on that story alone with its reason, owner, linked issue and removal criteria. Never turn the checks or a rule off to get a green build. See <a href="./?path=/docs/primary-components-accessibility-testing--docs" target="_top">Accessibility testing</a> for the rules, what they cover, the exception policy, and the manual review that automated checks don't replace.
 
 ## Component definition of done
 
@@ -46,6 +81,7 @@ Every story is also checked automatically with axe: open the **Accessibility** p
 - [ ] The sources for design decisions are recorded in the component contract and linked from the issue and Storybook docs.
 - [ ] The component contract records its design properties, reuses tokens where appropriate, and keeps component-specific values in the contract; any token changes follow the Naming and Contributing guidance.
 - [ ] The Web Components reference matches its contract; other in-scope implementations and their differences from the contract are documented.
+- [ ] Each in-scope implementation has configured design contract tests for its agreed cases; findings, unsupported rows and deliberate skips are reviewed and recorded.
 - [ ] Storybook has useful states and variants using shared args, a working implementation selector where applicable, a truthful **Code** panel, and a design-source link.
 - [ ] Accessibility, responsive behavior, and the target platform have been checked; results and any known limitations are recorded.
 - [ ] The automated accessibility checks pass for every in-scope implementation, with no new exception, or each exception is narrow and records its reason, owner, linked issue and removal criteria. Keyboard, focus and screen reader behavior and any inconclusive results have been reviewed by hand.
@@ -63,3 +99,4 @@ Before adding a library, agree on its audience and verification target. A packag
 - [ ] Agree on release and versioning before publishing; track the repository-wide approach in [issue #50](https://github.com/az-digital/design/issues/50).
 - [ ] Update `.claude/skills/design-system-component/SKILL.md` to link to the human docs and package README without duplicating their conventions.
 - [ ] Verify the package on its target platform, not only in Storybook; document any remaining platform checks and limitations.
+- [ ] Configure that implementation's design contract tests on its adapter and review the results using the <a href="https://github.com/az-digital/design/blob/main/packages/design-contract-testing/README.md" target="_top">testing library guide</a>.

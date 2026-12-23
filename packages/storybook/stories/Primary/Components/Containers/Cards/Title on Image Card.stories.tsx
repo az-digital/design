@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { componentStories } from '@az-digital/storybook-addon-libraries';
 import type { TitleOnImageCardProps } from '@az-digital/components-html';
-import { Frame, cardLineHeights, checkCard, squarePhoto } from './cards';
+import { Frame, squarePhoto } from './cards';
 
 // A square photo with only a title on it, with the markup in Arizona Bootstrap's
 // "Title on Image" docs. The controls are the card's props; hover it, or press
@@ -11,7 +11,7 @@ type TitleOnImageCardArgs = { Image: string; 'Image description': string; Title:
 
 const meta = {
   title: 'Primary/Components/Containers/Cards/Title on Image Card',
-  tags: ['!dev', 'lib:html', 'lib:web'],
+  tags: ['lib:html', 'lib:web'],
   ...componentStories('title-on-image-card', {
     props: (args: TitleOnImageCardArgs): TitleOnImageCardProps => ({
       image: args.Image || squarePhoto,
@@ -38,17 +38,11 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-// Shown on the Title on Image Card docs page. Its play function is the card's contract check
-// for Arizona Bootstrap, with the differences its release is known to have.
-export const Default: Story = {
-  play: checkCard('title-on-image-card', [
-    cardLineHeights[0],
-    { difference: 'the title stays White on hover and focus, not Rain', matches: /› title › (hover|focus-visible) › (color|ring\.color): expected rgb\(129, 206, 235\) .* got rgb\(255, 255, 255\)$/ },
-    { difference: "the title's color doesn't fade", matches: /› title › transition\.(duration|easing)/ },
-  ]),
-};
+// Shown on the Title on Image Card docs page.
+export const Default: Story = { tags: ['!dev'] };
 
-// The Web Components card, for the accessibility checks (see Primary/Components/
-// Accessibility testing): `globals.library` pins the library, so the toolbar's
-// choice doesn't apply. It's a test, so it stays out of the sidebar and the docs.
-export const WebComponents: Story = { tags: ['!dev', '!autodocs'], globals: { library: 'web' } };
+// The card as its design contract test draws it, as its own page in the sidebar.
+export const TitleOnImageCard: Story = {
+  name: 'Title on Image Card',
+  parameters: { designContracts: { fixture: 'card' } },
+};

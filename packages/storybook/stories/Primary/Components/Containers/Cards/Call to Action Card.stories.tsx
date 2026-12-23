@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { componentStories } from '@az-digital/storybook-addon-libraries';
 import type { CallToActionCardProps } from '@az-digital/components-html';
-import { Frame, cardLineHeights, checkCard } from './cards';
+import { Frame } from './cards';
 
 // A title, text and one button. The whole card is clickable: .stretched-link on
 // the button makes its link cover the card. The controls are the card's props.
@@ -13,7 +13,7 @@ type CallToActionCardArgs = { Title: string; Text: string; Button: string; 'Butt
 
 const meta = {
   title: 'Primary/Components/Containers/Cards/Call to Action Card',
-  tags: ['!dev', 'lib:html', 'lib:web'],
+  tags: ['lib:html', 'lib:web'],
   ...componentStories('call-to-action-card', {
     props: (args: CallToActionCardArgs): CallToActionCardProps => ({
       title: args.Title,
@@ -41,13 +41,11 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-// Shown on the Call to Action Card docs page. Its play function is the card's contract check
-// for Arizona Bootstrap, with the differences its release is known to have.
-export const Default: Story = {
-  play: checkCard('call-to-action-card', cardLineHeights),
-};
+// Shown on the Call to Action Card docs page.
+export const Default: Story = { tags: ['!dev'] };
 
-// The Web Components card, for the accessibility checks (see Primary/Components/
-// Accessibility testing): `globals.library` pins the library, so the toolbar's
-// choice doesn't apply. It's a test, so it stays out of the sidebar and the docs.
-export const WebComponents: Story = { tags: ['!dev', '!autodocs'], globals: { library: 'web' } };
+// The card as its design contract test draws it, as its own page in the sidebar.
+export const CallToActionCard: Story = {
+  name: 'Call to Action Card',
+  parameters: { designContracts: { fixture: 'card' } },
+};

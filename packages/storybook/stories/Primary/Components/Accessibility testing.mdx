@@ -26,7 +26,7 @@ From the repo root:
 npm run test:storybook
 ```
 
-That runs every story in Chromium, with each story's interaction and contract checks. The accessibility check runs after a story renders and its `play` function finishes, so it sees the final state.
+That runs every story in Chromium, with each story's interaction checks and design contract tests. The accessibility check runs after a story renders and its `play` function finishes, so it sees the final state.
 
 To run one story file while you work (run it from `packages/storybook`, after `npx playwright install chromium` the first time):
 
@@ -41,12 +41,14 @@ CI runs the same command in the **Code quality checks** job.
 A failing story prints its file and name, then each violation with the rule id (such as `color-contrast`), a link to its guidance, the HTML of the affected element and what to change:
 
 ```text
-FAIL  |storybook (chromium)| stories/Primary/Components/Buttons/Button.stories.tsx > All Colors And Sizes
-Expected the HTML found at $('az-button[color="outline-rain"]...') to have no violations:
-Received: "Elements must meet minimum color contrast ratio thresholds (color-contrast)"
+FAIL  |storybook (chromium)| stories/Primary/Components/Buttons/Button.stories.tsx > Default
+Error: The design contract fixtures break 1 accessibility rules:
+Web Components / button (color.outline-rain): color-contrast: Elements must meet minimum color contrast ratio thresholds (az-button,.button)
 ```
 
-1. Open the story in Storybook (`npm run dev:storybook`; the output links to it while it runs) and read the rule in the **Accessibility** panel; select the affected element to see where it is.
+A story's own check prints the HTML it found instead. A failure in a design contract case, from a test run of the component's Default story, names the library, the fixture and the variant. Each affected element's HTML starts with a comment naming them, and the component's group is marked in the sidebar.
+
+1. Open the story in Storybook (`npm run dev:storybook`; the output links to it while it runs) and read the rule in the **Accessibility** panel; select the affected element to see where it is. For a design contract case, choose that variant and library in the controls and toolbar first.
 2. Decide whether it is a component defect, a problem with how the story sets the component up (a missing label, a background the component isn't meant for), or a false positive.
 3. Fix the component or the story. Component defects that need design or Arizona Bootstrap changes belong in their own issue, linked from an exception (below).
 
@@ -118,11 +120,23 @@ What the checks look at, and what they don't:
 
 - **Rendered markup.** axe scans the story as rendered in Chromium, after the story's `play` function: the component's real markup and styles, not its source. Contrast is measured from computed colors, so the story has to put the component on the surface it is designed for. The Button stories draw each color on its own surface for that reason.
 - **Shadow DOM.** axe scans inside open shadow roots, so the `<button>` in `<az-button>` is checked as part of the page, and its violations point at it. A closed shadow root would not be scanned.
-- **Every library.** A story is drawn with the library selected in the toolbar, and a test run uses the default (Arizona Bootstrap), so the other libraries would never be checked on their own. A story that sets `globals: { library: 'web' }` pins that library, so give every component a story for each library it has, besides the default one. The check `src/componentLibraries.test.ts` fails when a `lib:*` tag has no story pinned to it, except for the default library (every story already runs with it) and a library with a `ref` (it renders in its own Storybook):
+- **Every variant, in every library.** In a test run, a component's Default story, which tests every combination, also checks each case its design contract test draws: each fixture and variant the contract has, in each library, in its default state, with the story's own `a11y` settings. A broken rule is part of that story's accessibility result, in the test widget and the command-line output, and marks the component's group in the sidebar. Variant and form stories, and any story you open, check only what's on their canvas.
+- **On the right background.** A case is drawn alone, so give the story's `designContracts.surface` the background each variant is for, or its contrast is measured on the page's. Button's stories do:
 
   ```tsx
-  // Draws <az-button> with the Web Components library and checks it.
-  export const WebComponents: Story = { tags: ['!dev', '!autodocs'], globals: { library: 'web' } };
+  ...componentStories('button', {
+    props,
+    parameters: {
+      designContracts: { surface: ({ color = 'red' }) => `var(--az-color-brand-${surfaces[color]})` },
+    },
+  }),
+  ```
+
+- **Libraries without a design contract test.** A story is drawn with the library selected in the toolbar, and a test run uses the default (Web Components), so a library would otherwise never be checked. A story that sets `globals: { library: 'html' }` pins that library. The check `src/componentLibraries.test.ts` fails when a library in a `lib:*` tag has neither a design contract test for the component nor a story pinned to it, except for the default library (every story already runs with it) and a library with a `ref` (it renders in its own Storybook):
+
+  ```tsx
+  // Draws the component with Arizona Bootstrap and checks it.
+  export const ArizonaBootstrap: Story = { tags: ['!dev', '!autodocs'], globals: { library: 'html' } };
   ```
 
 - **After the component has drawn.** The Library addon waits for every custom element on the canvas, including inside shadow roots, to be defined and to finish its first render before axe runs, because an element that hasn't drawn yet has nothing to fail.
@@ -159,9 +173,9 @@ A story fails on any violation, and the default in `.storybook/preview.ts` is `t
     </tr>
     <tr>
       <td><code>test: 'off'</code></td>
-      <td>A story that isn't an audit of the component (such as a contract check page), or a story that shows an antipattern on purpose</td>
+      <td>A story that isn't an audit of the component (such as a test-only layout check), or a story that shows an antipattern on purpose</td>
       <td>The panel doesn't scan</td>
-      <td>Not checked</td>
+      <td>Not checked, nor are its design contract cases</td>
     </tr>
   </tbody>
 </table>
@@ -186,24 +200,7 @@ export const Default: Story = {
 
 To skip one rule on one story, use `parameters.a11y.config.rules` (`[{ id: 'rule-id', enabled: false }]`) with the same comment, and only when the rule truly doesn't apply to what the story shows, or the story is an antipattern on purpose.
 
-Current exceptions:
-
-<table>
-  <thead>
-    <tr>
-      <th>Story</th>
-      <th>Setting</th>
-      <th>Why, and when to remove it</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Buttons / Web Components contract check</td>
-      <td><code>test: 'off'</code></td>
-      <td>It draws every button color on one white page to compare each with the contract, so the white and Rain buttons have no surface to measure contrast on. Button's "All colors and sizes" stories draw the same markup, in both libraries, on each color's own surface and are checked. Remove it if this story draws each color on its own surface.</td>
-    </tr>
-  </tbody>
-</table>
+Current exceptions: none.
 
 ## Manual review still required
 

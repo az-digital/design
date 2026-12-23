@@ -16,7 +16,7 @@ type ArizonaHeaderArgs = {
 
 const meta = {
   title: 'Primary/Components/Navigation/Arizona Header',
-  tags: ['!dev', 'lib:html'],
+  tags: ['lib:html'],
   ...componentStories('brand-header', {
     props: (args: ArizonaHeaderArgs): ArizonaHeaderProps => ({
       variant: colors[args.Color] ?? colors.Blue,
@@ -38,4 +38,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 // Shown on the Arizona Header docs page, not as its own page in the sidebar.
-export const Default: Story = { tags: ['!dev'] };
+// Only Arizona Bootstrap has it so far, so the story draws with it whatever the toolbar picks.
+export const Default: Story = { tags: ['!dev'], globals: { library: 'html' } };
+
+// The header as its own page in the sidebar.
+export const ArizonaHeader: Story = { name: 'Arizona Header', globals: { library: 'html' } };

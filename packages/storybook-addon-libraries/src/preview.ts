@@ -10,6 +10,9 @@ import { GLOBAL, PARAMETER } from './constants';
 import { defaultLibrary, getLibrary, libraries, taggedLibraries } from './registry';
 import type { LibrariesParameter, LibrarySummary } from './types';
 
+/** What Storybook sends with SET_GLOBALS and GLOBALS_UPDATED. */
+type GlobalsEvent = { globals: Record<string, unknown> };
+
 const STYLESHEET_ATTRIBUTE = 'data-az-library-stylesheet';
 
 /**
@@ -40,7 +43,7 @@ function addStylesheet(href: string) {
  * way (for example in preview-head.html) is left alone. Resolves once every
  * stylesheet this addon added has loaded, failed, or been removed.
  */
-function loadLibraryStylesheets(key: unknown): Promise<void> {
+export function loadLibraryStylesheets(key: unknown): Promise<void> {
   const wanted = new Set(getLibrary(key)?.stylesheets ?? []);
   for (const link of document.querySelectorAll<HTMLLinkElement>(`link[${STYLESHEET_ATTRIBUTE}]`)) {
     if (wanted.has(link.getAttribute('href') ?? '')) continue;
@@ -124,7 +127,7 @@ const afterEach: AfterEach<Renderer> = async ({ canvasElement, parameters, globa
   if (!testing && storyGlobals?.[GLOBAL] === undefined) return;
 
   const key = String(globals[GLOBAL]);
-  const drawn = [...canvasElement.querySelectorAll<HTMLElement>('[data-az-library]')];
+  const drawn = [...(canvasElement as HTMLElement).querySelectorAll<HTMLElement>('[data-az-library]')];
   if (drawn.length === 0 || drawn.some((element) => element.dataset.azLibrary !== key || !element.hasChildNodes())) {
     throw new Error(
       `${id}: the "${key}" library didn't draw this component, so there is nothing to check. ` +

@@ -19,7 +19,7 @@ from it.
 5. **Document it:** the component's docs page in Storybook, including differences in
    Arizona Bootstrap's released implementation
 
-The Web Component is the visual reference. A contract check holds it to the contract.
+The Web Component is the visual reference. Its design contract tests hold it to the contract.
 
 Before editing, read on the current branch:
 
@@ -119,7 +119,7 @@ Each component gets a contract, `packages/contracts/contracts/<name>.contract.js
   Bootstrap classes; leave out class names that are only proposed.
 - **No platform output.** A contract generates nothing for CSS, Sass or any other
   platform: `npm run build:contracts` writes only `dist/contracts.json`, for docs
-  tables and contract checks. Each implementation writes the component's own values
+  tables and design contract tests. Each implementation writes the component's own values
   its own way.
 - **`npm run build:contracts` must pass**, and CI fails if the committed
   `packages/contracts/dist` is out of date. It refuses a contract that doesn't match
@@ -192,9 +192,9 @@ in Storybook:
 
 - Show Arizona Bootstrap as the release pinned in `packages/storybook/package.json`
   ships it, without patches or overrides, and note where it differs from the contract
-  on the component page. Its contract check lists those differences as the mismatches
-  it expects (`expect(mismatches).toEqual([...])`), so it fails when one appears or
-  goes away; update the page and the list together.
+  on the component page. Its design contract results report those differences in the
+  **Design contracts** panel without failing the build; keep the page's note in line
+  with them.
 - Show the component on the docs page with `<Canvas of={…} sourceState="hidden" />`
   and `<Controls of={…} />`, attached with `<Meta of={…} />`. The Library menu picks
   which library draws it: the Web Component, the contract-matched reference, or
@@ -204,7 +204,7 @@ in Storybook:
 
 With the contract settled, implement it in `@az-digital/components-web`. Follow the
 [Web Components README](../../../packages/components-web/README.md) for element
-structure, registration, styles, adapter and contract-check patterns.
+structure, registration, styles and adapter patterns.
 
 1. Run `npm run build:tokens` and `npm run build:contracts`, then use generated token
    variables for token references and write component-specific values from the contract.
@@ -213,58 +213,37 @@ structure, registration, styles, adapter and contract-check patterns.
    styles must provide all component styling, including typography. They may use shared
    design-token CSS and loaded font assets, but must not depend on Arizona Bootstrap or
    global component styles.
-3. Add or update a contract-check story for the element. `npm run test:storybook` must
-   pass; fix every mismatch within the Web Component using the contract and tokens.
+3. Add a `designContractTest` to the element in the Web Components adapter
+   (`packages/components-web/storybook/designContractTests.ts` has the button's and the
+   cards'). Its results must conform: fix every finding within the Web Component using
+   the contract and tokens. `npm run test:storybook` must pass.
 
 In the pull request, include the decisions table, contract and token changes, Web
-Component implementation and contract-check results, and a test plan:
+Component implementation and design contract results, and a test plan:
 
 - If an Arizona Bootstrap pull request is a source for a decision, cite it in the
   contract's `sources`.
 - Include open questions that aren't settled by the contract (such as an unapproved
   variant).
 
-## A contract check
+## Design contract tests
 
-`checkContract` (`packages/storybook/stories/Primary/Components/contractCheck.ts`)
-compares a rendered implementation in Chromium with the contract:
+Each library's Storybook adapter configures a component's design contract test
+(`designContractTest`): its fixtures, and a `target` that maps contract parts to the
+rendered elements. See the
+[library addon guide](../../../packages/storybook-addon-libraries/README.md#design-contract-tests)
+and the [testing library guide](../../../packages/design-contract-testing/README.md).
 
-- At rest and with keyboard focus; hover through the hover colors the stylesheet hands
-  to `:hover`.
-- Every side of padding, borders and corner radii.
-- Values compared as drawn: a repeated transition counts once, easing keywords as their
-  cubic-bezier, a font stack by its first face.
-- An option you leave out takes the contract's default.
+- Map `root` and every part the contract has, even when two parts are one element: a
+  button's `root` and `label` are both the button.
+- Set `focus`, `hover` or `press` when that interaction belongs on another element.
+- Mark parts a fixture doesn't draw with `optionalParts`, and give every `skip` a reason.
 
-Pass a `ContractTarget` with a `parts` map from contract part names to rendered
-elements. Include `root` and every part the check is intended to cover, even when
-two parts use the same element: for a button whose label is its text, map both
-`root` and `label` to the button. A bare element maps only `root`, and rows for
-unmapped parts are silently skipped. See
-`packages/storybook/stories/Primary/Components/Buttons/WebButtonContract.stories.tsx`
-for a parts map and hover configuration. Set `focus` when keyboard focus belongs
-on an element other than `root`, and configure `hover` for the implementation's
-hover rows.
-
-It returns an array of mismatches and doesn't throw. It has limits, so a pass doesn't
-verify the whole contract:
-
-- It skips breakpoint rows, and states other than hover and focus-visible.
-- By default, root button hover colors are read from `--bs-btn-hover-*`. Hover rows
-  without a mapping are read at rest, unless `hover: 'focus-visible'` is used.
-- Properties with no CSS mapping are reported as mismatches, not checked.
-
-Before treating a mismatch as an implementation defect, check whether it reflects one
-of these limits. For a state, breakpoint or part it can't cover, extend the helper or
-add a component-specific check, and say in the PR what the check leaves out.
-
-Run it while you work to list what still differs, and fix each in the Web Component
-using the contract and tokens (step 5).
-Once the demo matches, add a story tagged `['!dev', '!autodocs']` that renders every
-size and color and runs it in a `play` function. The `play` function must assert that
-every returned array is empty (`expect(mismatches).toEqual([])`), or throw on any
-mismatch; calling `checkContract` alone passes even when the demo differs.
-`npm run test:storybook` runs it in CI. Don't add one that fails.
+The tests run in Chromium with real hover, press and keyboard focus, and at the
+contract's breakpoints. Findings and incomplete checks show in the **Design contracts**
+panel and in `npm run test:design-contracts`; they don't fail the build, but a broken
+test setup does. Run `npm run test:design-contracts -- --verbose` while you work to list
+what still differs, and fix each in the Web Component (step 5).
 
 ## Verify
 
