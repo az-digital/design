@@ -1251,7 +1251,7 @@ var buttonStyles = unsafeCSS3(`
     display: none;
   }
 
-  button {${declarations(colors.red)}
+  .button {${declarations(colors.red)}
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1268,48 +1268,49 @@ var buttonStyles = unsafeCSS3(`
     line-height: calc(1em * ${az.lineHeight["133"]});
     letter-spacing: 0.14px;
     text-align: center;
+    text-decoration: none;
     cursor: pointer;
     transition-property: color, background-color, border-color;
     transition-duration: 150ms;
     transition-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
   }
 
-  button:hover,
-  button:focus-visible {
+  .button:hover,
+  .button:focus-visible {
     background-color: var(--hover-fill);
     border-color: var(--hover-fill);
     color: var(--hover-label);
   }
 
-  button:focus-visible {
+  .button:focus-visible {
     outline: ${az.focusRing.width.md} solid var(--ring);
     outline-offset: 2px;
   }
 
-  button:active {
+  .button:active {
     background-color: var(--active-fill);
     border-color: var(--active-fill);
     color: var(--active-label);
   }
 
-  :host([size="small"]) button {
+  :host([size="small"]) .button {
     padding: 3px 11px;
     font-size: 16px;
     line-height: calc(1em * ${az.lineHeight["120"]});
   }
 
-  :host([size="large"]) button {
+  :host([size="large"]) .button {
     padding: 12px 34px;
     font-size: 22px;
     line-height: calc(1em * ${az.lineHeight["120"]});
     letter-spacing: 0.18px;
   }
 ${Object.entries(colors).map(([name, color]) => `
-  :host([color="${name}"]) button {${declarations(color)}
+  :host([color="${name}"]) .button {${declarations(color)}
   }
 `).join("")}
   @media (prefers-reduced-motion: reduce) {
-    button {
+    .button {
       transition: none;
     }
   }
@@ -1323,10 +1324,12 @@ var AzButton = class extends LitElement2 {
   // Reflected, so setting a property sets the attribute the styles select on.
   static properties = {
     color: { reflect: true },
-    size: { reflect: true }
+    size: { reflect: true },
+    href: {}
   };
   render() {
-    return html2`<button type="button"><slot></slot></button>`;
+    if (this.href) return html2`<a class="button" href=${this.href}><slot></slot></a>`;
+    return html2`<button class="button" type="button"><slot></slot></button>`;
   }
 };
 function defineAzButton() {
@@ -1339,8 +1342,12 @@ function escapeHtml(value) {
 }
 
 // src/markup.ts
-function renderAzButton({ label, color, size }) {
-  const attributes = [color && ` color="${escapeHtml(color)}"`, size && ` size="${escapeHtml(size)}"`].filter(Boolean).join("");
+function renderAzButton({ label, color, size, href }) {
+  const attributes = [
+    color && ` color="${escapeHtml(color)}"`,
+    size && ` size="${escapeHtml(size)}"`,
+    href && ` href="${escapeHtml(href)}"`
+  ].filter(Boolean).join("");
   return `<az-button${attributes}>${escapeHtml(label)}</az-button>`;
 }
 var icons = {

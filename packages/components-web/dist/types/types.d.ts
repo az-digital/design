@@ -6,6 +6,7 @@ export type ButtonProps = {
     label: string;
     color?: ButtonColor;
     size?: ButtonSize;
+    href?: string;
 };
 /** The Arizona Header's colors: Blue (the default) and Red, the original header color, being retired. */
 export type BrandHeaderColor = 'blue' | 'red';

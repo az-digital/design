@@ -1,12 +1,11 @@
 import { LitElement } from 'lit';
 import type { ButtonColor, ButtonSize } from './types';
 /**
- * `<az-button color="outline-red" size="large">Apply</az-button>`.
+ * `<az-button color="outline-red" size="large">Apply</az-button>`, or with
+ * `href`, a link: `<az-button href="/apply">Apply</az-button>`.
  *
- * The element draws a `<button>` in its shadow root with its own styles, from
- * the button contract, so it doesn't need Arizona Bootstrap. Its `color` and
- * `size` attributes (and properties) take the contract's option names; with
- * none, it's a default-size red button. The element's content is the label.
+ * `color` and `size` take the button contract's option names; with none, it's
+ * a default-size red button. The element's content is the label.
  */
 export declare class AzButton extends LitElement {
     static styles: import("lit").CSSResult;
@@ -25,9 +24,11 @@ export declare class AzButton extends LitElement {
         size: {
             reflect: boolean;
         };
+        href: {};
     };
     color?: ButtonColor;
     size?: ButtonSize;
+    href?: string;
     render(): import("lit-html").TemplateResult<1>;
 }
 /** Registers `<az-button>`, once. */
