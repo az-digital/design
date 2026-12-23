@@ -21,6 +21,7 @@ type ButtonArgs = {
   Size: keyof typeof sizes;
   Style: 'Solid' | 'Outline';
   Label: string;
+  Link?: string;
 };
 
 // A cleared control ("Choose option…") leaves its arg undefined; fall back to the defaults.
@@ -34,6 +35,7 @@ const meta = {
       label: args.Label,
       color: color(args)[args.Style] ?? color(args).Solid,
       size: sizes[args.Size],
+      href: args.Link,
     }),
   }),
   decorators: [
@@ -54,6 +56,7 @@ const meta = {
     Size: { control: 'inline-radio', options: Object.keys(sizes) },
     Style: { control: 'inline-radio', options: ['Solid', 'Outline'] },
     Label: { control: 'text' },
+    Link: { control: 'text', description: 'The page the button goes to, which makes it a link. Leave it empty for a button.', type: { name: 'string' } },
   },
 } satisfies Meta<ButtonArgs>;
 
@@ -83,6 +86,9 @@ function AllButtons({ library, tags }: { library: unknown; tags: string[] }) {
               <LibraryCanvas key={`${color}-${size}`} component="button" library={library} tags={tags} props={{ label: `${name}`, color, size } satisfies ButtonProps} />
             )),
           )}
+          {([Solid, Outline] as ButtonColor[]).map((color) => (
+            <LibraryCanvas key={`${color}-link`} component="button" library={library} tags={tags} props={{ label: `${name} link`, color, href: '#' } satisfies ButtonProps} />
+          ))}
         </div>
       ))}
     </>

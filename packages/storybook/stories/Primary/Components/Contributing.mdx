@@ -32,6 +32,8 @@ The Web Components implementation is the visual reference for its contract. Its 
 
 Add one story file for the component, spreading `componentStories` into its meta and tagging it with each library in scope (`lib:html`, `lib:web`). Use shared args to compare implementations, and ensure the **Code** panel shows the actual source users need for the selected implementation (HTML, JSX or custom-element markup). Link the story to the relevant design source, such as its Figma frame; use the design integration proposed in [issue #13](https://github.com/az-digital/design/issues/13) when available, or a direct link until then.
 
+Name controls in plain language, since designers read them as well as developers. A control for a link's address is **Link**, or the name of what it's on, such as **Button link**. In the component's markup it's the `href` attribute, as on `<a>`, and the **Code** panel shows it that way.
+
 ### 6. Review and verify
 
 Open a pull request with the issue and design-source links. Run the relevant package checks and Storybook tests/build, share the Storybook preview, and ask reviewers to verify the target platform as well as the Storybook rendering. Check semantic HTML, keyboard operation, focus visibility, accessible names, contrast, and responsive behavior.
