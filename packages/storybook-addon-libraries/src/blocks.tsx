@@ -4,6 +4,7 @@
 import React, { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { DocsContext, Markdown } from '@storybook/addon-docs/blocks';
 import { GLOBALS_UPDATED, SET_GLOBALS, UPDATE_GLOBALS } from 'storybook/internal/core-events';
+import { useTheme } from 'storybook/theming';
 import { GLOBAL } from './constants';
 import { defaultLibrary, getLibrary, libraries, taggedLibraries } from './registry';
 
@@ -44,6 +45,9 @@ let refocusPickerUntil = 0;
 export function LibraryPicker() {
   const [selected, select] = useSelectedLibrary();
   const fieldset = useRef<HTMLFieldSetElement>(null);
+  // Nothing above the picker sets a text color, so without one the segments inherit
+  // Arizona Bootstrap's dark body text, which disappears on the dark docs theme.
+  const theme = useTheme();
 
   // Changing the global re-renders the whole docs page, which drops keyboard
   // focus. Put it back on the selected radio, so arrow keys keep working.
@@ -53,7 +57,7 @@ export function LibraryPicker() {
   }, [selected]);
 
   return (
-    <fieldset ref={fieldset} className="az-library-picker" style={{ border: 0, padding: 0, margin: '1.5rem 0' }}>
+    <fieldset ref={fieldset} className="az-library-picker" style={{ border: 0, padding: 0, margin: '1.5rem 0', color: theme.color.defaultText }}>
       <legend style={{ fontSize: 14, fontWeight: 700, marginBottom: '0.5rem', padding: 0 }}>Component library</legend>
       {/* The radios are visually hidden inside their labels, so show keyboard focus on the label.
           The checked segment's dark fill hides the blue ring, so it gets a white one instead. */}

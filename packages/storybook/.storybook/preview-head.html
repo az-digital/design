@@ -11,4 +11,19 @@
     border-bottom: none !important;
     padding-bottom: 0 !important;
   }
+
+  /* Storybook stripes docs table rows with #454c54 in its dark theme, which is too light for its own
+     link color (3.1:1). A faint white tint keeps the stripe and passes (4.9:1). */
+  @media (prefers-color-scheme: dark) {
+    .sbdocs table tr:nth-of-type(2n) {
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    /* Arizona Bootstrap colors a plain <code> pink (#d63384), which is only 3.0 to 3.5:1 on the dark docs
+       background. Use Bootstrap 5.3's own dark-mode code color. Storybook's code (in Markdown) has a class,
+       and code in a code block has a <pre> parent, so neither is affected. */
+    .sbdocs :not(pre) > code:not([class]) {
+      color: #e685b5;
+    }
+  }
 </style>
