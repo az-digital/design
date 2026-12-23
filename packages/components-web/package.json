@@ -16,8 +16,8 @@
   ],
   "exports": {
     ".": {
-      "types": "./dist/types/index.d.ts",
       "az-source": "./src/index.ts",
+      "types": "./dist/types/index.d.ts",
       "default": "./dist/index.js"
     },
     "./react": {
